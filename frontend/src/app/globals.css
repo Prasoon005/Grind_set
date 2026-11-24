@@ -1,0 +1,214 @@
+@import "tailwindcss";
+
+/* Dark-first: `.dark` on <html> (next-themes). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ============================================================
+   Grindset design tokens — "Apple x Glass x Code"
+   Accents come from syntax highlighting.
+   ============================================================ */
+:root {
+  --radius: 1.25rem;
+
+  /* light: soft frosted white */
+  --background: #eef1f8;
+  --foreground: #0f172a;
+  --muted: #e2e7f1;
+  --muted-foreground: #5b6478;
+  --border: rgb(15 23 42 / 0.09);
+  --input: rgb(15 23 42 / 0.12);
+  --ring: #6d5dfc;
+
+  --primary: #6d5dfc;
+  --primary-foreground: #ffffff;
+  --destructive: #e5484d;
+  --success: #1f9d55;
+
+  --syntax-keyword: #8b5cf6;
+  --syntax-string: #16a34a;
+  --syntax-function: #2563eb;
+  --syntax-number: #d97706;
+  --syntax-comment: #94a3b8;
+
+  --glass-fill: rgb(255 255 255 / 0.55);
+  --glass-fill-strong: rgb(255 255 255 / 0.75);
+  --glass-border: rgb(255 255 255 / 0.7);
+  --glass-highlight: rgb(255 255 255 / 0.9);
+  --glass-shadow: 0 10px 40px -12px rgb(30 41 82 / 0.18);
+  --glass-text-tint: rgb(255 255 255 / 0.35);
+
+  --aurora-1: #b9c6ff;
+  --aurora-2: #e3c8ff;
+  --aurora-3: #a5f0e3;
+}
+
+.dark {
+  --background: #060913;
+  --foreground: #e6e9f2;
+  --muted: #121829;
+  --muted-foreground: #8b93a7;
+  --border: rgb(255 255 255 / 0.08);
+  --input: rgb(255 255 255 / 0.1);
+  --ring: #a78bfa;
+
+  --primary: #a78bfa;
+  --primary-foreground: #0b0b17;
+  --destructive: #ff6369;
+  --success: #4ade80;
+
+  --syntax-keyword: #c792ea;
+  --syntax-string: #a5e075;
+  --syntax-function: #82aaff;
+  --syntax-number: #f78c6c;
+  --syntax-comment: #637089;
+
+  --glass-fill: rgb(255 255 255 / 0.045);
+  --glass-fill-strong: rgb(20 26 46 / 0.72);
+  --glass-border: rgb(255 255 255 / 0.1);
+  --glass-highlight: rgb(255 255 255 / 0.1);
+  --glass-shadow: 0 20px 60px -20px rgb(0 0 0 / 0.6);
+  --glass-text-tint: rgb(6 9 19 / 0.35);
+
+  --aurora-1: #1e2a78;
+  --aurora-2: #5b21b6;
+  --aurora-3: #0f766e;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-keyword: var(--syntax-keyword);
+  --color-string: var(--syntax-string);
+  --color-function: var(--syntax-function);
+  --color-number: var(--syntax-number);
+  --color-comment: var(--syntax-comment);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "JetBrains Mono", monospace;
+
+  --radius-sm: calc(var(--radius) - 0.5rem);
+  --radius-md: calc(var(--radius) - 0.25rem);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 0.25rem);
+
+  --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-shimmer: shimmer 1.8s ease-in-out infinite;
+  --animate-blink: blink 1.05s step-end infinite;
+  --animate-aurora: aurora 28s ease-in-out infinite alternate;
+  --animate-shake: shake 0.45s ease-in-out;
+
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+  @keyframes aurora {
+    0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+    50% { transform: translate3d(4%, -3%, 0) rotate(8deg) scale(1.08); }
+    100% { transform: translate3d(-3%, 4%, 0) rotate(-6deg) scale(1.02); }
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-6px); }
+    40%, 80% { transform: translateX(6px); }
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 35%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* ============================================================
+   Glass recipe: translucent fill + backdrop blur + 1px border + top highlight.
+   Use on at most 2-3 layers per screen.
+   ============================================================ */
+@utility glass {
+  background: var(--glass-fill);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-highlight),
+    var(--glass-shadow);
+}
+
+@utility glass-strong {
+  background: var(--glass-fill-strong);
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-highlight),
+    var(--glass-shadow);
+}
+
+@utility text-gradient {
+  background: linear-gradient(120deg, var(--syntax-function), var(--syntax-keyword) 55%, var(--syntax-string));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility skeleton {
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    90deg,
+    var(--glass-fill) 0%,
+    color-mix(in oklab, var(--foreground) 9%, transparent) 50%,
+    var(--glass-fill) 100%
+  );
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
+}
+
+/* Motion off (user setting) or OS reduced-motion: animations become simple fades. */
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}

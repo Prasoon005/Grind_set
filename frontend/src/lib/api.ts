@@ -1,0 +1,112 @@
+/**
+ * Tiny typed fetch wrapper for the FastAPI backend.
+ * - Access token lives in memory only.
+ * - Refresh token is an httpOnly cookie set by the API (path /api/auth).
+ * - On 401, we try one silent refresh and replay the request.
+ */
+import type { User } from "./types";
+
+export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api";
+
+export class ApiError extends Error {
+  constructor(
+    public status: number,
+    public detail: string,
+    public fields?: Record<string, string>,
+  ) {
+    super(detail);
+  }
+}
+
+let accessToken: string | null = null;
+let refreshInFlight: Promise<boolean> | null = null;
+let onSessionChange: ((user: User | null) => void) | null = null;
+
+export function setAccessToken(token: string | null) {
+  accessToken = token;
+}
+
+export function registerSessionListener(fn: (user: User | null) => void) {
+  onSessionChange = fn;
+}
+
+type TokenResponse = { status: "ok"; access_token: string; expires_in: number; user: User };
+
+async function parseError(res: Response): Promise<ApiError> {
+  let detail = res.statusText || "Something went wrong";
+  let fields: Record<string, string> | undefined;
+  try {
+    const body = await res.json();
+    if (typeof body.detail === "string") detail = body.detail;
+    else if (Array.isArray(body.detail)) {
+      // Pydantic validation errors -> { field: message }
+      fields = {};
+      for (const e of body.detail) {
+        const key = e.loc?.[e.loc.length - 1] ?? "form";
+        fields[key] = String(e.msg ?? "Invalid").replace(/^Value error, /, "");
+      }
+      detail = Object.values(fields)[0] ?? "Please check the form";
+    } else if (typeof body.error === "string") detail = body.error;
+  } catch {
+    /* non-JSON */
+  }
+  if (res.status === 429 && detail === res.statusText) detail = "Too many attempts. Take a breath and try again in a minute.";
+  return new ApiError(res.status, detail, fields);
+}
+
+/** Exchanges the refresh cookie for a new access token. Deduplicated across callers. */
+export function refreshSession(): Promise<boolean> {
+  if (!refreshInFlight) {
+    refreshInFlight = (async () => {
+      try {
+        const res = await fetch(`${API_URL}/auth/refresh`, { method: "POST", credentials: "include" });
+        if (!res.ok) {
+          setAccessToken(null);
+          onSessionChange?.(null);
+          return false;
+        }
+        const data = (await res.json()) as TokenResponse;
+        setAccessToken(data.access_token);
+        onSessionChange?.(data.user);
+        return true;
+      } catch {
+        return false;
+      } finally {
+        refreshInFlight = null;
+      }
+    })();
+  }
+  return refreshInFlight;
+}
+
+type Options = Omit<RequestInit, "body"> & { body?: unknown; auth?: boolean };
+
+export async function api<T>(path: string, { body, auth = true, headers, ...init }: Options = {}): Promise<T> {
+  const doFetch = () =>
+    fetch(`${API_URL}${path}`, {
+      ...init,
+      credentials: "include",
+      headers: {
+        ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
+        ...(auth && accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+        ...headers,
+      },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+
+  let res: Response;
+  try {
+    res = await doFetch();
+  } catch {
+    throw new ApiError(0, "Can't reach the server. Is the API running?");
+  }
+
+  if (res.status === 401 && auth && (await refreshSession())) {
+    res = await doFetch();
+  }
+  if (!res.ok) throw await parseError(res);
+  if (res.status === 204) return undefined as T;
+  return (await res.json()) as T;
+}
+
+export type { TokenResponse };

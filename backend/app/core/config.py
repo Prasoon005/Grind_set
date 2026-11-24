@@ -1,0 +1,64 @@
+from functools import lru_cache
+
+from pydantic import field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    app_name: str = "Grindset API"
+    environment: str = "development"  # development | test | production
+    api_prefix: str = "/api"
+
+    database_url: str = "postgresql+psycopg://grindset:grindset@localhost:5432/grindset"
+
+    # Security
+    secret_key: str = "dev-insecure-secret-key-change-me-in-prod"
+    access_token_minutes: int = 15
+    refresh_token_days: int = 30
+    totp_challenge_minutes: int = 5
+    otp_minutes: int = 10
+    otp_max_attempts: int = 5
+    otp_resend_cooldown_seconds: int = 60
+
+    # CORS / cookies
+    frontend_origin: str = "http://localhost:3000"
+    extra_cors_origins: list[str] = []
+    cookie_secure: bool = False
+    cookie_samesite: str = "lax"  # "none" in production when frontend and API are on different sites
+
+    # Email (Resend). Without a key, emails are printed to the console.
+    resend_api_key: str | None = None
+    email_from: str = "Grindset <onboarding@resend.dev>"
+
+    rate_limit_enabled: bool = True
+
+    @field_validator("database_url")
+    @classmethod
+    def normalise_db_url(cls, v: str) -> str:
+        # Supabase/Neon/Render hand out postgres:// URLs; SQLAlchemy needs the driver.
+        if v.startswith("postgres://"):
+            v = "postgresql+psycopg://" + v[len("postgres://"):]
+        elif v.startswith("postgresql://"):
+            v = "postgresql+psycopg://" + v[len("postgresql://"):]
+        return v
+
+    @property
+    def is_production(self) -> bool:
+        return self.environment == "production"
+
+    @property
+    def cors_origins(self) -> list[str]:
+        return [self.frontend_origin, *self.extra_cors_origins]
+
+
+@lru_cache
+def get_settings() -> Settings:
+    s = Settings()
+    if s.is_production and s.secret_key == "dev-insecure-secret-key-change-me-in-prod":
+        raise RuntimeError("SECRET_KEY must be set in production")
+    return s
+
+
+settings = get_settings()

@@ -1,0 +1,20 @@
+# Local development services. Production uses Supabase/Neon (see README).
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: grindset-db
+    environment:
+      POSTGRES_USER: grindset
+      POSTGRES_PASSWORD: grindset
+      POSTGRES_DB: grindset
+    ports:
+      - "5432:5432"
+    volumes:
+      - grindset-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U grindset"]
+      interval: 3s
+      retries: 20
+
+volumes:
+  grindset-pgdata:
