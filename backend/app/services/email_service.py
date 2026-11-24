@@ -1,6 +1,16 @@
-"""Transactional email via Resend (free tier). Without RESEND_API_KEY, emails are logged to the console."""
+"""Transactional email.
+
+Backends (picked by config, see Settings.email_backend):
+- smtp: any SMTP server. Gmail (app password) or Brevo's free SMTP relay; can mail any address.
+- resend: Resend HTTP API.
+- console: development fallback, prints the email to the API terminal.
+"""
 
 import logging
+import smtplib
+import ssl
+import threading
+from email.message import EmailMessage
 
 import httpx
 
@@ -9,21 +19,54 @@ from app.core.config import settings
 log = logging.getLogger("grindset.email")
 
 
+def _send_smtp(to: str, subject: str, html: str, text: str) -> None:
+    msg = EmailMessage()
+    msg["From"] = settings.email_sender
+    msg["To"] = to
+    msg["Subject"] = subject
+    msg.set_content(text)
+    msg.add_alternative(html, subtype="html")
+    ctx = ssl.create_default_context()
+    assert settings.smtp_host and settings.smtp_user and settings.smtp_password
+    if settings.smtp_port == 465:
+        with smtplib.SMTP_SSL(settings.smtp_host, settings.smtp_port, context=ctx, timeout=15) as s:
+            s.login(settings.smtp_user, settings.smtp_password)
+            s.send_message(msg)
+    else:
+        with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=15) as s:
+            s.starttls(context=ctx)
+            s.login(settings.smtp_user, settings.smtp_password)
+            s.send_message(msg)
+
+
+def _send_resend(to: str, subject: str, html: str, text: str) -> None:
+    r = httpx.post(
+        "https://api.resend.com/emails",
+        headers={"Authorization": f"Bearer {settings.resend_api_key}"},
+        json={"from": settings.email_sender, "to": [to], "subject": subject, "html": html, "text": text},
+        timeout=15,
+    )
+    r.raise_for_status()
+
+
+def _deliver(to: str, subject: str, html: str, text: str) -> None:
+    try:
+        if settings.email_backend == "smtp":
+            _send_smtp(to, subject, html, text)
+        else:
+            _send_resend(to, subject, html, text)
+        log.info("Email sent to %s via %s", to, settings.email_backend)
+    except Exception:
+        log.exception("Failed to send email to %s via %s", to, settings.email_backend)
+
+
 def send_email(to: str, subject: str, html: str, text: str) -> None:
-    if not settings.resend_api_key:
-        log.warning("[dev email] to=%s subject=%s\n%s", to, subject, text)
+    if settings.email_backend == "console":
+        log.warning("[dev email] to=%s subject=%s", to, subject)
         print(f"\n[dev email] to={to} | {subject}\n{text}\n", flush=True)
         return
-    try:
-        r = httpx.post(
-            "https://api.resend.com/emails",
-            headers={"Authorization": f"Bearer {settings.resend_api_key}"},
-            json={"from": settings.email_from, "to": [to], "subject": subject, "html": html, "text": text},
-            timeout=10,
-        )
-        r.raise_for_status()
-    except httpx.HTTPError:
-        log.exception("Failed to send email to %s", to)
+    # Send off the request thread so signup/login responses stay fast.
+    threading.Thread(target=_deliver, args=(to, subject, html, text), daemon=True).start()
 
 
 def send_otp_email(to: str, code: str, purpose: str) -> None:

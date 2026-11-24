@@ -28,9 +28,29 @@ class Settings(BaseSettings):
     cookie_secure: bool = False
     cookie_samesite: str = "lax"  # "none" in production when frontend and API are on different sites
 
-    # Email (Resend). Without a key, emails are printed to the console.
+    # Email. SMTP (Gmail app password / Brevo) wins, then Resend; with neither, codes print to the console.
+    smtp_host: str | None = None
+    smtp_port: int = 587
+    smtp_user: str | None = None
+    smtp_password: str | None = None
     resend_api_key: str | None = None
-    email_from: str = "Grindset <onboarding@resend.dev>"
+    email_from: str | None = None  # defaults to "Grindset <SMTP_USER>"
+
+    @property
+    def email_backend(self) -> str:
+        if self.smtp_host and self.smtp_user and self.smtp_password:
+            return "smtp"
+        if self.resend_api_key:
+            return "resend"
+        return "console"
+
+    @property
+    def email_sender(self) -> str:
+        if self.email_from:
+            return self.email_from
+        if self.email_backend == "smtp":
+            return f"Grindset <{self.smtp_user}>"
+        return "Grindset <onboarding@resend.dev>"
 
     rate_limit_enabled: bool = True
 

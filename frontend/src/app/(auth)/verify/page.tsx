@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { AuthCard, FormError } from "@/components/auth/auth-card";
 import { Button } from "@/components/ui/button";
 import { OtpInput } from "@/components/ui/otp-input";
-import { ApiError } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 
 function VerifyForm() {
@@ -19,6 +19,13 @@ function VerifyForm() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [cooldown, setCooldown] = useState(60);
+  const [emailMode, setEmailMode] = useState<string | null>(null);
+
+  useEffect(() => {
+    api<{ email: string }>("/health", { auth: false })
+      .then((h) => setEmailMode(h.email))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -66,7 +73,7 @@ function VerifyForm() {
       title="Check your inbox"
       subtitle={
         <>
-          We sent a 6-digit code to <span className="font-medium text-foreground">{email}</span>.
+          We sent a 6-digit code to <span className="font-medium text-foreground">{email}</span>. Check spam if it&apos;s not there in a minute.
         </>
       }
       footer={
@@ -85,6 +92,12 @@ function VerifyForm() {
           submit();
         }}
       >
+        {emailMode === "console" && (
+          <p className="rounded-xl border border-number/30 bg-number/10 px-3.5 py-2.5 text-sm">
+            <span className="font-mono text-number">dev mode:</span> email isn&apos;t set up yet, so the code is printed in the
+            API terminal. Add SMTP settings to <code className="font-mono">backend/.env</code> to send real emails.
+          </p>
+        )}
         <OtpInput value={code} onChange={setCode} onComplete={submit} invalid={!!error} disabled={loading} />
         <FormError message={error} />
         <Button type="submit" className="w-full" loading={loading} disabled={code.length !== 6}>

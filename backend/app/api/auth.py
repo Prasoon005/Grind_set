@@ -86,6 +86,8 @@ def signup(request: Request, body: SignupRequest, db: DB) -> MessageResponse:
         db.add(user)
     db.commit()
     auth_service.issue_otp(db, user, OtpPurpose.verify_email, enforce_cooldown=False)
+    if settings.email_backend == "console":
+        return MessageResponse(message="Email isn't set up yet: your code is printed in the API terminal")
     return MessageResponse(message="We sent a 6-digit code to your email")
 
 

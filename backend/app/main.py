@@ -34,4 +34,4 @@ app.include_router(users.router, prefix=settings.api_prefix)
 
 @app.get(f"{settings.api_prefix}/health", tags=["meta"])
 def health() -> dict[str, str]:
-    return {"status": "ok", "message": "let's grind."}
+    return {"status": "ok", "message": "let's grind.", "email": settings.email_backend}
