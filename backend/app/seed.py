@@ -82,11 +82,11 @@ def upsert_metas(
             url_to_pid[m.url] = pid
             new_problems.append({
                 "id": pid, "title": m.title, "slug": slugify(m.title), "difficulty": m.difficulty, "rating": m.rating,
-                "tags": m.tags, "meta": meta_json, "frequency": freq, "is_custom": False, "domain": "dsa",
+                "tags": m.tags, "meta": meta_json, "frequency": freq, "is_custom": False, "domain": "dsa", "is_premium": m.paid,
             })
             new_links.append({"id": uuid.uuid4(), "problem_id": pid, "platform": m.platform, "url": m.url, "external_id": m.external_id})
         else:
-            updates.append({"id": pid, "title": m.title, "difficulty": m.difficulty, "rating": m.rating, "tags": m.tags, "meta": meta_json, "frequency": freq})
+            updates.append({"id": pid, "title": m.title, "difficulty": m.difficulty, "rating": m.rating, "tags": m.tags, "meta": meta_json, "frequency": freq, "is_premium": m.paid})
 
     for i in range(0, len(new_problems), 1000):
         db.execute(insert(Problem), new_problems[i:i + 1000])

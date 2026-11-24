@@ -58,6 +58,7 @@ class Problem(UUIDPk, Timestamps, Base):
     tags: Mapped[list[str]] = mapped_column(JSON, default=list)
     meta: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)  # e.g. GATE year/marks, seed list names
 
+    is_premium: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false", index=True)  # LeetCode Premium
     # Custom problems are private to their creator.
     is_custom: Mapped[bool] = mapped_column(Boolean, default=False)
     created_by_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("users.id", ondelete="CASCADE"), index=True)

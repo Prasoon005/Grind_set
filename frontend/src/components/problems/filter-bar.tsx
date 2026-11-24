@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDownUp, Building2, CircleDot, ListChecks, Search, X } from "lucide-react";
+import { ArrowDownUp, Building2, CircleDot, ListChecks, LockOpen, Search, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { PopoverSelect } from "@/components/ui/popover-select";
@@ -139,6 +139,9 @@ export function FilterBar({
             {DIFFICULTY[d].label}
           </Chip>
         ))}
+        <Chip active={filters.free} onClick={() => set({ free: !filters.free })} color="var(--syntax-string)">
+          <LockOpen className="size-3.5" /> Free only
+        </Chip>
         <span className="mx-1 hidden h-5 w-px bg-border sm:block" />
         {platforms.map((p: Platform) => (
           <Chip key={p} active={filters.platform.includes(p)} onClick={() => set({ platform: toggle(filters.platform, p) })} color={PLATFORMS[p].color}>

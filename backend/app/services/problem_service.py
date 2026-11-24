@@ -129,6 +129,7 @@ class ProblemFilters:
     seed_list: str | None = None
     status: str | None = None  # solved | unsolved | attempted | stuck | revise | todo
     q: str | None = None
+    free_only: bool = False
     domain: ProblemDomain = ProblemDomain.dsa
     sort: str = "ladder"  # ladder | frequency | difficulty | title | newest
     page: int = 1
@@ -164,6 +165,8 @@ def build_problem_query(db: Session, user_id: uuid.UUID, f: ProblemFilters) -> t
         stmt = stmt.join(ProblemTopic, and_(ProblemTopic.problem_id == Problem.id, ProblemTopic.topic_id == tid))
     if f.difficulty:
         stmt = stmt.where(Problem.difficulty.in_(f.difficulty))
+    if f.free_only:
+        stmt = stmt.where(Problem.is_premium.is_(False))
     if f.platform:
         stmt = stmt.where(
             exists().where(ProblemLink.problem_id == Problem.id, ProblemLink.platform.in_(f.platform), visible_link(user_id))
@@ -255,7 +258,7 @@ def serialize_problem(p: Problem, st: ProblemStatus | None, conf: int | None, us
         "tier": tier_for(p.difficulty),
         "rating": p.rating,
         "frequency": p.frequency,
-        "paid": bool((p.meta or {}).get("paid")),
+        "paid": p.is_premium,
         "is_custom": p.is_custom,
         "links": [{"platform": lk.platform, "url": lk.url} for lk in links],
         "topics": sorted(({"slug": t.slug, "name": t.name} for t in p.topics), key=lambda t: t["name"]),

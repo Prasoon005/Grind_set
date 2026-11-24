@@ -13,11 +13,12 @@ export type Filters = {
   list: string | null;
   sort: string;
   q: string;
+  free: boolean; // hide LeetCode Premium
   sub: string | null; // sub-pattern on topic pages
   topic: string | null; // topic on the bank page
 };
 
-const KEYS = ["difficulty", "platform", "status", "company", "list", "sort", "q", "sub", "topic"] as const;
+const KEYS = ["difficulty", "platform", "status", "company", "list", "sort", "q", "free", "sub", "topic"] as const;
 
 /** Filters live in the URL so a filtered view can be shared or bookmarked. */
 export function useFilters(defaultSort = "ladder") {
@@ -34,6 +35,7 @@ export function useFilters(defaultSort = "ladder") {
       list: sp.get("list"),
       sort: sp.get("sort") ?? defaultSort,
       q: sp.get("q") ?? "",
+      free: sp.get("free") === "1",
       sub: sp.get("sub"),
       topic: sp.get("topic"),
     }),
@@ -46,7 +48,7 @@ export function useFilters(defaultSort = "ladder") {
       const params: Record<string, string | string[] | null> = {};
       for (const k of KEYS) {
         const v = next[k];
-        params[k] = k === "sort" && v === defaultSort ? null : (v as string | string[] | null);
+        params[k] = k === "sort" && v === defaultSort ? null : k === "free" ? (v ? "1" : null) : (v as string | string[] | null);
       }
       router.replace(`${pathname}${qs(params)}`, { scroll: false });
     },
@@ -54,10 +56,10 @@ export function useFilters(defaultSort = "ladder") {
   );
 
   const activeCount =
-    filters.difficulty.length + filters.platform.length + (filters.status ? 1 : 0) + (filters.company ? 1 : 0) + (filters.list ? 1 : 0) + (filters.q ? 1 : 0);
+    filters.difficulty.length + filters.platform.length + (filters.status ? 1 : 0) + (filters.company ? 1 : 0) + (filters.list ? 1 : 0) + (filters.q ? 1 : 0) + (filters.free ? 1 : 0);
 
   const clear = useCallback(
-    () => set({ difficulty: [], platform: [], status: null, company: null, list: null, q: "", topic: null, sort: defaultSort }),
+    () => set({ difficulty: [], platform: [], status: null, company: null, list: null, q: "", free: false, topic: null, sort: defaultSort }),
     [set, defaultSort],
   );
 
@@ -75,5 +77,6 @@ export function problemsPath(f: Filters, topic: string | null) {
     list: f.list,
     sort: f.sort,
     q: f.q.trim() || null,
+    free: f.free ? "true" : null,
   })}`;
 }

@@ -105,13 +105,14 @@ def list_problems(
     list_: Annotated[str | None, Query(alias="list")] = None,
     status_: Annotated[Literal["solved", "unsolved", "attempted", "stuck", "revise", "todo"] | None, Query(alias="status")] = None,
     q: Annotated[str | None, Query(max_length=100)] = None,
+    free: bool = False,
     sort: Literal["ladder", "frequency", "difficulty", "title", "newest"] = "ladder",
     page: Annotated[int, Query(ge=1, le=1000)] = 1,
     page_size: Annotated[int, Query(ge=1, le=100)] = 30,
 ) -> ProblemPage:
     f = svc.ProblemFilters(
         topic=topic, difficulty=difficulty, platform=platform, company=company, seed_list=list_,
-        status=status_, q=q, sort=sort, page=page, page_size=page_size,
+        status=status_, q=q, free_only=free, sort=sort, page=page, page_size=page_size,
     )
     items, total = svc.list_problems(db, user.id, f)
     return ProblemPage(items=[ProblemOut(**i) for i in items], total=total, page=page, page_size=page_size)

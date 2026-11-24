@@ -30,6 +30,7 @@ def bank(db_session):
         return p
 
     hard = mk("Burst Balloons", Difficulty.hard, ["partition-dp"], freq=50)
+    hard.is_premium = True
     easy = mk("Climbing Stairs", Difficulty.easy, ["dp-1d"], freq=10)
     med = mk("Coin Change", Difficulty.medium, ["knapsack"], freq=90)
     cf = mk("Frog", Difficulty.easy, ["dp"], platform=Platform.codeforces, slug="frog")
@@ -71,6 +72,7 @@ def test_filters(client, signup_and_verify, bank):
     assert [i["title"] for i in get(company="amazon")["items"]] == ["Coin Change"]
     assert [i["title"] for i in get(list="neetcode-150")["items"]] == ["Climbing Stairs"]
     assert get(q="coin")["total"] == 1
+    assert get(free="true")["total"] == 3  # Burst Balloons is premium in the fixture
     assert get(sort="frequency")["items"][0]["title"] == "Coin Change"
     assert client.get("/api/problems", params={"topic": "nope"}, headers=auth(t)).status_code == 404
 
