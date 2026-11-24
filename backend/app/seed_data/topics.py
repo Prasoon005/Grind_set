@@ -133,6 +133,57 @@ CF_TAG_MAP: dict[str, str] = {
     "sortings": "sorting",
 }
 
+# LeetCode official study plans: (plan slug, list slug, source url)
+LC_STUDY_PLANS: list[tuple[str, str]] = [
+    ("leetcode-75", "https://leetcode.com/studyplan/leetcode-75/"),
+    ("top-interview-150", "https://leetcode.com/studyplan/top-interview-150/"),
+    ("top-100-liked", "https://leetcode.com/studyplan/top-100-liked/"),
+]
+
+# Study-plan group name -> topic slugs
+LC_PLAN_GROUP_MAP: dict[str, list[str]] = {
+    "Array / String": ["arrays"],
+    "Two Pointers": ["two-pointers"],
+    "Sliding Window": ["sliding-window"],
+    "Matrix": ["matrix"],
+    "Hashmap": ["hashing"],
+    "Hash Map / Set": ["hashing"],
+    "Hashing": ["hashing"],
+    "Prefix Sum": ["prefix-sum"],
+    "Intervals": ["intervals"],
+    "Stack": ["stack-queue"],
+    "Queue": ["stack-queue"],
+    "Monotonic Stack": ["monotonic-stack"],
+    "Linked List": ["linked-list"],
+    "Linked Lists": ["linked-list"],
+    "Binary Tree General": ["trees"],
+    "Binary Tree": ["trees"],
+    "Binary Tree BFS": ["tree-traversal"],
+    "Binary Tree - DFS": ["tree-traversal"],
+    "Binary Tree - BFS": ["tree-traversal"],
+    "Binary Search Tree": ["bst"],
+    "Graph General": ["bfs-dfs"],
+    "Graph": ["graphs"],
+    "Graph BFS": ["bfs-dfs"],
+    "Graphs - DFS": ["bfs-dfs"],
+    "Graphs - BFS": ["bfs-dfs"],
+    "Trie": ["tries"],
+    "Backtracking": ["recursion-backtracking"],
+    "Divide & Conquer": ["recursion-backtracking"],
+    "Kadane's Algorithm": ["dp-1d"],
+    "Binary Search": ["binary-search"],
+    "Heap": ["heaps"],
+    "Heap / Priority Queue": ["heaps"],
+    "Bit Manipulation": ["bit-manipulation"],
+    "Math": ["math"],
+    "1D DP": ["dp-1d"],
+    "DP - 1D": ["dp-1d"],
+    "Multidimensional DP": ["dp-2d"],
+    "DP - Multidimensional": ["dp-2d"],
+    "Dynamic Programming": ["dp"],
+    "Greedy": ["greedy"],
+}
+
 # CSES problem-set section -> topic slug
 CSES_SECTION_MAP: dict[str, str] = {
     "Sorting and Searching": "sorting",

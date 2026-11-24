@@ -167,6 +167,8 @@ def list_seed_lists(db: DB, user: CurrentUser) -> list[SeedListOut]:
         .outerjoin(SeedListItem, SeedListItem.seed_list_id == SeedList.id)
         .outerjoin(UserProblem, and_(UserProblem.problem_id == SeedListItem.problem_id, UserProblem.user_id == user.id))
         .group_by(SeedList.id)
-        .order_by(SeedList.name)
     ).all()
+    # Interview lists first (smallest to largest), whole problem sets last.
+    order = ["neetcode-150", "leetcode-75", "top-interview-150", "top-100-liked", "leetcode-problemset", "cses"]
+    rows = sorted(rows, key=lambda r: (order.index(r[0].slug) if r[0].slug in order else len(order), r[0].name))
     return [SeedListOut(slug=s.slug, name=s.name, source_url=s.source_url, problem_count=n, solved=int(sv)) for s, n, sv in rows]

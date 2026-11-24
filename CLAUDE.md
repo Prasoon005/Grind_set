@@ -36,7 +36,7 @@ When a module ships, tick it here and bump `SHIPPED_MODULE` in `frontend/src/com
 
 ## Question bank (Module 1)
 
-- `python -m app.seed` imports everything (idempotent, about 1-2 min): topics, companies, LeetCode (GraphQL), Codeforces (API, rating 2200 or below), CSES, NeetCode 150, company tags (public GitHub dataset), and popularity scores. Run single steps with `python -m app.seed neetcode lists`.
+- `python -m app.seed` imports everything (idempotent, about 1-2 min): topics, companies, LeetCode (GraphQL), Codeforces (API, rating 2200 or below), CSES, NeetCode 150, LeetCode study plans + free problem set (`leetcode-lists`), company tags (public GitHub dataset), and popularity scores. Run single steps with `python -m app.seed neetcode lists`.
 - Extra curated lists (Striver A2Z, Love Babbar 450...): JSON files in `backend/app/seed_data/lists/` (format in its README).
 - Sub-patterns are inferred from tags + title patterns (`infer_subpatterns` in `problem_service.py`); a sub-pattern always implies its parent topic.
 - Custom problems are private to their creator; links a user adds to a shared problem (`problem_links.added_by_id`) are visible only to them.

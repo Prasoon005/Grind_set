@@ -63,19 +63,22 @@ function TopicCard({ topic, index }: { topic: TopicNode; index: number }) {
   );
 }
 
+const PROBLEM_SETS = new Set(["leetcode-problemset", "cses"]);
+
 function ListCard({ list, index }: { list: SeedList; index: number }) {
-  const accent = index % 2 ? "var(--syntax-function)" : "var(--syntax-keyword)";
+  const accent = topicAccent(index + 1);
+  const isSet = PROBLEM_SETS.has(list.slug);
   return (
     <motion.div variants={item}>
       <Link href={`/problems?list=${list.slug}&sort=ladder`} className="block">
         <SpotlightCard className="group p-5" tilt={false}>
           <div className="flex items-center gap-2 text-xs font-medium" style={{ color: accent }}>
-            <Sparkles className="size-3.5" /> curated list
+            <Sparkles className="size-3.5" /> {isSet ? "problem set" : "interview list"}
           </div>
           <div className="mt-2 flex items-end justify-between gap-3">
             <h3 className="text-lg font-semibold tracking-tight">{list.name}</h3>
-            <span className="font-mono text-xs text-muted-foreground">
-              {list.solved}/{list.problem_count}
+            <span className="shrink-0 font-mono text-xs text-muted-foreground">
+              {fmt.format(list.solved)}/{fmt.format(list.problem_count)}
             </span>
           </div>
           <ProgressBar value={list.solved} total={list.problem_count} color={accent} className="mt-3" />
@@ -118,7 +121,7 @@ export default function TopicsPage() {
       </section>
 
       {lists && lists.length > 0 && (
-        <motion.section variants={container} initial="hidden" animate="show" className="grid gap-4 sm:grid-cols-2">
+        <motion.section variants={container} initial="hidden" animate="show" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {lists.map((l, i) => (
             <ListCard key={l.slug} list={l} index={i} />
           ))}

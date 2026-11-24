@@ -41,6 +41,7 @@ class ProblemMeta:
     tags: list[str] = field(default_factory=list)
     paid: bool = False
     popularity: int = 0
+    number: int | None = None  # LeetCode frontend question id
 
 
 class UnsupportedLink(ValueError):
@@ -156,6 +157,7 @@ def _lc_meta(q: dict) -> ProblemMeta:
         difficulty=_LC_DIFF.get(q.get("difficulty") or ""),
         tags=[t["slug"] for t in q.get("topicTags") or []],
         paid=bool(q.get("isPaidOnly")),
+        number=int(q["frontendQuestionId"]) if str(q.get("frontendQuestionId", "")).isdigit() else None,
     )
 
 
@@ -181,6 +183,21 @@ def fetch_leetcode_one(slug: str) -> ProblemMeta | None:
         r.raise_for_status()
         q = (r.json().get("data") or {}).get("question")
         return _lc_meta(q) if q else None
+
+
+_LC_PLAN_QUERY = """
+query q($slug: String!) {
+  studyPlanV2Detail(planSlug: $slug) { name planSubGroups { name questions { titleSlug } } }
+}"""
+
+
+def fetch_leetcode_study_plan(plan_slug: str) -> tuple[str, list[tuple[str, list[str]]]]:
+    """Official LeetCode study plan: (name, [(group name, [question slugs])])."""
+    headers = {**_LC_HEADERS, "referer": f"https://leetcode.com/studyplan/{plan_slug}/"}
+    r = httpx.post(LC_GRAPHQL, json={"query": _LC_PLAN_QUERY, "variables": {"slug": plan_slug}}, headers=headers, timeout=TIMEOUT)
+    r.raise_for_status()
+    plan = r.json()["data"]["studyPlanV2Detail"]
+    return plan["name"], [(g["name"], [q["titleSlug"] for q in g["questions"]]) for g in plan["planSubGroups"]]
 
 
 # ---------------- Codeforces ----------------

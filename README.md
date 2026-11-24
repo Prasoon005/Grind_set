@@ -46,7 +46,7 @@ cd frontend && npx tsc --noEmit && npx eslint src
 - About 12k problems: all of LeetCode, Codeforces up to rating 2200, and the CSES problem set (titles and links only).
 - 18 topics with 26 sub-patterns, e.g. DP split into 1D, 2D/Grid, Knapsack, LIS, Strings, Partition, Trees and Bitmask.
 - A ladder per topic: easy → classic → hard, with curated problems first.
-- Curated lists: NeetCode 150 and CSES. More lists can be dropped in as JSON.
+- Curated lists: NeetCode 150, LeetCode 75, Top Interview 150, Top 100 Liked (official LeetCode study plans), the full free LeetCode Problem Set (3,332, in LeetCode order) and CSES. More lists can be dropped in as JSON.
 - Company tags for 30+ companies, from a public company-wise LeetCode frequency dataset.
 - Filters: difficulty, platform, company (sorted by how often that company asks it), list, status, search by title / LeetCode # / Codeforces id.
 - Add a question from any of 9 platforms by pasting a link. Details are autofilled where possible, and a link to a problem that already exists (say GFG's version of a LeetCode problem) is merged into it instead of creating a duplicate.

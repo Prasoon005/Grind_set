@@ -7,7 +7,13 @@ import type { Problem } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { DifficultyBadge, PlatformLink } from "./badges";
 
-const LIST_LABELS: Record<string, string> = { "neetcode-150": "NeetCode 150", cses: "CSES" };
+// Badges for hand-picked interview lists only (whole problem sets like CSES/LeetCode Problem Set would be noise).
+const LIST_LABELS: Record<string, string> = {
+  "neetcode-150": "NeetCode 150",
+  "leetcode-75": "LeetCode 75",
+  "top-interview-150": "Top Interview 150",
+  "top-100-liked": "Top 100 Liked",
+};
 
 export function ProblemRow({ problem, index, showTopics = false }: { problem: Problem; index: number; showTopics?: boolean }) {
   const st = STATUS[problem.status];
@@ -41,9 +47,9 @@ export function ProblemRow({ problem, index, showTopics = false }: { problem: Pr
             {problem.is_custom && <User className="size-3.5 shrink-0 text-function" aria-label="Added by you" />}
           </div>
           <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
-            {problem.lists.map((l) => (
+            {problem.lists.filter((l) => LIST_LABELS[l]).map((l) => (
               <span key={l} className="inline-flex items-center gap-1 font-mono text-keyword">
-                <Sparkles className="size-3" /> {LIST_LABELS[l] ?? l}
+                <Sparkles className="size-3" /> {LIST_LABELS[l]}
               </span>
             ))}
             {problem.companies.length > 0 && (

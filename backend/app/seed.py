@@ -21,11 +21,12 @@ from app.core.db import SessionLocal
 from app.models import Company, Problem, ProblemLink, ProblemTopic, SeedList, SeedListItem, Topic, problem_companies
 from app.models.enums import CompanyTier, Platform
 from app.seed_data.neetcode150 import NEETCODE_150
-from app.seed_data.topics import COMPANIES, CSES_SECTION_MAP, TOPICS
+from app.seed_data.topics import COMPANIES, CSES_SECTION_MAP, LC_PLAN_GROUP_MAP, LC_STUDY_PLANS, TOPICS
 from app.services import platforms
 from app.services.problem_service import TopicIndex, tier_for, topics_for_problem
 
 LISTS_DIR = Path(__file__).parent / "seed_data" / "lists"
+PROBLEM_SET_LISTS = ("leetcode-problemset", "cses")
 
 
 def log(msg: str) -> None:
@@ -76,6 +77,8 @@ def upsert_metas(
     for m in metas:
         pid = url_to_pid.get(m.url)
         meta_json = {"paid": True} if m.paid else {}
+        if m.number is not None:
+            meta_json["lc"] = m.number
         freq = frequency_fn(m) if frequency_fn else 0
         if pid is None:
             pid = uuid.uuid4()
@@ -206,6 +209,41 @@ def seed_neetcode(db: Session, idx: TopicIndex) -> None:
     log(f"neetcode-150: {len(items)} linked" + (f", missing: {', '.join(missing)}" if missing else ""))
 
 
+def seed_leetcode_lists(db: Session, idx: TopicIndex) -> None:
+    """LeetCode's official study plans (grouped by topic) + the full free problem set in LeetCode order."""
+    lc = dict(db.execute(select(ProblemLink.url, ProblemLink.problem_id).where(ProblemLink.platform == Platform.leetcode)).all())
+    for plan_slug, source in LC_STUDY_PLANS:
+        name, groups = platforms.fetch_leetcode_study_plan(plan_slug)
+        items, missing = [], []
+        for group, slugs in groups:
+            topics = LC_PLAN_GROUP_MAP.get(group, [])
+            for s in slugs:
+                pid = lc.get(lc_url(s))
+                if pid is None:
+                    missing.append(s)
+                elif topics:
+                    items.append((pid, topics))
+                else:
+                    items.append((pid, []))
+        apply_curated_order(db, idx, [(pid, t) for pid, t in items if t])
+        sl = get_list(db, plan_slug, name, source)
+        set_list_items(db, sl, [pid for pid, _ in items])
+        db.commit()
+        log(f"{plan_slug}: {len(items)} linked" + (f", missing: {', '.join(missing)}" if missing else ""))
+
+    # Every free LeetCode problem, ordered by LeetCode number (no ladder boost: it's the whole catalogue).
+    rows = db.execute(
+        select(Problem.id, Problem.meta)
+        .join(ProblemLink, ProblemLink.problem_id == Problem.id)
+        .where(ProblemLink.platform == Platform.leetcode, Problem.is_premium.is_(False), Problem.is_custom.is_(False))
+    ).all()
+    ordered = sorted(rows, key=lambda r: (r.meta or {}).get("lc", 10**9))
+    sl = get_list(db, "leetcode-problemset", "LeetCode Problem Set", "https://leetcode.com/problemset/")
+    set_list_items(db, sl, [r.id for r in ordered])
+    db.commit()
+    log(f"leetcode-problemset: {len(ordered)} free problems")
+
+
 def seed_extra_lists(db: Session, idx: TopicIndex) -> None:
     """JSON lists in seed_data/lists/: {"slug","name","source_url","items":[{"url","topics":[...]}]}"""
     for path in sorted(LISTS_DIR.glob("*.json")):
@@ -265,7 +303,13 @@ def recompute_frequency(db: Session) -> None:
             select(problem_companies.c.problem_id, func.count(), func.sum(problem_companies.c.frequency)).group_by(problem_companies.c.problem_id)
         )
     }
-    lists = dict(db.execute(select(SeedListItem.problem_id, func.count()).group_by(SeedListItem.problem_id)).all())
+    # Whole-catalogue lists ("problem sets") don't signal popularity; only hand-picked interview lists do.
+    picked = select(SeedList.id).where(SeedList.slug.notin_(PROBLEM_SET_LISTS))
+    lists = dict(
+        db.execute(
+            select(SeedListItem.problem_id, func.count()).where(SeedListItem.seed_list_id.in_(picked)).group_by(SeedListItem.problem_id)
+        ).all()
+    )
     pids = set(comp) | set(lists)
     cf = set(db.scalars(select(ProblemLink.problem_id).where(ProblemLink.platform == Platform.codeforces)))
     updates = [
@@ -273,13 +317,15 @@ def recompute_frequency(db: Session) -> None:
         for pid in pids
         if pid not in cf
     ]
+    # Start from zero so problems that lost their signal don't keep a stale score.
+    db.execute(update(Problem).where(Problem.id.notin_(select(ProblemLink.problem_id).where(ProblemLink.platform == Platform.codeforces))).values(frequency=0))
     for i in range(0, len(updates), 1000):
         db.execute(update(Problem), updates[i:i + 1000])
     db.commit()
     log(f"frequency: {len(updates)} problems scored")
 
 
-STEPS = ["topics", "companies", "leetcode", "codeforces", "cses", "neetcode", "company-tags", "lists", "frequency"]
+STEPS = ["topics", "companies", "leetcode", "codeforces", "cses", "neetcode", "leetcode-lists", "company-tags", "lists", "frequency"]
 
 
 def run(steps: list[str]) -> None:
@@ -298,6 +344,8 @@ def run(steps: list[str]) -> None:
             import_cses(db, idx)
         if "neetcode" in steps:
             seed_neetcode(db, idx)
+        if "leetcode-lists" in steps:
+            seed_leetcode_lists(db, idx)
         if "lists" in steps:
             seed_extra_lists(db, idx)
         if "company-tags" in steps:
