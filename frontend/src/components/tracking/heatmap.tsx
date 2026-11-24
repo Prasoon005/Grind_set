@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { HeatDay } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -28,6 +28,7 @@ const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart
 /** GitHub-style year heatmap (local days, weeks start Sunday). */
 export function Heatmap({ days, todayIso }: { days: HeatDay[]; todayIso?: string }) {
   const [hover, setHover] = useState<{ d: string; x: number; y: number; data?: HeatDay } | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
 
   const { grid, months, total, activeDays } = useMemo(() => {
     const byDay = new Map(days.map((d) => [d.day, d]));
@@ -52,7 +53,7 @@ export function Heatmap({ days, todayIso }: { days: HeatDay[]; todayIso?: string
   }, [days, todayIso]);
 
   return (
-    <div className="relative">
+    <div ref={rootRef} className="relative">
       <div className="mb-3 flex items-baseline justify-between font-mono text-xs text-muted-foreground">
         <span>
           <span className="text-string">{total}</span> solved in the last year · <span className="text-foreground">{activeDays}</span> active days
@@ -96,9 +97,11 @@ export function Heatmap({ days, todayIso }: { days: HeatDay[]; todayIso?: string
                         animate={{ opacity: cell.future ? 0 : 1, scale: 1 }}
                         transition={{ delay: ci * 0.012, duration: 0.25 }}
                         onMouseEnter={(e) => {
-                          if (cell.future) return;
-                          const r = (e.target as HTMLElement).getBoundingClientRect();
-                          const host = (e.currentTarget.closest("[data-heatmap]") as HTMLElement).getBoundingClientRect();
+                          const root = rootRef.current;
+                          if (cell.future || !root) return;
+                          // Tooltip coordinates are relative to the heatmap's own container.
+                          const r = e.currentTarget.getBoundingClientRect();
+                          const host = root.getBoundingClientRect();
                           setHover({ d: cell.date, x: r.left - host.left + r.width / 2, y: r.top - host.top, data: cell.data });
                         }}
                         className={cn("size-[11px] rounded-[3px] transition-transform hover:scale-125", LEVEL_BG[level(n)], cell.date === todayIso && "ring-1 ring-foreground/40")}
@@ -112,7 +115,7 @@ export function Heatmap({ days, todayIso }: { days: HeatDay[]; todayIso?: string
         </div>
       </div>
 
-      <div data-heatmap className="pointer-events-none absolute inset-0">
+      <div className="pointer-events-none absolute inset-0">
         <AnimatePresence>
           {hover && (
             <motion.div
