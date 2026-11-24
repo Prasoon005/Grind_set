@@ -47,7 +47,8 @@ When a module ships, tick it here and bump `SHIPPED_MODULE` in `frontend/src/com
 docker compose up -d                       # local Postgres (localhost:5432, grindset/grindset)
 cd backend
 .venv/Scripts/alembic upgrade head         # migrate
-.venv/Scripts/uvicorn app.main:app --reload --port 8000
+.venv/Scripts/uvicorn app.main:app --port 8000      # restart after backend changes (see note below)
+.venv/Scripts/python -m app.seed           # import/refresh the question bank
 .venv/Scripts/python -m pytest -q          # tests (SQLite in-memory)
 .venv/Scripts/alembic revision --autogenerate -m "msg"
 
