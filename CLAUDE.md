@@ -7,8 +7,8 @@ Full-stack DSA practice + revision platform. **`SPEC.md` is the source of truth*
 - [x] Module 0: Foundation (schema for all modules, auth, base layout, theme)
 - [x] Module 1: Question bank
 - [x] Module 2: Tracking
-- [ ] Module 3: Code editor
-- [ ] Module 4: AI notes
+- [x] Module 3: Code editor
+- [x] Module 4: AI notes
 - [ ] Module 5: Revision engine
 - [ ] Module 6: Practice and interview
 - [ ] Module 7: Company prep
@@ -47,6 +47,12 @@ When a module ships, tick it here and bump `SHIPPED_MODULE` in `frontend/src/com
 - `sync_service.py`: Codeforces imports full accepted history; LeetCode's public API only exposes the ~20 most recent accepted submissions, so sync runs on link, when the user returns to the tab (`AutoSync`, at most every 45 s), on "Sync now", and every 4 h (APScheduler, `app/core/scheduler.py`). One sync per user at a time (lock).
 - Frontend: `lib/tracking.tsx` (optimistic override store, `useTrack`, timer context), `components/tracking/*` (status control, drawer, timer pill, heatmap, connected accounts), `lib/feedback.ts` (confetti + WebAudio chime, respects Motion/Sound settings).
 
+## Editor + notes (Modules 3-4)
+
+- Code runs on Judge0 via `judge_service.py` (default: free public https://ce.judge0.com, no key). Failed runs on a problem are auto-classified into the mistake journal (deduped per verdict per 30 min).
+- **All AI goes through `ai_service.py`** (Gemini REST with JSON schema). Without `GEMINI_API_KEY` every AI feature uses a local heuristic and says "offline"; with a key, failures fall back automatically. Calls are logged in `ai_requests` (daily limit `AI_DAILY_LIMIT`).
+- Frontend: Monaco via `@monaco-editor/react` (`components/editor/*`; snippets + STL/Collections hover docs in `lib/editor/snippets.ts`; template vault registered as completions). Voice: `lib/voice.ts` (Web Speech API, Chrome/Edge) for voice notes and top-bar voice commands. Export PDF = print styles in `globals.css`.
+
 ## Commands
 
 ```bash
@@ -66,6 +72,8 @@ npx tsc --noEmit && npx eslint src         # must be clean before committing
 Without SMTP or Resend settings in `backend/.env`, OTP emails print to the uvicorn console.
 
 `uvicorn --reload` (WatchFiles) hangs on reload on this machine: run without `--reload` and restart the API after backend changes.
+
+If a CSS/JS change doesn't show up in `npm run dev` (file watching in OneDrive folders is flaky), stop the dev server, delete `frontend/.next`, and start it again.
 
 On this machine npm can time out on IPv6; if installs hang, run with `NODE_OPTIONS=--dns-result-order=ipv4first`.
 

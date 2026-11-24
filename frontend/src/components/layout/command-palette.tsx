@@ -50,7 +50,8 @@ export function CommandPaletteProvider({ children }: { children: React.ReactNode
         heading: "grind",
         items: [
           { id: "revise2", label: "revise 2", hint: "2 random solved problems", soon: 5 },
-          { id: "focus", label: "start focus", hint: "zen editor + pomodoro", soon: 3 },
+          { id: "focus", label: "start focus", hint: "zen editor + pomodoro", run: () => router.push("/editor?focus=1") },
+          { id: "note", label: "new note", hint: "Hinglish → structured note", keywords: ["voice"], run: () => router.push("/notes") },
           { id: "dp", label: "open dp", hint: "dynamic programming", run: () => router.push("/topics/dp") },
           { id: "add", label: "add question", hint: "paste any problem link", keywords: ["new", "link"], run: () => addProblem.open() },
         ],

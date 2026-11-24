@@ -2,7 +2,7 @@
 
 import { MotionConfig } from "motion/react";
 import { ThemeProvider, useTheme } from "next-themes";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Toaster } from "sonner";
 import { AuthProvider, useAuth } from "@/lib/auth";
 
@@ -17,9 +17,14 @@ function SettingsSync({ children }: { children: React.ReactNode }) {
     document.documentElement.dataset.motion = motionOn ? "on" : "off";
   }, [motionOn]);
 
+  // Apply the saved theme once per login. After that the toggle (next-themes) is the source of truth;
+  // re-applying on every settings change made rapid toggles flip back.
+  const themeAppliedFor = useRef<string | null>(null);
   useEffect(() => {
+    if (!user || themeAppliedFor.current === user.id) return;
+    themeAppliedFor.current = user.id;
     if (savedTheme) setTheme(savedTheme);
-  }, [savedTheme, setTheme]);
+  }, [user, savedTheme, setTheme]);
 
   // Days, streaks and the heatmap follow the user's local timezone: keep it in sync with the browser.
   const { updateSettings } = useAuth();

@@ -12,6 +12,7 @@ import { initials } from "@/lib/utils";
 import { useCommandPalette } from "./command-palette";
 import { SidebarContent } from "./sidebar";
 import { ThemeToggle } from "./theme-toggle";
+import { VoiceCommand } from "./voice-command";
 
 function UserMenu() {
   const { user, logout } = useAuth();
@@ -105,6 +106,7 @@ export function Topbar({ title }: { title?: string }) {
           <span className="flex-1 text-left">&gt; search or run...</span>
           <kbd className="rounded-md border px-1.5 py-0.5 text-[10px]">{mac ? "⌘" : "Ctrl"} K</kbd>
         </button>
+        <VoiceCommand />
         <ThemeToggle />
         <UserMenu />
       </header>

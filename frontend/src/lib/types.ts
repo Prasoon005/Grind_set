@@ -121,3 +121,49 @@ export type Summary = {
 export type HeatDay = { day: string; solved: number; revised: number; minutes: number };
 export type PlatformAccount = { platform: Platform; handle: string; last_synced_at: string | null; sync_status: string | null; sync_error: string | null };
 export type SyncResult = { platform: Platform; found: number; new: number; not_in_bank: number; error: string | null };
+
+/* ---------- Modules 3-4: editor + notes ---------- */
+export type Lang = "cpp" | "java" | "python";
+export type RunResult = {
+  submission_id: string;
+  status: string;
+  status_id: number;
+  accepted: boolean;
+  matched_expected: boolean | null;
+  stdout: string | null;
+  stderr: string | null;
+  compile_output: string | null;
+  time_ms: number | null;
+  memory_kb: number | null;
+  language_name: string;
+  mistake: Mistake | null;
+};
+export type CodeTemplate = { id: string; name: string; shortcut: string; language: Lang; code: string; description: string | null };
+export type Snapshot = { language: Lang; code: string; offset_ms: number; created_at: string };
+export type MistakeCategory = "off_by_one" | "overflow" | "wrong_pattern" | "edge_case" | "tle" | "other";
+export type Mistake = { id: string; problem_id: string | null; problem_title: string | null; category: MistakeCategory; description: string; source: string; created_at: string };
+export type MistakeStats = { total: number; by_category: Record<MistakeCategory, number>; by_source: Record<string, number>; top_problems: { id: string; title: string; count: number }[] };
+export type Structured = {
+  pehle_kya_socho: string;
+  pattern: string;
+  approach: { brute: string; better: string; optimal: string };
+  galti_mat_karna: string[];
+  complexity: string;
+  similar: string[];
+};
+export type Note = {
+  id: string;
+  problem_id: string | null;
+  problem_title: string | null;
+  topic_slug: string | null;
+  raw_text: string;
+  source: "text" | "voice";
+  structured: Structured | null;
+  engine: string | null;
+  code_snippet: string | null;
+  code_language: Lang | null;
+  created_at: string;
+  updated_at: string;
+};
+export type CheatSheet = { topic_slug: string; topic_name: string; content_md: string; note_count: number; engine: string | null; updated_at: string };
+export type AiStatus = { enabled: boolean; engine: string; daily_limit: number; used_today: number };

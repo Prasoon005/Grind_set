@@ -54,6 +54,15 @@ class Settings(BaseSettings):
 
     rate_limit_enabled: bool = True
 
+    # Code runner (Judge0). Default: free public Judge0 CE.
+    judge0_url: str = "https://ce.judge0.com"
+    judge0_rapidapi_key: str | None = None
+
+    # AI (Gemini free tier). Without a key, AI features use a local fallback.
+    gemini_api_key: str | None = None
+    gemini_model: str = "gemini-2.5-flash"
+    ai_daily_limit: int = 60
+
     # Background jobs
     scheduler_enabled: bool = True
     sync_interval_hours: int = 4

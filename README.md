@@ -2,7 +2,7 @@
 
 > Grind smart. Practise DSA problems from every major platform, track your progress, and revise until the concepts stick.
 
-**Status:** Modules 0 (Foundation), 1 (Question bank) and 2 (Tracking) are done. See `CLAUDE.md` for build progress and `SPEC.md` for the full v1 spec.
+**Status:** Modules 0-4 are done (foundation, question bank, tracking, code editor, AI notes). See `CLAUDE.md` for build progress and `SPEC.md` for the full v1 spec.
 
 ## Stack
 
@@ -40,6 +40,15 @@ In development, signup OTP codes print in the backend terminal. Set `RESEND_API_
 cd backend && .venv/Scripts/python -m pytest -q
 cd frontend && npx tsc --noEmit && npx eslint src
 ```
+
+## What Modules 3 and 4 include
+
+- Monaco editor (C++ / Java / Python) with DSA snippets (`pq` → min-heap, `um` → unordered_map, `bs` → binary search on answer, ...), hover help with STL / Collections / Python complexity, and Ctrl+Enter to run.
+- Run with custom input (and optional expected output) on Judge0; verdict card with time and memory.
+- Template vault (DSU, segment tree, Dijkstra, BFS on grid, trie included) inserted by shortcut; focus mode (full screen + Pomodoro); solve replay from automatic snapshots.
+- Hinglish notes (typed or spoken) structured into Pehle kya socho / Pattern / Approach / Galti mat karna / Complexity / Similar, with an Original ↔ Structured toggle; topic cheat sheets; mistake journal with auto-classified failed runs; export to PDF.
+- Voice commands from the top bar: "open graphs", "start timer", "add question", "start focus".
+- AI uses Gemini's free tier when `GEMINI_API_KEY` is set; without it, everything still works in an offline mode.
 
 ## What Module 2 includes
 

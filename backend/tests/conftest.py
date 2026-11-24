@@ -3,6 +3,7 @@ import os
 os.environ["ENVIRONMENT"] = "test"
 os.environ["RATE_LIMIT_ENABLED"] = "false"
 os.environ["SCHEDULER_ENABLED"] = "false"
+os.environ["GEMINI_API_KEY"] = ""  # tests use the local AI fallback unless they mock Gemini
 os.environ["DATABASE_URL"] = "sqlite://"
 
 import pytest  # noqa: E402

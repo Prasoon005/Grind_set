@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, CalendarClock, Clock, Lock, Play, Repeat, Square, X } from "lucide-react";
+import { Building2, CalendarClock, Clock, Code2, Lock, NotebookPen, Play, Repeat, Square, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
@@ -86,6 +86,18 @@ function DrawerBody({ problem }: { problem: Problem }) {
           {problem.links.map((l) => (
             <PlatformLink key={l.url} platform={l.platform} url={l.url} />
           ))}
+        </div>
+        <div className="flex gap-2 pt-1">
+          <Button asChild size="sm">
+            <Link href={`/editor?problem=${problem.id}`}>
+              <Code2 /> Open in editor
+            </Link>
+          </Button>
+          <Button asChild size="sm" variant="glass">
+            <Link href={`/editor?problem=${problem.id}`} onClick={() => sessionStorage.setItem("grindset:editor-tab", "notes")}>
+              <NotebookPen /> Notes
+            </Link>
+          </Button>
         </div>
       </div>
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { api, ApiError, hasSessionHint, refreshSession, registerSessionListener, setAccessToken, type TokenResponse } from "./api";
 import type { Message, User, UserSettings } from "./types";
 
@@ -26,6 +26,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUserState] = useState<User | null>(null);
   const [status, setStatus] = useState<Status>("loading");
+  const settingsSeq = useRef(0);
 
   const applySession = useCallback((data: TokenResponse) => {
     setAccessToken(data.access_token);
@@ -93,12 +94,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       },
       setUser: setUserState,
       updateSettings: async (patch) => {
-        if (!user) return;
-        setUserState({ ...user, settings: { ...user.settings, ...patch } }); // optimistic
+        // Optimistic, and only the latest request's response is applied: quick repeated changes
+        // (e.g. toggling the theme 3 times) must not be undone by an older reply arriving late.
+        const seq = ++settingsSeq.current;
+        let before: User | null = null;
+        setUserState((u) => {
+          before = u;
+          return u ? { ...u, settings: { ...u.settings, ...patch } } : u;
+        });
         try {
-          setUserState(await api<User>("/users/me", { method: "PATCH", body: { settings: patch } }));
+          const fresh = await api<User>("/users/me", { method: "PATCH", body: { settings: patch } });
+          if (seq === settingsSeq.current) setUserState(fresh);
         } catch (e) {
-          setUserState(user);
+          if (seq === settingsSeq.current && before) setUserState(before);
           throw e;
         }
       },

@@ -212,3 +212,45 @@ html[data-motion="off"] *::after {
     scroll-behavior: auto !important;
   }
 }
+
+/* ============================================================
+   Markdown (cheat sheets)
+   ============================================================ */
+.prose-grind {
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+.prose-grind h1 { font-size: 1.6rem; font-weight: 600; letter-spacing: -0.02em; margin: 0 0 1rem; }
+.prose-grind h2 {
+  font-size: 1.05rem; font-weight: 600; margin: 1.6rem 0 0.6rem;
+  font-family: var(--font-mono); color: var(--syntax-function);
+}
+.prose-grind h2::before { content: "## "; color: var(--syntax-comment); }
+.prose-grind h3 { font-weight: 600; margin: 1.2rem 0 0.4rem; }
+.prose-grind ul { list-style: none; padding-left: 0; margin: 0.4rem 0; }
+.prose-grind li { position: relative; padding-left: 1.2rem; margin: 0.3rem 0; }
+.prose-grind li::before { content: "›"; position: absolute; left: 0.2rem; color: var(--syntax-keyword); }
+.prose-grind code { font-family: var(--font-mono); font-size: 0.85em; padding: 0.1em 0.35em; border-radius: 6px; background: color-mix(in oklab, var(--foreground) 8%, transparent); }
+.prose-grind pre { background: #0b1020; color: #e6e9f2; padding: 1rem; border-radius: 14px; overflow-x: auto; }
+.prose-grind pre code { background: none; padding: 0; }
+.prose-grind strong { color: var(--foreground); }
+.prose-grind em { color: var(--muted-foreground); }
+.prose-grind p { margin: 0.5rem 0; }
+
+/* ============================================================
+   Print / "Export PDF": just the content, on white.
+   ============================================================ */
+@media print {
+  @page { margin: 14mm; }
+  html, body { background: #fff !important; color: #111 !important; }
+  body * { visibility: visible; }
+  aside, header, nav, [role="timer"], .print\:hidden, [data-sonner-toaster] { display: none !important; }
+  .fixed.-z-10 { display: none !important; }
+  main { max-width: none !important; padding: 0 !important; }
+  .glass, .glass-strong {
+    background: #fff !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+    border: 1px solid #ddd !important; box-shadow: none !important; color: #111 !important;
+  }
+  .text-muted-foreground { color: #555 !important; }
+  .prose-grind h2 { color: #3b5bdb !important; }
+}
