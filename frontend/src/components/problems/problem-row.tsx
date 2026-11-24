@@ -1,0 +1,88 @@
+"use client";
+
+import { Building2, Lock, Sparkles, User } from "lucide-react";
+import { motion } from "motion/react";
+import { STATUS } from "@/lib/problem-meta";
+import type { Problem } from "@/lib/types";
+import { cn } from "@/lib/utils";
+import { DifficultyBadge, PlatformLink } from "./badges";
+
+const LIST_LABELS: Record<string, string> = { "neetcode-150": "NeetCode 150", cses: "CSES" };
+
+export function ProblemRow({ problem, index, showTopics = false }: { problem: Problem; index: number; showTopics?: boolean }) {
+  const st = STATUS[problem.status];
+  const subTopics = problem.topics.slice(0, 3);
+
+  return (
+    <motion.li
+      layout="position"
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.98 }}
+      transition={{ duration: 0.3, delay: Math.min(index % 30, 12) * 0.025, ease: [0.22, 1, 0.36, 1] }}
+      className="group relative flex flex-col gap-2 rounded-2xl border border-transparent px-4 py-3 transition-colors duration-200 hover:border-[var(--glass-border)] hover:bg-foreground/[0.035] sm:flex-row sm:items-center sm:gap-4"
+    >
+      <div className="flex min-w-0 flex-1 items-center gap-3">
+        <span className={cn("size-2.5 shrink-0 rounded-full transition-transform group-hover:scale-125", st.dot)} title={st.label} />
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <a
+              href={problem.links[0]?.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn(
+                "truncate font-medium transition-colors group-hover:text-primary",
+                problem.status === "solved" && "text-muted-foreground line-through decoration-string/60",
+              )}
+            >
+              {problem.title}
+            </a>
+            {problem.paid && <Lock className="size-3.5 shrink-0 text-number" aria-label="Premium" />}
+            {problem.is_custom && <User className="size-3.5 shrink-0 text-function" aria-label="Added by you" />}
+          </div>
+          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+            {problem.lists.map((l) => (
+              <span key={l} className="inline-flex items-center gap-1 font-mono text-keyword">
+                <Sparkles className="size-3" /> {LIST_LABELS[l] ?? l}
+              </span>
+            ))}
+            {problem.companies.length > 0 && (
+              <span className="inline-flex items-center gap-1 capitalize">
+                <Building2 className="size-3" />
+                {problem.companies.slice(0, 3).join(", ").replaceAll("-", " ")}
+                {problem.companies.length > 3 && <span className="opacity-70">+{problem.companies.length - 3}</span>}
+              </span>
+            )}
+            {showTopics &&
+              subTopics.map((t) => (
+                <span key={t.slug} className="font-mono text-comment">
+                  #{t.slug}
+                </span>
+              ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="flex shrink-0 flex-wrap items-center gap-2 pl-5 sm:pl-0">
+        <DifficultyBadge difficulty={problem.difficulty} rating={problem.rating} />
+        {problem.links.map((l) => (
+          <PlatformLink key={l.url} platform={l.platform} url={l.url} />
+        ))}
+      </div>
+    </motion.li>
+  );
+}
+
+export function ProblemRowSkeleton() {
+  return (
+    <li className="flex items-center gap-4 px-4 py-3.5" aria-hidden>
+      <span className="skeleton size-2.5 rounded-full" />
+      <div className="flex-1 space-y-2">
+        <div className="skeleton h-4 w-2/5" />
+        <div className="skeleton h-3 w-1/4" />
+      </div>
+      <div className="skeleton h-5 w-14" />
+      <div className="skeleton h-5 w-20 rounded-full" />
+    </li>
+  );
+}

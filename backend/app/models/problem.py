@@ -73,8 +73,10 @@ class ProblemLink(UUIDPk, Created, Base):
     problem_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("problems.id", ondelete="CASCADE"), index=True)
     platform: Mapped[Platform] = mapped_column(str_enum(Platform, "platform"))
     url: Mapped[str] = mapped_column(String(512), unique=True)
-    external_id: Mapped[str | None] = mapped_column(String(64), index=True)
+    external_id: Mapped[str | None] = mapped_column(String(160), index=True)
     platform_difficulty: Mapped[str | None] = mapped_column(String(32))
+    # NULL = shared link; set = a link a user attached to a shared problem (visible only to them).
+    added_by_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("users.id", ondelete="CASCADE"), index=True)
 
     problem: Mapped[Problem] = relationship(back_populates="links")
 

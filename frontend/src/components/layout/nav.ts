@@ -5,6 +5,7 @@ import {
   Code2,
   LayoutDashboard,
   Layers,
+  ListChecks,
   NotebookPen,
   Settings,
   Swords,
@@ -21,11 +22,12 @@ export type NavItem = {
 };
 
 /** Bump when a module ships so its nav item turns on. */
-export const SHIPPED_MODULE = 0;
+export const SHIPPED_MODULE = 1;
 
 export const NAV: NavItem[] = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, module: 0 },
   { href: "/topics", label: "Topics", icon: Layers, module: 1 },
+  { href: "/problems", label: "Problems", icon: ListChecks, module: 1 },
   { href: "/revise", label: "Revise", icon: Brain, module: 5 },
   { href: "/editor", label: "Editor", icon: Code2, module: 3 },
   { href: "/notes", label: "Notes", icon: NotebookPen, module: 4 },

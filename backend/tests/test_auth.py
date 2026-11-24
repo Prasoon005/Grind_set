@@ -7,6 +7,12 @@ def auth(token: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
 
 
+def use_refresh(client, token: str) -> None:
+    client.cookies.clear()
+    # Same domain/path as the server-set cookie, so the next Set-Cookie replaces it.
+    client.cookies.set(REFRESH_COOKIE, token, domain="testserver.local", path="/api/auth")
+
+
 def test_health(client):
     assert client.get("/api/health").json()["status"] == "ok"
 
@@ -60,7 +66,7 @@ def test_login_wrong_password(client, signup_and_verify):
     assert r.status_code == 401
 
 
-def test_refresh_rotation_and_reuse_detection(client, signup_and_verify):
+def test_refresh_rotation_and_reuse_detection(client, signup_and_verify, db_session):
     signup_and_verify()
     old = client.cookies.get(REFRESH_COOKIE)
     r = client.post("/api/auth/refresh")
@@ -68,10 +74,24 @@ def test_refresh_rotation_and_reuse_detection(client, signup_and_verify):
     new = client.cookies.get(REFRESH_COOKIE)
     assert new and new != old
 
-    # Replaying the old (rotated) token revokes every session.
-    client.cookies.set(REFRESH_COOKIE, old, path="/api/auth")
+    # Within the grace window (two tabs refreshing at once) the old token still works.
+    use_refresh(client, old)
+    assert client.post("/api/auth/refresh").status_code == 200
+    new = client.cookies.get(REFRESH_COOKIE)
+
+    # After the grace window, replaying the old token ends every session.
+    from datetime import timedelta
+
+    from app.core.security import utcnow
+    from app.models import RefreshToken
+
+    db = db_session()
+    db.query(RefreshToken).filter(RefreshToken.revoked_at.isnot(None)).update({"revoked_at": utcnow() - timedelta(minutes=5)})
+    db.commit()
+    db.close()
+    use_refresh(client, old)
     assert client.post("/api/auth/refresh").status_code == 401
-    client.cookies.set(REFRESH_COOKIE, new, path="/api/auth")
+    use_refresh(client, new)
     assert client.post("/api/auth/refresh").status_code == 401
 
 
@@ -79,7 +99,7 @@ def test_logout_revokes_refresh(client, signup_and_verify):
     signup_and_verify()
     token = client.cookies.get(REFRESH_COOKIE)
     assert client.post("/api/auth/logout").status_code == 200
-    client.cookies.set(REFRESH_COOKIE, token, path="/api/auth")
+    use_refresh(client, token)
     assert client.post("/api/auth/refresh").status_code == 401
 
 

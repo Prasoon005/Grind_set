@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { api, ApiError, refreshSession, registerSessionListener, setAccessToken, type TokenResponse } from "./api";
+import { api, ApiError, hasSessionHint, refreshSession, registerSessionListener, setAccessToken, type TokenResponse } from "./api";
 import type { Message, User, UserSettings } from "./types";
 
 type Status = "loading" | "authenticated" | "anonymous";
@@ -38,7 +38,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUserState(u);
       setStatus(u ? "authenticated" : "anonymous");
     });
-    // Restore the session from the refresh cookie on first load.
+    // Restore the session from the refresh cookie on first load (only if we were logged in before).
+    if (!hasSessionHint()) {
+      queueMicrotask(() => setStatus("anonymous"));
+      return;
+    }
     refreshSession().then((ok) => {
       if (!ok) setStatus("anonymous");
     });

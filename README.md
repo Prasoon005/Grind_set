@@ -2,7 +2,7 @@
 
 > Grind smart. Practise DSA problems from every major platform, track your progress, and revise until the concepts stick.
 
-**Status:** Module 0 (Foundation) is done. See `CLAUDE.md` for build progress and `SPEC.md` for the full v1 spec.
+**Status:** Modules 0 (Foundation) and 1 (Question bank) are done. See `CLAUDE.md` for build progress and `SPEC.md` for the full v1 spec.
 
 ## Stack
 
@@ -22,7 +22,8 @@ python -m venv .venv
 .venv/Scripts/pip install -r requirements.txt     # macOS/Linux: .venv/bin/pip
 cp .env.example .env                              # then set SECRET_KEY
 .venv/Scripts/alembic upgrade head
-.venv/Scripts/uvicorn app.main:app --reload --port 8000
+.venv/Scripts/python -m app.seed                  # import the question bank (~1-2 min)
+.venv/Scripts/uvicorn app.main:app --port 8000
 
 # 3. Frontend (http://localhost:3000)
 cd frontend
@@ -39,6 +40,16 @@ In development, signup OTP codes print in the backend terminal. Set `RESEND_API_
 cd backend && .venv/Scripts/python -m pytest -q
 cd frontend && npx tsc --noEmit && npx eslint src
 ```
+
+## What Module 1 includes
+
+- About 12k problems: all of LeetCode, Codeforces up to rating 2200, and the CSES problem set (titles and links only).
+- 18 topics with 26 sub-patterns, e.g. DP split into 1D, 2D/Grid, Knapsack, LIS, Strings, Partition, Trees and Bitmask.
+- A ladder per topic: easy → classic → hard, with curated problems first.
+- Curated lists: NeetCode 150 and CSES. More lists can be dropped in as JSON.
+- Company tags for 30+ companies, from a public company-wise LeetCode frequency dataset.
+- Filters: difficulty, platform, company (sorted by how often that company asks it), list, status, search by title / LeetCode # / Codeforces id.
+- Add a question from any of 9 platforms by pasting a link. Details are autofilled where possible, and a link to a problem that already exists (say GFG's version of a LeetCode problem) is merged into it instead of creating a duplicate.
 
 ## What Module 0 includes
 

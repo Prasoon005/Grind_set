@@ -5,7 +5,7 @@ Full-stack DSA practice + revision platform. **`SPEC.md` is the source of truth*
 ## Build progress (spec §7 order, one module at a time; commit after each)
 
 - [x] Module 0: Foundation (schema for all modules, auth, base layout, theme)
-- [ ] Module 1: Question bank
+- [x] Module 1: Question bank
 - [ ] Module 2: Tracking
 - [ ] Module 3: Code editor
 - [ ] Module 4: AI notes
@@ -30,7 +30,16 @@ When a module ships, tick it here and bump `SHIPPED_MODULE` in `frontend/src/com
   - **Next 16 differs from older Next.js**: read `frontend/AGENTS.md` and `node_modules/next/dist/docs/` before using unfamiliar APIs.
   - Shared UI lives in `src/components/ui` (GlassCard, SpotlightCard, MagneticButton, loaders, OtpInput, Switch, Button, Input).
   - Design tokens and the glass recipe are in `src/app/globals.css` (`glass`, `glass-strong`, `skeleton`, `text-gradient`, syntax colours `text-keyword/string/function`).
-  - `(app)` routes are client-rendered behind `AppShell`; pages must render `null` until `useAuth().user` exists.
+  - `(app)` routes are client-rendered behind `AppShell` (wrapped in `<Suspense>` because it reads the pathname); pages must render `null` until `useAuth().user` exists.
+  - Data fetching: `useApi` / `useApiPages` (SWR) in `src/lib/use-api.ts`. List filters live in the URL (`components/problems/use-filters.ts`).
+  - `/topics/[slug]` is prerendered from `src/lib/topic-slugs.ts`, generated from `backend/app/seed_data/topics.py`. Regenerate it when topics change.
+
+## Question bank (Module 1)
+
+- `python -m app.seed` imports everything (idempotent, about 1-2 min): topics, companies, LeetCode (GraphQL), Codeforces (API, rating 2200 or below), CSES, NeetCode 150, company tags (public GitHub dataset), and popularity scores. Run single steps with `python -m app.seed neetcode lists`.
+- Extra curated lists (Striver A2Z, Love Babbar 450...): JSON files in `backend/app/seed_data/lists/` (format in its README).
+- Sub-patterns are inferred from tags + title patterns (`infer_subpatterns` in `problem_service.py`); a sub-pattern always implies its parent topic.
+- Custom problems are private to their creator; links a user adds to a shared problem (`problem_links.added_by_id`) are visible only to them.
 
 ## Commands
 
@@ -47,7 +56,9 @@ npm run dev                                # http://localhost:3000
 npx tsc --noEmit && npx eslint src         # must be clean before committing
 ```
 
-Without `RESEND_API_KEY`, OTP emails print to the uvicorn console.
+Without SMTP or Resend settings in `backend/.env`, OTP emails print to the uvicorn console.
+
+`uvicorn --reload` (WatchFiles) hangs on reload on this machine: run without `--reload` and restart the API after backend changes.
 
 On this machine npm can time out on IPv6; if installs hang, run with `NODE_OPTIONS=--dns-result-order=ipv4first`.
 

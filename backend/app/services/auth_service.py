@@ -4,7 +4,7 @@ import uuid
 from datetime import timedelta
 
 from fastapi import HTTPException, status
-from sqlalchemy import select, update
+from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
 from app.core import security
@@ -81,6 +81,11 @@ def create_session(db: Session, user: User, user_agent: str | None) -> tuple[str
     return security.create_access_token(user.id), refresh
 
 
+# Two tabs refreshing at the same moment both send the same cookie; the slower one must not
+# be mistaken for token theft. A token rotated less than this long ago is still accepted once more.
+ROTATION_GRACE_SECONDS = 30
+
+
 def rotate_refresh(db: Session, token: str, user_agent: str | None) -> tuple[User, str, str]:
     unauthorized = HTTPException(status.HTTP_401_UNAUTHORIZED, "Session expired, please log in again")
     try:
@@ -92,16 +97,20 @@ def rotate_refresh(db: Session, token: str, user_agent: str | None) -> tuple[Use
     if stored is None:
         raise unauthorized
     if stored.revoked_at is not None:
-        # Reuse of a rotated token: likely theft. Revoke every session of this user.
-        revoke_all(db, stored.user_id)
-        raise unauthorized
+        # revoked_at is only ever set by rotation (logout/revoke_all delete rows).
+        age = (security.utcnow() - as_utc(stored.revoked_at)).total_seconds()  # type: ignore[operator]
+        if age > ROTATION_GRACE_SECONDS:
+            # Reuse of an old rotated token: likely theft. End every session of this user.
+            revoke_all(db, stored.user_id)
+            raise unauthorized
 
     user = db.get(User, stored.user_id)
     if user is None or not user.is_active:
         raise unauthorized
 
-    stored.revoked_at = security.utcnow()
-    db.commit()
+    if stored.revoked_at is None:
+        stored.revoked_at = security.utcnow()
+        db.commit()
     access, refresh = create_session(db, user, user_agent)
     return user, access, refresh
 
@@ -111,18 +120,10 @@ def revoke_refresh(db: Session, token: str) -> None:
         payload = security.decode_token(token, "refresh")
     except security.TokenError:
         return
-    db.execute(
-        update(RefreshToken)
-        .where(RefreshToken.jti == payload["jti"], RefreshToken.revoked_at.is_(None))
-        .values(revoked_at=security.utcnow())
-    )
+    db.execute(delete(RefreshToken).where(RefreshToken.jti == payload["jti"]))
     db.commit()
 
 
 def revoke_all(db: Session, user_id: uuid.UUID) -> None:
-    db.execute(
-        update(RefreshToken)
-        .where(RefreshToken.user_id == user_id, RefreshToken.revoked_at.is_(None))
-        .values(revoked_at=security.utcnow())
-    )
+    db.execute(delete(RefreshToken).where(RefreshToken.user_id == user_id))
     db.commit()

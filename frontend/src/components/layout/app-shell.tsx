@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { CommandPaletteProvider } from "@/components/layout/command-palette";
+import { AddProblemProvider } from "@/components/problems/add-problem";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Topbar } from "@/components/layout/topbar";
 import { TerminalBoot } from "@/components/ui/loaders";
@@ -44,6 +45,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         aria-hidden={showBoot || undefined}
         inert={showBoot || undefined}
       >
+        <AddProblemProvider>
         <CommandPaletteProvider>
           <div className="flex min-h-dvh">
             <Sidebar collapsed={collapsed} onToggle={toggle} />
@@ -64,6 +66,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           </div>
         </CommandPaletteProvider>
+        </AddProblemProvider>
       </div>
     </>
   );

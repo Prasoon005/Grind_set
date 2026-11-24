@@ -5,7 +5,10 @@ import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
+import { useAddProblem } from "@/components/problems/add-problem";
 import { useAuth } from "@/lib/auth";
+import type { TopicNode } from "@/lib/types";
+import { useApi } from "@/lib/use-api";
 import { isShipped, NAV, NAV_FOOTER } from "./nav";
 import { useToggleTheme } from "./theme-toggle";
 
@@ -19,6 +22,8 @@ export function CommandPaletteProvider({ children }: { children: React.ReactNode
   const router = useRouter();
   const { user, logout, updateSettings } = useAuth();
   const toggleTheme = useToggleTheme();
+  const addProblem = useAddProblem();
+  const { data: topics } = useApi<TopicNode[]>(isOpen ? "/topics" : null);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -46,8 +51,16 @@ export function CommandPaletteProvider({ children }: { children: React.ReactNode
         items: [
           { id: "revise2", label: "revise 2", hint: "2 random solved problems", soon: 5 },
           { id: "focus", label: "start focus", hint: "zen editor + pomodoro", soon: 3 },
-          { id: "dp", label: "open dp", hint: "dynamic programming topic", soon: 1 },
+          { id: "dp", label: "open dp", hint: "dynamic programming", run: () => router.push("/topics/dp") },
+          { id: "add", label: "add question", hint: "paste any problem link", keywords: ["new", "link"], run: () => addProblem.open() },
         ],
+      },
+      {
+        heading: "topics",
+        items: (topics ?? []).flatMap((t) => [
+          { id: `t-${t.slug}`, label: `open ${t.slug}`, hint: t.name, keywords: [t.name], run: () => router.push(`/topics/${t.slug}`) },
+          ...t.children.map((c) => ({ id: `t-${c.slug}`, label: `open ${c.slug}`, hint: `${t.name} › ${c.name}`, keywords: [c.name], run: () => router.push(`/topics/${c.slug}`) })),
+        ]),
       },
       { heading: "navigate", items: go },
       {
@@ -71,7 +84,7 @@ export function CommandPaletteProvider({ children }: { children: React.ReactNode
         ],
       },
     ];
-  }, [router, toggleTheme, user, updateSettings, logout]);
+  }, [router, toggleTheme, user, updateSettings, logout, topics, addProblem]);
 
   return (
     <PaletteContext.Provider value={{ open: () => setOpen(true) }}>

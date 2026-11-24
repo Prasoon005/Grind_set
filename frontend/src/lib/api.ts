@@ -22,8 +22,16 @@ let accessToken: string | null = null;
 let refreshInFlight: Promise<boolean> | null = null;
 let onSessionChange: ((user: User | null) => void) | null = null;
 
+// Non-secret hint that a refresh cookie probably exists, so logged-out visits skip a refresh that would 401.
+const SESSION_HINT = "grindset:session";
+export const hasSessionHint = () => typeof window !== "undefined" && localStorage.getItem(SESSION_HINT) === "1";
+
 export function setAccessToken(token: string | null) {
   accessToken = token;
+  if (typeof window !== "undefined") {
+    if (token) localStorage.setItem(SESSION_HINT, "1");
+    else localStorage.removeItem(SESSION_HINT);
+  }
 }
 
 export function registerSessionListener(fn: (user: User | null) => void) {
