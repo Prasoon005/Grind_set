@@ -6,7 +6,7 @@ Full-stack DSA practice + revision platform. **`SPEC.md` is the source of truth*
 
 - [x] Module 0: Foundation (schema for all modules, auth, base layout, theme)
 - [x] Module 1: Question bank
-- [ ] Module 2: Tracking
+- [x] Module 2: Tracking
 - [ ] Module 3: Code editor
 - [ ] Module 4: AI notes
 - [ ] Module 5: Revision engine
@@ -40,6 +40,12 @@ When a module ships, tick it here and bump `SHIPPED_MODULE` in `frontend/src/com
 - Extra curated lists (Striver A2Z, Love Babbar 450...): JSON files in `backend/app/seed_data/lists/` (format in its README).
 - Sub-patterns are inferred from tags + title patterns (`infer_subpatterns` in `problem_service.py`); a sub-pattern always implies its parent topic.
 - Custom problems are private to their creator; links a user adds to a shared problem (`problem_links.added_by_id`) are visible only to them.
+
+## Tracking (Module 2)
+
+- `tracking_service.py`: status/confidence/timer; days are in the user's timezone (`settings.timezone`, set automatically from the browser); streaks are always recomputed from `activity_days`.
+- `sync_service.py`: Codeforces imports full accepted history; LeetCode's public API only exposes the ~20 most recent accepted submissions, so sync runs on link, when the user returns to the tab (`AutoSync`, at most every 45 s), on "Sync now", and every 4 h (APScheduler, `app/core/scheduler.py`). One sync per user at a time (lock).
+- Frontend: `lib/tracking.tsx` (optimistic override store, `useTrack`, timer context), `components/tracking/*` (status control, drawer, timer pill, heatmap, connected accounts), `lib/feedback.ts` (confetti + WebAudio chime, respects Motion/Sound settings).
 
 ## Commands
 

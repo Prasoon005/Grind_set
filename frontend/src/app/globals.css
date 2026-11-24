@@ -31,7 +31,7 @@
   --syntax-comment: #94a3b8;
 
   --glass-fill: rgb(255 255 255 / 0.55);
-  --glass-fill-strong: rgb(255 255 255 / 0.75);
+  --glass-fill-strong: rgb(250 251 255 / 0.9);
   --glass-border: rgb(255 255 255 / 0.7);
   --glass-highlight: rgb(255 255 255 / 0.9);
   --glass-shadow: 0 10px 40px -12px rgb(30 41 82 / 0.18);
@@ -63,7 +63,7 @@
   --syntax-comment: #637089;
 
   --glass-fill: rgb(255 255 255 / 0.045);
-  --glass-fill-strong: rgb(20 26 46 / 0.72);
+  --glass-fill-strong: rgb(14 19 36 / 0.9);
   --glass-border: rgb(255 255 255 / 0.1);
   --glass-highlight: rgb(255 255 255 / 0.1);
   --glass-shadow: 0 20px 60px -20px rgb(0 0 0 / 0.6);

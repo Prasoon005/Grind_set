@@ -5,6 +5,10 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { CommandPaletteProvider } from "@/components/layout/command-palette";
 import { AddProblemProvider } from "@/components/problems/add-problem";
+import { AutoSync } from "@/components/tracking/connected-accounts";
+import { ProblemDrawerProvider } from "@/components/tracking/problem-drawer";
+import { TimerPill } from "@/components/tracking/timer-pill";
+import { TimerProvider } from "@/lib/tracking";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Topbar } from "@/components/layout/topbar";
 import { TerminalBoot } from "@/components/ui/loaders";
@@ -45,6 +49,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         aria-hidden={showBoot || undefined}
         inert={showBoot || undefined}
       >
+        <TimerProvider>
+        <ProblemDrawerProvider>
         <AddProblemProvider>
         <CommandPaletteProvider>
           <div className="flex min-h-dvh">
@@ -65,8 +71,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </AnimatePresence>
             </div>
           </div>
+          <TimerPill />
+          <AutoSync />
         </CommandPaletteProvider>
         </AddProblemProvider>
+        </ProblemDrawerProvider>
+        </TimerProvider>
       </div>
     </>
   );

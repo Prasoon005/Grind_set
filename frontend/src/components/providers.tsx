@@ -21,6 +21,16 @@ function SettingsSync({ children }: { children: React.ReactNode }) {
     if (savedTheme) setTheme(savedTheme);
   }, [savedTheme, setTheme]);
 
+  // Days, streaks and the heatmap follow the user's local timezone: keep it in sync with the browser.
+  const { updateSettings } = useAuth();
+  const savedTz = user?.settings.timezone;
+  useEffect(() => {
+    if (!user) return;
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (tz && tz !== savedTz) updateSettings({ timezone: tz }).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id, savedTz]);
+
   return (
     <MotionConfig reducedMotion={motionOn ? "user" : "always"}>
       {children}

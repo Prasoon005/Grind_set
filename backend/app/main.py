@@ -1,17 +1,27 @@
 import logging
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
-from app.api import auth, problems, users
+from app.api import auth, problems, tracking, users
+from app.core import scheduler
 from app.core.config import settings
 from app.core.rate_limit import limiter
 
 logging.basicConfig(level=logging.INFO)
 
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    scheduler.start()
+    yield
+    scheduler.stop()
+
+
 app = FastAPI(
+    lifespan=lifespan,
     title=settings.app_name,
     version="0.1.0",
     docs_url=None if settings.is_production else "/docs",
@@ -31,6 +41,7 @@ app.add_middleware(
 app.include_router(auth.router, prefix=settings.api_prefix)
 app.include_router(users.router, prefix=settings.api_prefix)
 app.include_router(problems.router, prefix=settings.api_prefix)
+app.include_router(tracking.router, prefix=settings.api_prefix)
 
 
 @app.get(f"{settings.api_prefix}/health", tags=["meta"])

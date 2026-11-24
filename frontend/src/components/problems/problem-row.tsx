@@ -1,8 +1,10 @@
 "use client";
 
-import { Building2, Lock, Sparkles, User } from "lucide-react";
+import { Building2, Lock, Sparkles, Timer, User } from "lucide-react";
 import { motion } from "motion/react";
-import { STATUS } from "@/lib/problem-meta";
+import { useProblemDrawer } from "@/components/tracking/problem-drawer";
+import { StatusControl } from "@/components/tracking/status-control";
+import { useProblemState, useTimer } from "@/lib/tracking";
 import type { Problem } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { DifficultyBadge, PlatformLink } from "./badges";
@@ -16,7 +18,10 @@ const LIST_LABELS: Record<string, string> = {
 };
 
 export function ProblemRow({ problem, index, showTopics = false }: { problem: Problem; index: number; showTopics?: boolean }) {
-  const st = STATUS[problem.status];
+  const { open } = useProblemDrawer();
+  const { status } = useProblemState(problem.id, problem);
+  const { timer } = useTimer();
+  const running = timer?.problem_id === problem.id;
   const subTopics = problem.topics.slice(0, 3);
 
   return (
@@ -26,23 +31,22 @@ export function ProblemRow({ problem, index, showTopics = false }: { problem: Pr
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.98 }}
       transition={{ duration: 0.3, delay: Math.min(index % 30, 12) * 0.025, ease: [0.22, 1, 0.36, 1] }}
-      className="group relative flex flex-col gap-2 rounded-2xl border border-transparent px-4 py-3 transition-colors duration-200 hover:border-[var(--glass-border)] hover:bg-foreground/[0.035] sm:flex-row sm:items-center sm:gap-4"
+      onClick={() => open(problem)}
+      className="group relative flex cursor-pointer flex-col gap-2 rounded-2xl border border-transparent px-3 py-3 transition-colors duration-200 hover:border-[var(--glass-border)] hover:bg-foreground/[0.035] sm:flex-row sm:items-center sm:gap-4"
     >
       <div className="flex min-w-0 flex-1 items-center gap-3">
-        <span className={cn("size-2.5 shrink-0 rounded-full transition-transform group-hover:scale-125", st.dot)} title={st.label} />
+        <StatusControl problemId={problem.id} server={problem} />
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <a
-              href={problem.links[0]?.url}
-              target="_blank"
-              rel="noopener noreferrer"
+            <span
               className={cn(
-                "truncate font-medium transition-colors group-hover:text-primary",
-                problem.status === "solved" && "text-muted-foreground line-through decoration-string/60",
+                "truncate font-medium transition-colors duration-300 group-hover:text-primary",
+                status === "solved" && "text-muted-foreground line-through decoration-string/60",
               )}
             >
               {problem.title}
-            </a>
+            </span>
+            {running && <Timer className="size-3.5 shrink-0 animate-pulse text-function" aria-label="Timer running" />}
             {problem.paid && <Lock className="size-3.5 shrink-0 text-number" aria-label="Premium" />}
             {problem.is_custom && <User className="size-3.5 shrink-0 text-function" aria-label="Added by you" />}
           </div>
@@ -69,7 +73,7 @@ export function ProblemRow({ problem, index, showTopics = false }: { problem: Pr
         </div>
       </div>
 
-      <div className="flex shrink-0 flex-wrap items-center gap-2 pl-5 sm:pl-0">
+      <div className="flex shrink-0 flex-wrap items-center gap-2 pl-9 sm:pl-0">
         <DifficultyBadge difficulty={problem.difficulty} rating={problem.rating} />
         {problem.links.map((l) => (
           <PlatformLink key={l.url} platform={l.platform} url={l.url} />

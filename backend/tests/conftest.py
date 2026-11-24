@@ -2,6 +2,7 @@ import os
 
 os.environ["ENVIRONMENT"] = "test"
 os.environ["RATE_LIMIT_ENABLED"] = "false"
+os.environ["SCHEDULER_ENABLED"] = "false"
 os.environ["DATABASE_URL"] = "sqlite://"
 
 import pytest  # noqa: E402
@@ -34,7 +35,10 @@ def outbox(monkeypatch):
 
 
 @pytest.fixture
-def client(db_session, outbox):
+def client(db_session, outbox, monkeypatch):
+    # Background tasks open their own sessions: point them at the test database too.
+    monkeypatch.setattr("app.api.tracking.SessionLocal", db_session)
+
     def override():
         db = db_session()
         try:

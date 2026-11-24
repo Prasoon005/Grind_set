@@ -5,6 +5,7 @@ export type UserSettings = {
   volume: number;
   daily_goal: number;
   music_on_focus: boolean;
+  timezone?: string;
 };
 
 export type User = {
@@ -90,3 +91,33 @@ export type ResolvedLink = {
   duplicate_of: { id: string; title: string } | null;
   autofilled: boolean;
 };
+
+/* ---------- Module 2: tracking ---------- */
+export type TrackState = {
+  problem_id: string;
+  status: ProblemStatus;
+  confidence: number | null;
+  attempts: number;
+  total_time_seconds: number;
+  first_solved_at: string | null;
+  last_solved_at: string | null;
+  next_review_at: string | null;
+  own_answer: string | null;
+  synced_from: string | null;
+};
+export type Streak = { current: number; longest: number; freezes: number };
+export type TrackResult = { state: TrackState; today_solved: number; daily_goal: number; streak: Streak };
+export type Timer = { problem_id: string; problem_title: string; started_at: string; elapsed_seconds: number };
+export type Summary = {
+  today: { day: string; solved: number; revised: number; minutes: number };
+  daily_goal: number;
+  streak: Streak;
+  counts: Record<string, number>;
+  solved_by_difficulty: Record<string, number>;
+  total_minutes: number;
+  due_for_revision: number;
+  recent: { id: string; title: string; difficulty: Difficulty | null; solved_at: string | null; confidence: number | null }[];
+};
+export type HeatDay = { day: string; solved: number; revised: number; minutes: number };
+export type PlatformAccount = { platform: Platform; handle: string; last_synced_at: string | null; sync_status: string | null; sync_error: string | null };
+export type SyncResult = { platform: Platform; found: number; new: number; not_in_bank: number; error: string | null };

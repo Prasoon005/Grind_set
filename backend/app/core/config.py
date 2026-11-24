@@ -54,6 +54,10 @@ class Settings(BaseSettings):
 
     rate_limit_enabled: bool = True
 
+    # Background jobs
+    scheduler_enabled: bool = True
+    sync_interval_hours: int = 4
+
     @field_validator("database_url")
     @classmethod
     def normalise_db_url(cls, v: str) -> str:

@@ -1,6 +1,7 @@
 "use client";
 
-import { KeyRound, Palette, ShieldCheck, User as UserIcon } from "lucide-react";
+import { KeyRound, Link2, Palette, ShieldCheck, User as UserIcon } from "lucide-react";
+import { ConnectedAccounts } from "@/components/tracking/connected-accounts";
 import { useTheme } from "next-themes";
 import { QRCodeSVG } from "qrcode.react";
 import { useState } from "react";
@@ -290,6 +291,9 @@ export default function SettingsPage() {
     <div className="space-y-4 pt-2">
       <h1 className="text-3xl font-semibold tracking-tight">Settings</h1>
       <ProfileSection user={user} />
+      <Section title="Connected platforms" icon={Link2}>
+        <ConnectedAccounts />
+      </Section>
       <PreferencesSection user={user} />
       <TotpSection user={user} />
       <PasswordSection />

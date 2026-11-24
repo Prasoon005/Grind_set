@@ -2,7 +2,7 @@
 
 > Grind smart. Practise DSA problems from every major platform, track your progress, and revise until the concepts stick.
 
-**Status:** Modules 0 (Foundation) and 1 (Question bank) are done. See `CLAUDE.md` for build progress and `SPEC.md` for the full v1 spec.
+**Status:** Modules 0 (Foundation), 1 (Question bank) and 2 (Tracking) are done. See `CLAUDE.md` for build progress and `SPEC.md` for the full v1 spec.
 
 ## Stack
 
@@ -40,6 +40,15 @@ In development, signup OTP codes print in the backend terminal. Set `RESEND_API_
 cd backend && .venv/Scripts/python -m pytest -q
 cd frontend && npx tsc --noEmit && npx eslint src
 ```
+
+## What Module 2 includes
+
+- Status per problem (Solved / Attempted / Stuck / Revise later) from any list, with a Hinglish confidence rating (Khud se kiya → Samjha nahi).
+- Problem drawer: status, confidence, a live solve timer, attempts, time spent, first-solved date, next revision date, and your own answer.
+- Floating timer that follows you across pages.
+- Connected accounts: paste your LeetCode or Codeforces profile link. Codeforces imports your full history (with heatmap backfill); LeetCode syncs new solves when you come back to the tab, on "Sync now", and every 4 hours.
+- Dashboard: daily goal ring, streak, revision-due count, a year heatmap, solved by difficulty, recent solves.
+- Confetti and a soft chime on a solve (respects the Motion and Sound settings).
 
 ## What Module 1 includes
 

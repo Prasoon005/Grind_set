@@ -1,4 +1,5 @@
 from typing import Literal
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -12,6 +13,18 @@ class UserSettingsUpdate(BaseModel):
     volume: float | None = Field(default=None, ge=0, le=1)
     daily_goal: int | None = Field(default=None, ge=1, le=50)
     music_on_focus: bool | None = None
+    timezone: str | None = Field(default=None, max_length=64)
+
+    @field_validator("timezone")
+    @classmethod
+    def check_tz(cls, v: str | None) -> str | None:
+        if v is None:
+            return v
+        try:
+            ZoneInfo(v)
+        except (ZoneInfoNotFoundError, ValueError):
+            raise ValueError("Unknown timezone") from None
+        return v
 
 
 class UserUpdate(BaseModel):
