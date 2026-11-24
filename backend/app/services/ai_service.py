@@ -32,8 +32,8 @@ def enabled() -> bool:
     return bool(settings.gemini_api_key)
 
 
-def engine_name() -> str:
-    return f"gemini:{settings.gemini_model}" if enabled() else "local"
+def engine_name(model: str | None = None) -> str:
+    return f"gemini:{model or settings.gemini_model}" if enabled() else "local"
 
 
 class AiUnavailable(Exception):
@@ -47,27 +47,46 @@ def _check_quota(db: Session, user_id: uuid.UUID) -> None:
         raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, f"Daily AI limit reached ({settings.ai_daily_limit}). Resets in 24h.")
 
 
-def _gemini_json(prompt: str, schema: dict[str, Any], temperature: float = 0.4) -> dict[str, Any]:
-    body = {
-        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": temperature, "responseMimeType": "application/json", "responseSchema": schema},
-    }
+_last_model: str | None = None  # model that answered the last successful call
+
+
+def _gemini_once(model: str, body: dict[str, Any]) -> dict[str, Any]:
     try:
-        r = httpx.post(
-            GEMINI_URL.format(model=settings.gemini_model),
-            params={"key": settings.gemini_api_key},
-            json=body,
-            timeout=60,
-        )
+        r = httpx.post(GEMINI_URL.format(model=model), params={"key": settings.gemini_api_key}, json=body, timeout=httpx.Timeout(40.0, connect=10.0))
     except httpx.HTTPError as e:
-        raise AiUnavailable(str(e)) from e
+        raise AiUnavailable(f"{model}: {type(e).__name__}") from e
     if r.status_code != 200:
-        raise AiUnavailable(f"Gemini {r.status_code}: {r.text[:200]}")
+        raise AiUnavailable(f"{model}: Gemini {r.status_code}: {r.text[:160]}")
     try:
         text = r.json()["candidates"][0]["content"]["parts"][0]["text"]
         return json.loads(text)
     except (KeyError, IndexError, json.JSONDecodeError) as e:
-        raise AiUnavailable(f"Unexpected Gemini response: {e}") from e
+        raise AiUnavailable(f"{model}: unexpected response ({e})") from e
+
+
+def _gemini_json(prompt: str, schema: dict[str, Any], temperature: float = 0.4) -> dict[str, Any]:
+    """Tries the main model, then the fallbacks; retries once on 'busy' (429/503/timeout). Bounded to ~2 min worst case."""
+    global _last_model
+    body = {
+        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+        "generationConfig": {"temperature": temperature, "responseMimeType": "application/json", "responseSchema": schema},
+    }
+    errors: list[str] = []
+    for model in dict.fromkeys([settings.gemini_model, *settings.gemini_fallback_models]):
+        for attempt in range(2):
+            try:
+                out = _gemini_once(model, body)
+                _last_model = model
+                return out
+            except AiUnavailable as e:
+                msg = str(e)
+                errors.append(msg)
+                busy = any(c in msg for c in ("429", "503", "Timeout", "timed out", "ReadTimeout"))
+                if busy and attempt == 0:
+                    time.sleep(1.5)
+                    continue
+                break  # 404 / 400 / second failure: try the next model
+    raise AiUnavailable(" | ".join(errors)[:500])
 
 
 def _call(db: Session, user_id: uuid.UUID, kind: AiRequestKind, inp: dict, prompt: str, schema: dict, fallback, problem_id=None) -> tuple[dict, str]:  # noqa: ANN001
@@ -78,7 +97,7 @@ def _call(db: Session, user_id: uuid.UUID, kind: AiRequestKind, inp: dict, promp
         _check_quota(db, user_id)
         try:
             out = _gemini_json(prompt, schema)
-            engine = engine_name()
+            engine = engine_name(_last_model)
         except AiUnavailable as e:
             log.warning("AI fallback (%s): %s", kind.value, e)
             err = str(e)[:500]

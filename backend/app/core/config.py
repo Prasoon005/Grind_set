@@ -60,7 +60,9 @@ class Settings(BaseSettings):
 
     # AI (Gemini free tier). Without a key, AI features use a local fallback.
     gemini_api_key: str | None = None
-    gemini_model: str = "gemini-2.5-flash"
+    # Aliases track Google's current models (fixed names get retired for new keys).
+    gemini_model: str = "gemini-flash-latest"
+    gemini_fallback_models: list[str] = ["gemini-flash-lite-latest", "gemini-3.1-flash-lite"]
     ai_daily_limit: int = 60
 
     # Background jobs
