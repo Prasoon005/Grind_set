@@ -10,7 +10,7 @@ Full-stack DSA practice + revision platform. **`SPEC.md` is the source of truth*
 - [x] Module 3: Code editor
 - [x] Module 4: AI notes
 - [x] Module 5: Revision engine
-- [ ] Module 6: Practice and interview
+- [x] Module 6: Practice and interview
 - [ ] Module 7: Company prep
 - [ ] Module 8: Gamification and social
 - [ ] Module 9: Analytics and extras
@@ -66,6 +66,15 @@ When a module ships, tick it here and bump `SHIPPED_MODULE` in `frontend/src/com
 - Bug Hunt's answer key lives server-side in the `ai_requests` row (its id is the challenge id).
 - Frontend: `/revise?mode=...` (`components/revision/*`). Queue responses carry no topics, so the pattern isn't spoiled before recall.
 - Module 6 hints should increment `user_problems.hints_used`; the weighting already reads it.
+
+## Practice and interview (Module 6)
+
+- `practice_service.py` (contests, hints, interviews, stress tester) and `ai_practice.py` (prompts + offline fallbacks; still go through `ai_service`). AI text is passed through `strip_code`: hints, feedback and the interviewer never hand out code.
+- Contest solves come from the Solved button or tracking/sync during the window; an expired contest is closed on the next read.
+- Stress runs don't create `code_submissions` (they would pollute "your accepted code"). One test per request.
+- Frontend: `/practice?tool=...` (`components/practice/*`); hints live in the editor's Question tab.
+- The interviewer is English by default (Hinglish optional; stored on the opening turn). Speech output picks the clearest English browser voice (`lib/voice.ts`).
+- Coding screens use `components/ui/split-pane.tsx` (draggable, remembered) and the shared text-size control; the editor page uses the full window width.
 
 ## Commands
 

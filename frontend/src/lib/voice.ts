@@ -92,12 +92,63 @@ export function useSpeechRecognition({ lang = "en-IN", continuous = true, onFina
   return { listening, interim, error, start, stop, supported };
 }
 
-export function speak(text: string, opts: { enabled?: boolean; volume?: number } = {}) {
+/* ---------- speech output ---------- */
+
+/** Higher is clearer. Neural "Natural"/"Online" voices (Edge) and Google voices (Chrome) beat the old desktop ones. */
+function voiceScore(v: SpeechSynthesisVoice) {
+  const name = v.name.toLowerCase();
+  const quality = /natural|neural/.test(name) ? 100 : /online/.test(name) ? 70 : /google/.test(name) ? 60 : v.localService ? 10 : 30;
+  const accent = /en[-_]us/i.test(v.lang) ? 4 : /en[-_]gb/i.test(v.lang) ? 3 : /en[-_]in/i.test(v.lang) ? 2 : 1;
+  return quality + accent;
+}
+
+/** English voices only, clearest first. */
+export function englishVoices(all: SpeechSynthesisVoice[]) {
+  return all.filter((v) => /^en([-_]|$)/i.test(v.lang)).sort((a, b) => voiceScore(b) - voiceScore(a));
+}
+
+const NO_VOICES: SpeechSynthesisVoice[] = [];
+
+/** The browser loads its voice list late, so this updates when it arrives. */
+export function useEnglishVoices() {
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>(NO_VOICES);
+  useEffect(() => {
+    if (!("speechSynthesis" in window)) return;
+    const load = () => setVoices(englishVoices(window.speechSynthesis.getVoices()));
+    const first = setTimeout(load, 0);
+    window.speechSynthesis.addEventListener("voiceschanged", load);
+    return () => {
+      clearTimeout(first);
+      window.speechSynthesis.removeEventListener("voiceschanged", load);
+    };
+  }, []);
+  return voices;
+}
+
+/** Makes symbols pronounceable. */
+const readable = (text: string) =>
+  text
+    .replace(/\bO\(([^()]*(?:\([^()]*\))?[^()]*)\)/g, "O of $1")
+    .replace(/\^2\b/g, " squared")
+    .replace(/\^/g, " to the ")
+    .replace(/<=/g, " at most ")
+    .replace(/>=/g, " at least ")
+    .replace(/[`*_#]/g, "");
+
+export function speak(text: string, opts: { enabled?: boolean; volume?: number; rate?: number; voiceName?: string | null } = {}) {
   if (typeof window === "undefined" || !("speechSynthesis" in window) || opts.enabled === false) return;
-  window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = "en-IN";
-  u.rate = 1.05;
-  u.volume = opts.volume ?? 0.8;
-  window.speechSynthesis.speak(u);
+  const synth = window.speechSynthesis;
+  synth.cancel();
+  const voices = englishVoices(synth.getVoices());
+  const voice = voices.find((v) => v.name === opts.voiceName) ?? voices[0];
+  // One utterance per sentence: clearer pauses, and Chrome cuts long utterances off.
+  for (const part of readable(text).match(/[^.?!\n]+[.?!]*/g) ?? []) {
+    if (!part.trim()) continue;
+    const u = new SpeechSynthesisUtterance(part.trim());
+    if (voice) u.voice = voice;
+    u.lang = voice?.lang ?? "en-US";
+    u.rate = opts.rate ?? 0.95;
+    u.volume = opts.volume ?? 0.9;
+    synth.speak(u);
+  }
 }

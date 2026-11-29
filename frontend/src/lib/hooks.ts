@@ -92,3 +92,17 @@ export function useStoredFlag(key: string, storage: "local" | "session" = "local
   );
   return [value, set];
 }
+
+/** Persisted number (pane sizes, text size, speech rate) in localStorage. */
+export function useStoredNumber(key: string, initial: number): [number, (v: number) => void] {
+  const raw = useSyncExternalStore(subscribeFlags, () => window.localStorage.getItem(key), () => null);
+  const value = raw === null || Number.isNaN(Number(raw)) ? initial : Number(raw);
+  const set = useCallback(
+    (v: number) => {
+      window.localStorage.setItem(key, String(v));
+      window.dispatchEvent(new Event(FLAG_EVENT));
+    },
+    [key],
+  );
+  return [value, set];
+}

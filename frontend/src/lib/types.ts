@@ -204,3 +204,55 @@ export type FlashAnswer = { correct: boolean; patterns: TopicRef[] };
 export type Example = { input: string; output: string };
 export type Statement = { body: string; examples: Example[]; source: "user" | "cses"; source_url: string | null };
 export type StatementResult = { statement: Statement | null; error: string | null };
+
+/* ---------- Module 6: practice ---------- */
+export type PracticeProblem = { id: string; title: string; difficulty: Difficulty | null; links: { platform: Platform; url: string }[] };
+export type Contest = {
+  id: string;
+  status: "active" | "finished" | "abandoned";
+  duration_minutes: number;
+  started_at: string;
+  seconds_left: number;
+  problems: { problem: PracticeProblem; solved: boolean; solved_at_seconds: number | null; attempts: number }[];
+  report: {
+    solved: number;
+    total: number;
+    seconds_used: number;
+    headline: string;
+    problems: { problem_id: string; solved: boolean; took_seconds: number | null; attempts: number; hints: number }[];
+  } | null;
+};
+export type ContestSummary = { id: string; started_at: string; duration_minutes: number; solved: number; total: number };
+export type Hint = { level: number; content: string };
+export type Explain = { verdict: "correct" | "partly" | "wrong" | "unsure"; feedback: string; missing: string[]; complexity: string; engine: string };
+export type InterviewScorecard = {
+  problem_solving: number;
+  communication: number;
+  code_quality: number;
+  complexity_analysis: number;
+  verdict: string;
+  summary: string;
+  strengths: string[];
+  improvements: string[];
+  engine: string;
+};
+export type Interview = {
+  id: string;
+  status: "active" | "finished" | "abandoned";
+  problem: PracticeProblem | null;
+  transcript: { role: "interviewer" | "candidate"; text: string; code: string | null }[];
+  scorecard: InterviewScorecard | null;
+  language: "english" | "hinglish";
+  created_at: string;
+};
+export type InterviewSummary = { id: string; title: string; status: string; verdict: string | null; created_at: string };
+export type Tle = { target_complexity: string; reason: string; code_complexity: string; will_tle: boolean | null; advice: string; engine: string };
+export type EdgeCases = { cases: { input: string; why: string }[]; generator: string; engine: string };
+export type StressCase = {
+  seed: number;
+  input: string;
+  solution_output: string | null;
+  brute_output: string | null;
+  match: boolean | null;
+  failed: { program: string; verdict: string; detail: string } | null;
+};

@@ -10,6 +10,7 @@ import rehypeKatex from "rehype-katex";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import { toast } from "sonner";
+import { HintLadder } from "@/components/practice/hints";
 import { PlatformLink } from "@/components/problems/badges";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -171,6 +172,7 @@ export function QuestionPanel({
           </Button>
         </div>
       )}
+      <HintLadder key={problem.id} problemId={problem.id} />
       <p className="font-mono text-[10px] text-comment">{"// samples only: submit on the platform to run its hidden tests"}</p>
 
       <Dialog open={editing} onClose={() => setEditing(false)} title="Paste the question" description={problem.title} className="max-w-2xl">

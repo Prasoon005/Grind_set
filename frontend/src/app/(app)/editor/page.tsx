@@ -17,6 +17,7 @@ import { DifficultyBadge, PlatformLink } from "@/components/problems/badges";
 import { useElapsed } from "@/components/tracking/timer-pill";
 import { StatusControl } from "@/components/tracking/status-control";
 import { Button } from "@/components/ui/button";
+import { SplitPane, TEXT_SIZE, TextSizeControl, useTextSize } from "@/components/ui/split-pane";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { BOILERPLATE, type EditorLang } from "@/lib/editor/snippets";
@@ -89,6 +90,7 @@ function Workspace() {
   } = useApi<StatementResult>(problemId ? `/problems/${problemId}/statement` : null, { keepPreviousData: false });
   const examples = statement?.statement?.examples;
   const [tests, setTests] = useState<TestRun | null>(null);
+  const [textSize] = useTextSize();
   const { timer, start, stop } = useTimer();
   const running = !!problemId && timer?.problem_id === problemId;
   const elapsed = useElapsed(running ? timer?.started_at : null);
@@ -263,6 +265,7 @@ function Workspace() {
             </button>
           ))}
         </div>
+        <TextSizeControl />
         <Button size="sm" variant="ghost" onClick={() => setShowTemplates(true)} title="Template vault">
           <BookMarked /> <span className="hidden sm:inline">Templates</span>
         </Button>
@@ -283,7 +286,7 @@ function Workspace() {
 
   const editorCard = (
     <div className="glass relative min-h-0 overflow-hidden rounded-3xl">
-      <CodeEditor language={lang} value={code} onChange={setCode} onMount={onMount} fontSize={focus ? 15 : 14} />
+      <CodeEditor language={lang} value={code} onChange={setCode} onMount={onMount} fontSize={textSize} />
       <button
         onClick={() => {
           setCode(BOILERPLATE[lang]);
@@ -318,6 +321,8 @@ function Workspace() {
         ))}
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto p-4">
+        {/* The text-size control scales the question and results too. */}
+        <div style={{ zoom: textSize / TEXT_SIZE.initial }}>
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={tab} initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -8 }} transition={{ duration: 0.16 }}>
             {tab === "question" && problem && (
@@ -362,8 +367,20 @@ function Workspace() {
             )}
           </motion.div>
         </AnimatePresence>
+        </div>
       </div>
     </div>
+  );
+
+  const panes = (
+    <SplitPane
+      key={problemId ? "problem" : "scratch"}
+      storageKey={problemId ? "editor" : "scratch"}
+      initial={problemId ? 40 : 66}
+      left={problemId ? side : editorCard}
+      right={problemId ? editorCard : side}
+      className="flex-1"
+    />
   );
 
   return (
@@ -371,18 +388,12 @@ function Workspace() {
       {focus ? (
         <div className="fixed inset-0 z-50 flex flex-col gap-3 bg-background/95 p-3 backdrop-blur-xl sm:p-5">
           {header}
-          <div className={cn("grid min-h-0 flex-1 gap-3", problemId ? "grid-rows-2 lg:grid-cols-[2fr_3fr] lg:grid-rows-1" : "lg:grid-cols-[1fr_360px]")}>
-            {problemId ? side : editorCard}
-            {problemId ? editorCard : side}
-          </div>
+          {panes}
         </div>
       ) : (
         <div className="flex h-[calc(100dvh-5.5rem)] flex-col gap-3 pb-3">
           {header}
-          <div className={cn("grid min-h-0 flex-1 gap-3", problemId ? "grid-rows-2 lg:grid-cols-[2fr_3fr] lg:grid-rows-1" : "lg:grid-cols-[1fr_380px]")}>
-            {problemId ? side : editorCard}
-            {problemId ? editorCard : side}
-          </div>
+          {panes}
         </div>
       )}
       <TemplatesDialog open={showTemplates} onClose={() => setShowTemplates(false)} language={lang} onInsert={insert} />

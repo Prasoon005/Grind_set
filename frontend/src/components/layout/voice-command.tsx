@@ -22,6 +22,9 @@ const PAGES: Record<string, string> = {
   editor: "/editor",
   notes: "/notes",
   revise: "/revise",
+  practice: "/practice",
+  contest: "/practice?tool=contest",
+  interview: "/practice?tool=interview",
   mistakes: "/notes",
   settings: "/settings",
 };
