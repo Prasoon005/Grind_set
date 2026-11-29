@@ -22,7 +22,7 @@ export type NavItem = {
 };
 
 /** Bump when a module ships so its nav item turns on. */
-export const SHIPPED_MODULE = 6;
+export const SHIPPED_MODULE = 7;
 
 export const NAV: NavItem[] = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, module: 0 },

@@ -53,6 +53,7 @@ export function CommandPaletteProvider({ children }: { children: React.ReactNode
           { id: "due", label: "revise due", hint: "spaced repetition", run: () => router.push("/revise?mode=spaced") },
           { id: "flash", label: "pattern flash", hint: "30 seconds per problem", keywords: ["quiz"], run: () => router.push("/revise?mode=pattern_flash") },
           { id: "bugs", label: "bug hunt", hint: "find planted bugs", run: () => router.push("/revise?mode=bug_hunt") },
+          { id: "plan", label: "interview countdown", hint: "day-by-day plan", keywords: ["company"], run: () => router.push("/companies?view=plan") },
           { id: "contest", label: "mock contest", hint: "beat the clock", run: () => router.push("/practice?tool=contest") },
           { id: "interview", label: "interview me", hint: "AI interviewer", run: () => router.push("/practice?tool=interview") },
           { id: "tle", label: "tle check", hint: "constraints → complexity", keywords: ["complexity"], run: () => router.push("/practice?tool=tle") },

@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
-from app.api import auth, editor, notes, practice, problems, revision, tracking, users
+from app.api import auth, company, editor, notes, practice, problems, revision, tracking, users
 from app.core import scheduler
 from app.core.config import settings
 from app.core.rate_limit import limiter
@@ -46,6 +46,7 @@ app.include_router(editor.router, prefix=settings.api_prefix)
 app.include_router(notes.router, prefix=settings.api_prefix)
 app.include_router(revision.router, prefix=settings.api_prefix)
 app.include_router(practice.router, prefix=settings.api_prefix)
+app.include_router(company.router, prefix=settings.api_prefix)
 
 
 @app.get(f"{settings.api_prefix}/health", tags=["meta"])

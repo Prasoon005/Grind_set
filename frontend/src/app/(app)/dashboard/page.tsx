@@ -1,8 +1,9 @@
 "use client";
 
-import { Brain, CalendarDays, Clock, Flame, History, Link2, Shuffle, Target, Trophy } from "lucide-react";
+import { Brain, CalendarClock, CalendarDays, Clock, Flame, History, Link2, Shuffle, Target, Trophy } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
+import { DayTasks, usePlan } from "@/components/company/plan";
 import { DifficultyBadge } from "@/components/problems/badges";
 import { AnimatedNumber, ProgressBar, ProgressRing } from "@/components/problems/progress-ring";
 import { ConnectedAccounts } from "@/components/tracking/connected-accounts";
@@ -72,7 +73,9 @@ export default function DashboardPage() {
   const { data: heat } = useApi<HeatDay[]>("/tracking/heatmap");
   const { data: accounts } = useApi<PlatformAccount[]>("/sync/accounts");
   const { open } = useProblemDrawer();
+  const { data: plan } = usePlan();
   if (!user) return null;
+  const planToday = plan?.days.find((d) => d.date === plan.today);
 
   const name = user.display_name || user.username;
   const goal = s?.daily_goal ?? user.settings.daily_goal;
@@ -161,6 +164,21 @@ export default function DashboardPage() {
             )}
           </div>
         </Widget>
+
+        {plan && planToday && (
+          <Widget
+            title={`${plan.company_name ?? "Interview"} in ${plan.days_left} ${plan.days_left === 1 ? "day" : "days"}: today's plan`}
+            icon={CalendarClock}
+            className="md:col-span-3"
+            action={
+              <Link href="/companies?view=plan" className="font-mono text-xs text-muted-foreground hover:text-foreground">
+                full plan →
+              </Link>
+            }
+          >
+            <DayTasks day={planToday} />
+          </Widget>
+        )}
 
         <Widget title="Activity" icon={CalendarDays} className="md:col-span-3">
           {heat ? <Heatmap days={heat} todayIso={s?.today.day} /> : <Skeleton className="h-32 w-full rounded-xl" />}

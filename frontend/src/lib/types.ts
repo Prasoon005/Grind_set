@@ -256,3 +256,31 @@ export type StressCase = {
   match: boolean | null;
   failed: { program: string; verdict: string; detail: string } | null;
 };
+
+/* ---------- Module 7: company prep ---------- */
+export type CompanyCard = {
+  slug: string;
+  name: string;
+  tier: "product" | "service" | "startup";
+  source: "reported" | "practice";
+  questions: number;
+  reported: number;
+  solved: number;
+  readiness: number;
+};
+export type CompanyTopic = { slug: string; name: string; share: number; solved: number; target: number; score: number };
+export type CompanyDetail = CompanyCard & { difficulty: Record<Difficulty, number>; topics: CompanyTopic[]; weak: CompanyTopic[] };
+export type PlanItem = { id: string; title: string; difficulty: Difficulty | null; done: boolean };
+export type PlanDay = { day: number; date: string; topic: string | null; topic_name: string | null; problems: PlanItem[]; revise: PlanItem[] };
+export type Plan = {
+  id: string;
+  company: string | null;
+  company_name: string | null;
+  interview_date: string;
+  days_left: number;
+  today: string;
+  total: number;
+  completed: number;
+  days: PlanDay[];
+};
+export type OaNote = { id: string; title: string; content: string; updated_at: string };

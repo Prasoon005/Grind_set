@@ -11,7 +11,7 @@ Full-stack DSA practice + revision platform. **`SPEC.md` is the source of truth*
 - [x] Module 4: AI notes
 - [x] Module 5: Revision engine
 - [x] Module 6: Practice and interview
-- [ ] Module 7: Company prep
+- [x] Module 7: Company prep
 - [ ] Module 8: Gamification and social
 - [ ] Module 9: Analytics and extras
 - [ ] Module 10: Browser extension
@@ -75,6 +75,12 @@ When a module ships, tick it here and bump `SHIPPED_MODULE` in `frontend/src/com
 - Frontend: `/practice?tool=...` (`components/practice/*`); hints live in the editor's Question tab.
 - The interviewer is English by default (Hinglish optional; stored on the opening turn). Speech output picks the clearest English browser voice (`lib/voice.ts`).
 - Coding screens use `components/ui/split-pane.tsx` (draggable, remembered) and the shared text-size control; the editor page uses the full window width.
+
+## Company prep (Module 7)
+
+- `company_service.py`. Under 20 reported questions = labelled "practice set" (service companies get fundamentals). Never present generated sets as company-reported, and don't seed OA notes with unverified claims.
+- `readiness` (60% topic practice, 40% top questions) and `build_days` are pure. Plan ticks are derived from solves/revision logs, not stored.
+- Frontend: `/companies`, `?c=slug`, `?view=plan`; today's plan shows on the dashboard.
 
 ## Commands
 
