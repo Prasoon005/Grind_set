@@ -67,6 +67,8 @@ class RoomMember(BaseModel):
     sealed: bool
     approach: str | None
     owner: bool
+    sharing: bool
+    asked: bool  # you've asked to see their code
 
 
 class RoomMessage(BaseModel):
@@ -75,6 +77,11 @@ class RoomMessage(BaseModel):
     name: str | None
     body: str
     at: datetime
+
+
+class ShareRequest(BaseModel):
+    user_id: UUID
+    name: str
 
 
 class RoomOut(BaseModel):
@@ -90,6 +97,7 @@ class RoomOut(BaseModel):
     round: int
     revealed: bool
     invited: list[UUID]
+    requests: list[ShareRequest]
 
 
 class Text(BaseModel):
@@ -189,6 +197,57 @@ def seal(room_id: str, body: Text, db: DB, user: CurrentUser) -> dict:
 def reveal(room_id: str, body: RevealIn, db: DB, user: CurrentUser) -> dict:
     rooms.reveal(db, user, room_id, new_round=body.new_round)
     return rooms.view(db, user, room_id)
+
+
+# ---------------- live code ----------------
+class ShareIn(BaseModel):
+    on: bool
+
+
+class MemberIn(BaseModel):
+    user_id: UUID
+
+
+class CodeIn(BaseModel):
+    code: str = Field(max_length=20_000)
+    language: Literal["cpp", "java", "python"]
+    line: int = Field(default=1, ge=1, le=100_000)
+
+
+class CodeOut(CodeIn):
+    version: int
+    name: str
+
+
+@router.post("/rooms/{room_id}/ask", response_model=RoomOut)
+@limiter.limit("10/minute")
+def ask(request: Request, room_id: str, body: MemberIn, db: DB, user: CurrentUser) -> dict:
+    rooms.ask_to_see(db, user, room_id, body.user_id)
+    return rooms.view(db, user, room_id)
+
+
+@router.post("/rooms/{room_id}/decline", response_model=RoomOut)
+def decline(room_id: str, body: MemberIn, db: DB, user: CurrentUser) -> dict:
+    rooms.decline(db, user, room_id, body.user_id)
+    return rooms.view(db, user, room_id)
+
+
+@router.put("/rooms/{room_id}/share", response_model=RoomOut)
+def share(room_id: str, body: ShareIn, db: DB, user: CurrentUser) -> dict:
+    rooms.set_sharing(db, user, room_id, body.on)
+    return rooms.view(db, user, room_id)
+
+
+@router.put("/rooms/{room_id}/code", response_model=MessageResponse)
+@limiter.limit("180/minute")
+def push_code(request: Request, room_id: str, body: CodeIn, db: DB, user: CurrentUser) -> MessageResponse:
+    rooms.push_code(db, user, room_id, code=body.code, language=body.language, line=body.line)
+    return MessageResponse(message="ok")
+
+
+@router.get("/rooms/{room_id}/code/{member_id}", response_model=CodeOut)
+def read_code(room_id: str, member_id: UUID, db: DB, user: CurrentUser) -> dict:
+    return rooms.read_code(db, user, room_id, member_id)
 
 
 # ---------------- notification centre ----------------

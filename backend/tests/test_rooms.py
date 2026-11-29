@@ -110,3 +110,34 @@ def test_notifications(client, three):
     n = client.get("/api/notifications", headers=auth(b)).json()
     assert n[0]["kind"] == "message" and "1 message" in n[0]["title"]
     assert client.get("/api/notifications").status_code == 401
+
+
+def test_code_is_only_visible_while_shared_and_only_inside_the_room(client, three):
+    a, b, c, buddy = three
+    rid = make_room(client, a, [buddy])
+    client.post(f"/api/rooms/{rid}/join", headers=auth(b))
+    url = f"/api/rooms/{rid}"
+    ids = {m["username"]: m["user_id"] for m in client.get(url, headers=auth(a)).json()["members"]}
+    code = {"code": "int main() {}", "language": "cpp", "line": 1}
+
+    assert client.put(f"{url}/code", headers=auth(a), json=code).status_code == 409  # sharing is off
+    assert client.get(f"{url}/code/{ids['dev']}", headers=auth(b)).status_code == 404
+
+    # The stuck friend asks; the other sees the request and decides
+    asked = client.post(f"{url}/ask", headers=auth(b), json={"user_id": ids["dev"]}).json()
+    assert next(m for m in asked["members"] if m["username"] == "dev")["asked"]
+    mine = client.get(url, headers=auth(a)).json()
+    assert [r["name"] for r in mine["requests"]] == ["buddy"]
+    assert client.post(f"{url}/decline", headers=auth(a), json={"user_id": ids["buddy"]}).json()["requests"] == []
+    assert client.get(f"{url}/code/{ids['dev']}", headers=auth(b)).status_code == 404
+
+    client.put(f"{url}/share", headers=auth(a), json={"on": True})
+    client.put(f"{url}/code", headers=auth(a), json=code)
+    seen = client.get(f"{url}/code/{ids['dev']}", headers=auth(b)).json()
+    assert seen["code"] == "int main() {}" and seen["version"] == 1
+    assert client.get(f"{url}/code/{ids['dev']}", headers=auth(c)).status_code == 404  # not in the room
+    assert client.put(f"{url}/code", headers=auth(a), json=code | {"code": "x" * 20_001}).status_code == 422
+
+    client.put(f"{url}/share", headers=auth(a), json={"on": False})
+    assert client.get(f"{url}/code/{ids['dev']}", headers=auth(b)).status_code == 404
+    assert room_service._rooms[rid].members[__import__("uuid").UUID(ids["dev"])].code == ""

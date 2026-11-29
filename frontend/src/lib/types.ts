@@ -379,12 +379,14 @@ export type Room = {
   owner: boolean;
   joined: boolean;
   problem: { id: string; title: string; difficulty: Difficulty | null; links: { platform: Platform; url: string }[] } | null;
-  members: { user_id: string; username: string; name: string; status: string; away: boolean; sealed: boolean; approach: string | null; owner: boolean }[];
+  members: { user_id: string; username: string; name: string; status: string; away: boolean; sealed: boolean; approach: string | null; owner: boolean; sharing: boolean; asked: boolean }[];
   messages: { id: string; user_id: string | null; name: string | null; body: string; at: string }[];
   seconds_left: number;
   timer_label: string | null;
   round: number;
   revealed: boolean;
   invited: string[];
+  requests: { user_id: string; name: string }[];
 };
+export type SharedCode = { code: string; language: Lang; line: number; version: number; name: string };
 export type Notice = { id: string; kind: "friend" | "message" | "share" | "duel" | "room" | "revision" | "contest"; title: string; detail: string; href: string; at: string | null };

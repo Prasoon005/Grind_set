@@ -15,7 +15,7 @@ import { type SpeechLang, useSpeechRecognition } from "@/lib/voice";
 
 function useRefreshNotes() {
   const { mutate } = useSWRConfig();
-  return () => mutate((k) => typeof k === "string" && /\/(notes|mistakes|cheatsheets|ai\/status)/.test(k), undefined, { revalidate: true });
+  return () => mutate((k) => typeof k === "string" && /\/(notes|mistakes|cheatsheets|ai\/status)/.test(k));
 }
 
 /** Little badge saying which engine wrote the structured note. */

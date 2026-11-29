@@ -133,7 +133,7 @@ function AddProblemDialog({ open, onClose, initialUrl }: { open: boolean; onClos
       });
       // Refresh every cached list/topic view.
       // (infinite-list keys are prefixed with "$inf$", so match anywhere in the key)
-      mutate((key) => typeof key === "string" && /\/(problems|topics|lists)/.test(key), undefined, { revalidate: true });
+      mutate((key) => typeof key === "string" && /\/(problems|topics|lists)/.test(key));
       toast.success(resolved?.existing_id ? "Saved your answer" : merge && resolved?.duplicate_of ? `Link added to "${p.title}"` : `Added "${p.title}"`);
       onClose();
     } catch (err) {

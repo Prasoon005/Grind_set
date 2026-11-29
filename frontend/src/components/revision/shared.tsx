@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 export function useRefreshRevision() {
   const { mutate } = useSWRConfig();
   return useCallback(
-    () => mutate((k) => typeof k === "string" && /\/(revision\/(overview|code-problems)|tracking|problems|game)/.test(k), undefined, { revalidate: true }),
+    () => mutate((k) => typeof k === "string" && /\/(revision\/(overview|code-problems)|tracking|problems|game)/.test(k)),
     [mutate],
   );
 }

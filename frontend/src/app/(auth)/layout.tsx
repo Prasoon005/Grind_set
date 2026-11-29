@@ -1,9 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { Suspense, useEffect } from "react";
+import { WelcomePanel } from "@/components/auth/welcome-panel";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { useAuth } from "@/lib/auth";
+
+function Panel() {
+  return <WelcomePanel path={usePathname()} />;
+}
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   const { status } = useAuth();
@@ -17,12 +23,27 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
   }, [status, router]);
 
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center px-4 py-10">
-      <Link href="/" className="mb-8 flex items-center gap-2 font-mono font-semibold">
-        <span className="grid size-9 place-items-center rounded-xl bg-primary/15 text-primary">&gt;_</span>
-        grindset
-      </Link>
-      <div className="w-full max-w-[420px]">{children}</div>
+    <main className="grid min-h-dvh grid-cols-1 lg:grid-cols-[1.05fr_1fr]">
+      <Suspense fallback={<div className="hidden lg:block" />}>
+        <Panel />
+      </Suspense>
+      <section className="flex min-w-0 flex-col px-4 py-6 sm:px-8">
+        <header className="flex items-center justify-between">
+          <Link href="/" className="flex items-center gap-2 font-mono font-semibold">
+            <span className="grid size-9 place-items-center rounded-xl bg-primary/15 text-primary">&gt;_</span>
+            grindset
+          </Link>
+          <ThemeToggle />
+        </header>
+        <div className="flex flex-1 flex-col items-center justify-center py-8">
+          <div className="w-full max-w-[440px]">{children}</div>
+        </div>
+        <p className="text-center font-mono text-[11px] text-muted-foreground">
+          <Link href="/" className="hover:text-foreground">
+            ← back to home
+          </Link>
+        </p>
+      </section>
     </main>
   );
 }

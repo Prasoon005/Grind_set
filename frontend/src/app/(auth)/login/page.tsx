@@ -1,12 +1,13 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Lock, Mail } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { AuthCard, FormError } from "@/components/auth/auth-card";
+import { IconInput, PasswordInput } from "@/components/auth/fields";
 import { Button } from "@/components/ui/button";
-import { Field, Input } from "@/components/ui/input";
+import { Field } from "@/components/ui/input";
 import { OtpInput } from "@/components/ui/otp-input";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -88,8 +89,8 @@ function LoginForm() {
 
   return (
     <AuthCard
-      title="Welcome back"
-      subtitle="Your revision queue is waiting."
+      title="Welcome back 👋"
+      subtitle="Log in to pick up your streak. Your revision queue is waiting."
       footer={
         <>
           New here?{" "}
@@ -101,7 +102,7 @@ function LoginForm() {
     >
       <form className="space-y-4" onSubmit={onSubmit}>
         <Field label="Email" htmlFor="email">
-          <Input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
+          <IconInput icon={Mail} id="email" type="email" autoComplete="email" autoFocus required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
         </Field>
         <Field
           label="Password"
@@ -112,10 +113,10 @@ function LoginForm() {
             </Link>
           }
         >
-          <Input id="password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+          <PasswordInput icon={Lock} id="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
         </Field>
         <FormError message={error} />
-        <Button type="submit" className="w-full" loading={loading}>
+        <Button type="submit" size="lg" className="w-full" loading={loading}>
           Log in
         </Button>
       </form>

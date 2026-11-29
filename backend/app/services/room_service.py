@@ -35,6 +35,13 @@ class Member:
     status: str = "thinking"
     seen: datetime = field(default_factory=utcnow)
     approach: str | None = None
+    # Live code: only held while the member has sharing switched on.
+    sharing: bool = False
+    code: str = ""
+    language: str = "cpp"
+    line: int = 1
+    version: int = 0
+    asked_by: set[UUID] = field(default_factory=set)  # people asking to see this member's code
 
 
 @dataclass
@@ -170,9 +177,13 @@ def view(db: Session, user: User, room_id: str) -> dict:
             approach = m.approach if room.revealed or m.user_id == user.id else None
             people.append({"user_id": m.user_id, "username": m.username, "name": m.name, "status": m.status,
                            "away": now - m.seen > AWAY_AFTER, "sealed": m.approach is not None, "approach": approach,
+                           "sharing": m.sharing, "asked": user.id in m.asked_by,
                            "owner": m.user_id == room.owner_id})
         left = max(0, int((room.timer_ends - now).total_seconds())) if room.timer_ends else 0
+        me = room.members.get(user.id)
+        requests = [{"user_id": uid, "name": room.members[uid].name} for uid in (me.asked_by if me else ()) if uid in room.members]
         return {
+            "requests": requests,
             "id": room.id, "name": room.name, "owner": user.id == room.owner_id, "joined": user.id in room.members,
             "problem": room.problem, "members": people, "messages": room.messages[-80:], "seconds_left": left,
             "timer_label": room.timer_label if left else None, "round": room.round, "revealed": room.revealed,
@@ -292,3 +303,67 @@ def reveal(db: Session, user: User, room_id: str, *, new_round: bool) -> None:
             room.revealed = True
             _system(room, "The host revealed the approaches")
         _nudge(room, skip=user.id)
+
+
+# ---------------- live code ----------------
+def _wake(user_id: UUID) -> None:
+    realtime.notify(user_id, "rooms")
+
+
+def ask_to_see(db: Session, user: User, room_id: str, member_id: UUID) -> None:
+    """Asking never reveals anything: the other person has to switch sharing on."""
+    with _lock:
+        room = _room(db, room_id, user.id)
+        me = _member(room, user.id)
+        target = room.members.get(member_id)
+        if target is None or member_id == user.id:
+            _fail(status.HTTP_404_NOT_FOUND, "They're not in the room")
+        if not target.sharing and user.id not in target.asked_by:
+            target.asked_by.add(user.id)
+            _system(room, f"{me.name} asked to see {target.name}'s code")
+            _nudge(room, skip=user.id)
+
+
+def decline(db: Session, user: User, room_id: str, member_id: UUID) -> None:
+    with _lock:
+        room = _room(db, room_id, user.id)
+        me = _member(room, user.id)
+        me.asked_by.discard(member_id)
+        _wake(member_id)
+
+
+def set_sharing(db: Session, user: User, room_id: str, on: bool) -> None:
+    with _lock:
+        room = _room(db, room_id, user.id)
+        me = _member(room, user.id)
+        if me.sharing != on:
+            me.sharing = on
+            if not on:
+                me.code, me.line = "", 1  # nothing lingers once you stop
+            _system(room, f"{me.name} is sharing their code" if on else f"{me.name} stopped sharing")
+            _nudge(room, skip=user.id)
+        if on:
+            me.asked_by.clear()
+
+
+def push_code(db: Session, user: User, room_id: str, *, code: str, language: str, line: int) -> None:
+    with _lock:
+        room = _room(db, room_id, user.id)
+        me = _member(room, user.id)
+        if not me.sharing:
+            _fail(status.HTTP_409_CONFLICT, "Sharing is off")
+        me.code, me.language, me.line, me.seen, room.touched = code, language, line, utcnow(), utcnow()
+        me.version += 1
+        for uid in room.members:
+            if uid != user.id:
+                realtime.notify(uid, "code")
+
+
+def read_code(db: Session, user: User, room_id: str, member_id: UUID) -> dict:
+    with _lock:
+        room = _room(db, room_id, user.id)
+        _member(room, user.id)  # you must be inside the room to watch
+        target = room.members.get(member_id)
+        if target is None or not target.sharing:
+            _fail(status.HTTP_404_NOT_FOUND, "They're not sharing")
+        return {"code": target.code, "language": target.language, "line": target.line, "version": target.version, "name": target.name}

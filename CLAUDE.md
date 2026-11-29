@@ -104,6 +104,7 @@ When a module ships, tick it here and bump `SHIPPED_MODULE` in `frontend/src/com
 - `lib/guide.ts` feeds the first-run tour and per-page guide (`components/onboarding/tour.tsx`); bump `TOUR_VERSION` to show it again. Nav targets use `data-tour`.
 - Sound/voice respect settings; `lib/voice.ts` holds the chosen voice. Focus music is synthesised in `lib/ambience.ts` (no files) and only starts from a click or the user's focus-mode setting.
 - Focus Rooms (`room_service.py`) are in memory on purpose: friends-only by invite, chat never stored, single server process.
+- Room live code (`components/rooms/workspace.tsx`): opt-in per member, readable only by members while sharing is on, wiped when it stops. A request to see never reveals anything by itself. Code only, not screen capture.
 - Presence: `social_service.presence` honours `invisible` / `show_activity`; clients may only send fixed activity keys.
 - Accents (`html[data-accent]`) unlock by level; `lib/personalise.ts` has ranks and daily quests (computed from real activity, no extra XP).
 

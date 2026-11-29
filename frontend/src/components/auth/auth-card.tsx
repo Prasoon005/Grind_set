@@ -16,9 +16,10 @@ export function AuthCard({
 }) {
   return (
     <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}>
-      <GlassCard strong className="p-7 sm:p-8">
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-        {subtitle && <p className="mt-1.5 text-sm text-muted-foreground">{subtitle}</p>}
+      <GlassCard strong className="relative overflow-hidden p-7 sm:p-9">
+        <span aria-hidden className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-function via-keyword to-string" />
+        <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
+        {subtitle && <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{subtitle}</p>}
         <div className="mt-7">{children}</div>
       </GlassCard>
       {footer && <div className="mt-5 text-center text-sm text-muted-foreground">{footer}</div>}

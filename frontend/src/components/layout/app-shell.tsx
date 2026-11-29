@@ -70,7 +70,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
                   transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                  className={cn("mx-auto w-full flex-1 px-4 md:px-6", pathname === "/editor" ? "max-w-none pb-2" : "max-w-6xl pb-12")}
+                  className={cn("mx-auto w-full flex-1 px-4 md:px-6", pathname === "/editor" ? "max-w-none pb-2" : pathname === "/rooms" ? "max-w-[100rem] pb-12" : "max-w-6xl pb-12")}
                 >
                   {children}
                 </motion.main>

@@ -45,7 +45,9 @@ export function useRealtime() {
       socket.onmessage = (e) => {
         delay = 2000;
         if (String(e.data).includes('"ready"')) socket?.send(`at:${area(here.current)}`);
-        void mutate((key) => typeof key === "string" && SOCIAL_KEYS.test(key), undefined, { revalidate: true });
+        // Code updates arrive often: refresh only the shared editor for those.
+        const keys = String(e.data).includes('"code"') ? /\/rooms\/[^/]+\/code\// : SOCIAL_KEYS;
+        void mutate((key) => typeof key === "string" && keys.test(key));
       };
       socket.onclose = (e) => {
         clearInterval(ping);

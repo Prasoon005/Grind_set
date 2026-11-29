@@ -1,7 +1,7 @@
 "use client";
 
 /** Focus Rooms: solve with friends. Calm music, shared timer, room chat and sealed approaches. */
-import { ArrowLeft, Code2, Coffee, DoorOpen, Eye, Hand, Lock, Plus, RotateCcw, Send, ShieldCheck, Sparkles, Timer, UserPlus, Users } from "lucide-react";
+import { ArrowLeft, Coffee, DoorOpen, Eye, Hand, Lock, Plus, RotateCcw, Send, ShieldCheck, Sparkles, Timer, UserPlus, Users } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -9,6 +9,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Mixer } from "@/components/layout/music";
 import { ProblemPicker, type Picked } from "@/components/practice/shared";
+import { RoomWorkspace } from "@/components/rooms/workspace";
 import { DifficultyBadge, PlatformLink } from "@/components/problems/badges";
 import { Avatar, displayName, fail, field, useFriends } from "@/components/social/people";
 import { Button } from "@/components/ui/button";
@@ -274,7 +275,7 @@ function Inside({ id }: { id: string }) {
         </GlassCard>
       )}
 
-      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[300px_1fr_320px] lg:grid-cols-[280px_1fr]">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[260px_1fr] 2xl:grid-cols-[280px_1fr_320px]">
         <div className="space-y-4">
           <GlassCard className="p-4">
             <p className="mb-2 text-sm font-semibold">In the room</p>
@@ -290,7 +291,7 @@ function Inside({ id }: { id: string }) {
                       {m.user_id === user?.id ? "You" : m.name}
                       {m.owner && <span className="ml-1 font-mono text-[10px] text-muted-foreground">host</span>}
                     </span>
-                    <span className={cn("font-mono text-[11px]", STATUS[m.status]?.className)}>{m.away ? "away" : STATUS[m.status]?.label}</span>
+                    <span className={cn("font-mono text-[11px]", STATUS[m.status]?.className)}>{m.away ? "away" : m.sharing ? "sharing code" : STATUS[m.status]?.label}</span>
                   </motion.li>
                 ))}
               </AnimatePresence>
@@ -344,6 +345,8 @@ function Inside({ id }: { id: string }) {
         </div>
 
         <div className="min-w-0 space-y-4">
+          <RoomWorkspace key={room.problem?.id ?? "scratch"} room={room} onRoom={(r) => void mutate(r, { revalidate: false })} />
+
           <GlassCard className="relative z-10 space-y-3 p-5">
             {room.problem ? (
               <>
@@ -356,11 +359,6 @@ function Inside({ id }: { id: string }) {
                     <PlatformLink key={l.url} platform={l.platform} url={l.url} />
                   ))}
                 </div>
-                <Button asChild size="sm">
-                  <Link href={`/editor?problem=${room.problem.id}`} target="_blank">
-                    <Code2 /> Open in editor (new tab)
-                  </Link>
-                </Button>
               </>
             ) : (
               <p className="text-sm text-muted-foreground">No problem picked yet. {room.owner ? "Choose one below." : "The host can choose one."}</p>
@@ -413,7 +411,7 @@ function Inside({ id }: { id: string }) {
           </GlassCard>
         </div>
 
-        <GlassCard className="flex h-[70dvh] min-h-96 flex-col overflow-hidden lg:col-span-2 xl:col-span-1">
+        <GlassCard className="flex h-[70dvh] min-h-96 flex-col overflow-hidden lg:col-span-2 2xl:col-span-1">
           <p className="border-b px-4 py-3 text-sm font-semibold">Discussion <span className="font-mono text-[10px] font-normal text-muted-foreground">not saved</span></p>
           <div ref={box} className="min-h-0 flex-1 space-y-2 overflow-y-auto p-3" aria-live="polite">
             {room.messages.map((m) =>
