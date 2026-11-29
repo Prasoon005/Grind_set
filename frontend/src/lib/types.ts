@@ -284,3 +284,55 @@ export type Plan = {
   days: PlanDay[];
 };
 export type OaNote = { id: string; title: string; content: string; updated_at: string };
+
+/* ---------- Module 8: gamification and social ---------- */
+export type Badge = {
+  slug: string;
+  name: string;
+  description: string;
+  kind: "topic" | "streak" | "milestone" | "special";
+  icon: string | null;
+  earned_at: string | null;
+  boss_problem_id: string | null;
+  boss_title: string | null;
+};
+export type GameProfile = {
+  xp: number;
+  level: number;
+  level_floor: number;
+  next_level_at: number;
+  week_xp: number;
+  streak: number;
+  freezes: number;
+  max_freezes: number;
+  badges: Badge[];
+  new_badges: string[];
+  recent: { reason: string; amount: number; at: string; title: string | null }[];
+};
+export type PublicUser = { id: string; username: string; display_name: string | null; level: number; xp: number; streak: number };
+export type FriendEntry = { request_id: string; user: PublicUser; unread: number };
+export type Friends = { friends: FriendEntry[]; incoming: FriendEntry[]; outgoing: FriendEntry[] };
+export type ChatMessage = { id: string; sender_id: string; body: string; created_at: string; read_at: string | null };
+export type SharedProblem = { id: string; from_user: PublicUser; problem_id: string; title: string; difficulty: Difficulty | null; message: string | null; unread: boolean; at: string };
+export type Inbox = { friend_requests: number; messages: number; shares: number; duels: number };
+export type LeagueSummary = { id: string; name: string; members: number; owner: boolean };
+export type League = {
+  id: string;
+  name: string;
+  invite_code: string;
+  owner: boolean;
+  week_start: string;
+  week_ends: string;
+  rows: { rank: number; user: PublicUser; week_xp: number; me: boolean }[];
+};
+export type Duel = {
+  id: string;
+  status: "pending" | "active" | "finished" | "declined" | "expired";
+  opponent: PublicUser;
+  incoming: boolean;
+  problem: { id: string; title: string; difficulty: Difficulty | null; links: { platform: Platform; url: string }[] } | null;
+  difficulty: Difficulty | null;
+  seconds_left: number;
+  won: boolean | null;
+  created_at: string;
+};

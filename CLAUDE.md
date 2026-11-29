@@ -12,7 +12,7 @@ Full-stack DSA practice + revision platform. **`SPEC.md` is the source of truth*
 - [x] Module 5: Revision engine
 - [x] Module 6: Practice and interview
 - [x] Module 7: Company prep
-- [ ] Module 8: Gamification and social
+- [x] Module 8: Gamification and social
 - [ ] Module 9: Analytics and extras
 - [ ] Module 10: Browser extension
 - [ ] Landing page + polish
@@ -81,6 +81,14 @@ When a module ships, tick it here and bump `SHIPPED_MODULE` in `frontend/src/com
 - `company_service.py`. Under 20 reported questions = labelled "practice set" (service companies get fundamentals). Never present generated sets as company-reported, and don't seed OA notes with unverified claims.
 - `readiness` (60% topic practice, 40% top questions) and `build_days` are pure. Plan ticks are derived from solves/revision logs, not stored.
 - Frontend: `/companies`, `?c=slug`, `?view=plan`; today's plan shows on the dashboard.
+
+## Gamification and social (Module 8)
+
+- `game_service.reconcile` derives `xp_events`, badges, level and freezes from history on read; don't award XP inline anywhere. Streak freezes are applied inside `recompute_streak`.
+- `social_service.py` is the only place one user sees another: `public_user` fields only, sharing/chat require friendship, boards require membership. This is the deliberate exception to "no cross-user reads".
+- Custom problems can't be shared. Duel wins are self-reported (no access to platforms' judges).
+- `/api/ws` only sends `{type}` nudges (token as first message); clients also poll. In-process, so single server instance.
+- Feedback is stored in the `feedback` table (no admin screen yet).
 
 ## Commands
 

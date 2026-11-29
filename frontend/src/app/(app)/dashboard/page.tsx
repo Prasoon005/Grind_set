@@ -108,7 +108,7 @@ export default function DashboardPage() {
         </p>
       </section>
 
-      <motion.div variants={container} initial="hidden" animate="show" className="grid gap-4 md:grid-cols-3">
+      <motion.div variants={container} initial="hidden" animate="show" className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {noAccounts && (
           <Widget title="Auto-track your solves" icon={Link2} className="md:col-span-3">
             <p className="mb-4 text-sm text-muted-foreground">

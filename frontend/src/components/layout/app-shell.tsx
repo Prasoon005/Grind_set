@@ -10,6 +10,7 @@ import { ProblemDrawerProvider } from "@/components/tracking/problem-drawer";
 import { TimerPill } from "@/components/tracking/timer-pill";
 import { TimerProvider } from "@/lib/tracking";
 import { Sidebar } from "@/components/layout/sidebar";
+import { GameWatcher } from "@/components/social/watcher";
 import { Topbar } from "@/components/layout/topbar";
 import { TerminalBoot } from "@/components/ui/loaders";
 import { useAuth } from "@/lib/auth";
@@ -74,6 +75,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
           <TimerPill />
           <AutoSync />
+          <GameWatcher />
         </CommandPaletteProvider>
         </AddProblemProvider>
         </ProblemDrawerProvider>

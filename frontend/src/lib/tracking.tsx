@@ -51,7 +51,7 @@ export const CONFIDENCE: { value: number; label: string; hint: string }[] = [
 function useRefreshProgress() {
   const { mutate } = useSWRConfig();
   return useCallback(
-    () => mutate((key) => typeof key === "string" && /\/(topics|lists|tracking|problems)/.test(key), undefined, { revalidate: true }),
+    () => mutate((key) => typeof key === "string" && /\/(topics|lists|tracking|problems|game)/.test(key), undefined, { revalidate: true }),
     [mutate],
   );
 }

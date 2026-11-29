@@ -34,6 +34,9 @@ export function setAccessToken(token: string | null) {
   }
 }
 
+/** For the WebSocket, which can't send headers. */
+export const getAccessToken = () => accessToken;
+
 export function registerSessionListener(fn: (user: User | null) => void) {
   onSessionChange = fn;
 }

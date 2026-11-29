@@ -23,6 +23,7 @@ SRS_INTERVALS_DAYS = [1, 3, 7, 21]  # spec: revisit after 1, 3, 7, 21 days (Modu
 # Old solves imported by sync don't all become "due" at once; Revise 2 (Module 5) brings them back gradually.
 SRS_SCHEDULE_WINDOW_DAYS = 30
 MAX_SESSION_SECONDS = 6 * 3600  # a forgotten timer shouldn't log a whole day
+MAX_FREEZES = 2
 
 
 def user_tz(user: User) -> ZoneInfo:
@@ -62,20 +63,46 @@ def record_activity(db: Session, user: User, day: date, *, solved: int = 0, revi
         a.minutes = max(0, (a.minutes or 0) + round(seconds / 60))
 
 
+def _is_active(a: ActivityDay) -> bool:
+    return (a.solved_count or 0) + (a.revised_count or 0) > 0
+
+
+def apply_freezes(db: Session, user: User) -> None:
+    """Covers missed days since the last active day, if a running streak is at stake and there are enough freezes."""
+    if not user.streak_freezes:
+        return
+    today = local_day(user)
+    rows = db.scalars(select(ActivityDay).where(ActivityDay.user_id == user.id, ActivityDay.day < today)).all()
+    covered = {a.day for a in rows if _is_active(a) or a.freeze_used}
+    if not covered:
+        return
+    last = max(covered)
+    missed = (today - last).days - 1
+    if not 0 < missed <= user.streak_freezes or (last - timedelta(days=1)) not in covered:
+        return
+    for i in range(1, missed + 1):
+        _activity(db, user.id, last + timedelta(days=i)).freeze_used = True
+    user.streak_freezes -= missed
+    db.flush()
+
+
 def recompute_streak(db: Session, user: User) -> None:
-    """current = consecutive active days ending today or yesterday; longest = best run ever."""
-    days = sorted(
-        d
-        for (d,) in db.execute(
-            select(ActivityDay.day).where(
-                ActivityDay.user_id == user.id, (ActivityDay.solved_count + ActivityDay.revised_count) > 0
-            )
-        )
-    )
+    """current = active days in the run ending today or yesterday; longest = best run ever.
+
+    A frozen day keeps a run alive but doesn't add to it.
+    """
+    db.flush()
+    apply_freezes(db, user)
+    rows = db.scalars(select(ActivityDay).where(ActivityDay.user_id == user.id)).all()
+    active = {a.day for a in rows if _is_active(a)}
+    frozen = {a.day for a in rows if a.freeze_used}
     longest = run = 0
     prev: date | None = None
-    for d in days:
-        run = run + 1 if prev and d - prev == timedelta(days=1) else 1
+    for d in sorted(active | frozen):
+        if not prev or d - prev != timedelta(days=1):
+            run = 0
+        if d in active:
+            run += 1
         longest = max(longest, run)
         prev = d
     today = local_day(user)

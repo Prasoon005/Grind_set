@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { DifficultyBadge, PlatformLink } from "@/components/problems/badges";
+import { ShareButton } from "@/components/social/dialogs";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/loaders";
 import { useAuth } from "@/lib/auth";
@@ -87,7 +88,7 @@ function DrawerBody({ problem, onClose }: { problem: Problem; onClose: () => voi
             <PlatformLink key={l.url} platform={l.platform} url={l.url} />
           ))}
         </div>
-        <div className="flex gap-2 pt-1">
+        <div className="flex flex-wrap gap-2 pt-1">
           <Button asChild size="sm">
             <Link href={`/editor?problem=${problem.id}`}>
               <Code2 /> Open in editor
@@ -98,6 +99,7 @@ function DrawerBody({ problem, onClose }: { problem: Problem; onClose: () => voi
               <NotebookPen /> Notes
             </Link>
           </Button>
+          {!problem.is_custom && <ShareButton problemId={problem.id} title={problem.title} />}
           {(status === "solved" || status === "revise_later") && (
             <Button asChild size="sm" variant="glass">
               <Link href={`/revise?mode=revise_only&problem=${problem.id}`} onClick={onClose}>

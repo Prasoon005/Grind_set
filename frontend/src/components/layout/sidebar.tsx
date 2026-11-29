@@ -4,6 +4,8 @@ import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import type { Inbox } from "@/lib/types";
+import { useApi } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
 import { isShipped, NAV, NAV_FOOTER, type NavItem } from "./nav";
 
@@ -12,6 +14,9 @@ function Item({ item, collapsed, onNavigate }: { item: NavItem; collapsed: boole
   const active = pathname === item.href || pathname.startsWith(item.href + "/");
   const shipped = isShipped(item);
   const Icon = item.icon;
+  // Unread messages, requests and duel invites show on the Leagues item.
+  const { data: inbox } = useApi<Inbox>(item.href === "/leagues" ? "/social/inbox" : null, { refreshInterval: 30_000 });
+  const unread = inbox ? inbox.friend_requests + inbox.messages + inbox.shares + inbox.duels : 0;
 
   const inner = (
     <>
@@ -23,6 +28,11 @@ function Item({ item, collapsed, onNavigate }: { item: NavItem; collapsed: boole
         />
       )}
       <Icon className={cn("relative size-[18px] shrink-0", active ? "text-primary" : "")} />
+      {unread > 0 && (
+        <span className={cn("absolute z-10 rounded-full bg-destructive px-1.5 font-mono text-[10px] text-white", collapsed ? "right-0 top-0.5" : "right-2 top-1/2 -translate-y-1/2")} aria-label={`${unread} new`}>
+          {unread}
+        </span>
+      )}
       {!collapsed && (
         <span className="relative flex flex-1 items-center justify-between truncate">
           {item.label}

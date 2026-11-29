@@ -24,6 +24,8 @@ const PAGES: Record<string, string> = {
   revise: "/revise",
   practice: "/practice",
   companies: "/companies",
+  leagues: "/leagues",
+  duel: "/leagues?tab=duels",
   contest: "/practice?tool=contest",
   interview: "/practice?tool=interview",
   mistakes: "/notes",

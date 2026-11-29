@@ -5,6 +5,8 @@ import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { FeedbackButton } from "@/components/social/dialogs";
+import { XpChip } from "@/components/social/watcher";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
 import { useIsMac } from "@/lib/hooks";
@@ -106,7 +108,9 @@ export function Topbar({ title }: { title?: string }) {
           <span className="flex-1 text-left">&gt; search or run...</span>
           <kbd className="rounded-md border px-1.5 py-0.5 text-[10px]">{mac ? "⌘" : "Ctrl"} K</kbd>
         </button>
+        <XpChip />
         <VoiceCommand />
+        <FeedbackButton />
         <ThemeToggle />
         <UserMenu />
       </header>
