@@ -1,12 +1,13 @@
 "use client";
 
-import { KeyRound, Link2, Palette, ShieldCheck, User as UserIcon } from "lucide-react";
+import { EyeOff, KeyRound, Link2, Palette, ShieldCheck, User as UserIcon } from "lucide-react";
 import { ConnectedAccounts } from "@/components/tracking/connected-accounts";
 import { useTheme } from "next-themes";
 import { QRCodeSVG } from "qrcode.react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { FormError } from "@/components/auth/auth-card";
+import { PersonaliseSections } from "@/components/settings/personalise";
 import { Button } from "@/components/ui/button";
 import { GlassCard } from "@/components/ui/glass-card";
 import { Field, Input } from "@/components/ui/input";
@@ -139,6 +140,26 @@ function PreferencesSection({ user }: { user: User }) {
           </Button>
         </div>
       </Row>
+    </Section>
+  );
+}
+
+function PrivacySection({ user }: { user: User }) {
+  const { updateSettings } = useAuth();
+  const s = user.settings;
+  const update = (patch: Partial<UserSettings>) => updateSettings(patch).catch(() => toast.error("Couldn't save"));
+  return (
+    <Section title="Privacy" icon={EyeOff}>
+      <Row label="Invisible mode" description="Friends see you as offline.">
+        <Switch checked={!!s.invisible} onCheckedChange={(v) => update({ invisible: v })} aria-label="Invisible mode" />
+      </Row>
+      <Row label="Share what I'm doing" description="Friends see the area you're in, such as “in the editor”. Never which problem or your code.">
+        <Switch checked={s.show_activity !== false} onCheckedChange={(v) => update({ show_activity: v })} aria-label="Share activity" />
+      </Row>
+      <Row label="Focus music in focus mode" description="Start calm music when you enter the full screen editor.">
+        <Switch checked={!!s.music_on_focus} onCheckedChange={(v) => update({ music_on_focus: v })} aria-label="Focus music in focus mode" />
+      </Row>
+      <p className="text-xs text-muted-foreground">Others can only ever see your username, display name, level, XP and streak.</p>
     </Section>
   );
 }
@@ -295,6 +316,8 @@ export default function SettingsPage() {
         <ConnectedAccounts />
       </Section>
       <PreferencesSection user={user} />
+      <PersonaliseSections />
+      <PrivacySection user={user} />
       <TotpSection user={user} />
       <PasswordSection />
     </div>

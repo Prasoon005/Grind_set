@@ -82,7 +82,6 @@ class ExplainOut(BaseModel):
 # ---------------- interviewer ----------------
 class InterviewStart(BaseModel):
     problem_id: uuid.UUID | None = None
-    language: Literal["english", "hinglish"] = "english"
 
 
 class InterviewMessage(BaseModel):
@@ -103,7 +102,6 @@ class InterviewOut(BaseModel):
     transcript: list[Turn]
     scorecard: dict | None
     engine: str | None = None
-    language: Literal["english", "hinglish"] = "english"
     created_at: datetime
 
 

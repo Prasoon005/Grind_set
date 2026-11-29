@@ -74,7 +74,7 @@ export function NoteComposer({ problemId, topicSlug, compact = false, onCreated 
           value={text + (speech.interim ? (text ? " " : "") + speech.interim : "")}
           onChange={(e) => setText(e.target.value)}
           rows={compact ? 4 : 5}
-          placeholder={"Rough note likho ya bolo, Hinglish chalega...\ne.g. \"sorted array hai toh two pointers. galti mat karna: duplicates skip karna\""}
+          placeholder={"Type or speak a rough note...\ne.g. \"sorted array, so use two pointers. mistake: forgot to skip duplicates\""}
           className="w-full resize-y bg-transparent px-4 py-3 text-sm outline-none placeholder:text-muted-foreground/55"
         />
         <AnimatePresence>
@@ -95,9 +95,8 @@ export function NoteComposer({ problemId, topicSlug, compact = false, onCreated 
               {speech.listening ? <MicOff /> : <Mic />} {speech.listening ? "Stop" : "Speak"}
             </Button>
             <select value={lang} onChange={(e) => setLang(e.target.value as SpeechLang)} className="h-8 rounded-full border border-input bg-transparent px-2 font-mono text-[11px] text-muted-foreground" aria-label="Voice language">
-              <option value="en-IN">Hinglish (Roman)</option>
-              <option value="hi-IN">हिन्दी</option>
-              <option value="en-US">English</option>
+              <option value="en-IN">English (India)</option>
+              <option value="en-US">English (US)</option>
             </select>
           </>
         )}
@@ -133,7 +132,7 @@ export function StructuredView({ s }: { s: Structured }) {
   return (
     <div className="space-y-3.5">
       {has(s.pehle_kya_socho) && (
-        <Section icon={Lightbulb} title="Pehle kya socho" color="var(--syntax-number)">
+        <Section icon={Lightbulb} title="Spot the clue" color="var(--syntax-number)">
           {s.pehle_kya_socho}
         </Section>
       )}
@@ -157,7 +156,7 @@ export function StructuredView({ s }: { s: Structured }) {
         </Section>
       )}
       {s.galti_mat_karna?.length > 0 && (
-        <Section icon={TriangleAlert} title="Galti mat karna" color="var(--destructive)">
+        <Section icon={TriangleAlert} title="Mistakes to avoid" color="var(--destructive)">
           <ul className="space-y-1">
             {s.galti_mat_karna.map((g, i) => (
               <li key={i} className="flex gap-2">

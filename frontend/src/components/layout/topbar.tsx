@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut, Menu, Search, Settings, X } from "lucide-react";
+import { EyeOff, LogOut, Menu, Search, Settings, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -12,12 +12,15 @@ import { useAuth } from "@/lib/auth";
 import { useIsMac } from "@/lib/hooks";
 import { initials } from "@/lib/utils";
 import { useCommandPalette } from "./command-palette";
+import { MusicButton } from "./music";
+import { NotificationBell } from "./notifications";
+import { FullscreenButton, GuideButton } from "./top-actions";
 import { SidebarContent } from "./sidebar";
 import { ThemeToggle } from "./theme-toggle";
 import { VoiceCommand } from "./voice-command";
 
 function UserMenu() {
-  const { user, logout } = useAuth();
+  const { user, logout, updateSettings } = useAuth();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -71,6 +74,15 @@ function UserMenu() {
               <Settings className="size-4" /> Settings
             </Link>
             <button
+              onClick={() => void updateSettings({ invisible: !user.settings.invisible }).catch(() => {})}
+              className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-foreground/[0.06]"
+              role="menuitemcheckbox"
+              aria-checked={!!user.settings.invisible}
+            >
+              <EyeOff className="size-4" /> Invisible mode
+              <span className={`ml-auto font-mono text-[11px] ${user.settings.invisible ? "text-string" : "text-muted-foreground"}`}>{user.settings.invisible ? "on" : "off"}</span>
+            </button>
+            <button
               onClick={async () => {
                 await logout();
                 router.replace("/login");
@@ -94,7 +106,7 @@ export function Topbar({ title }: { title?: string }) {
 
   return (
     <>
-      <header className="sticky top-0 z-20 flex h-16 items-center gap-3 px-4 md:px-6">
+      <header className="sticky top-0 z-20 flex h-16 items-center gap-1.5 px-3 sm:gap-3 md:px-6">
         <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setDrawer(true)} aria-label="Open menu">
           <Menu />
         </Button>
@@ -102,15 +114,24 @@ export function Topbar({ title }: { title?: string }) {
 
         <button
           onClick={open}
-          className="glass ml-auto flex h-9 w-full max-w-xs items-center gap-2 rounded-full px-3.5 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground sm:w-72"
+          data-tour="search"
+          className="glass ml-auto flex h-9 w-full min-w-0 max-w-xs items-center gap-2 rounded-full px-3.5 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground sm:w-72"
         >
           <Search className="size-3.5" />
-          <span className="flex-1 text-left">&gt; search or run...</span>
-          <kbd className="rounded-md border px-1.5 py-0.5 text-[10px]">{mac ? "⌘" : "Ctrl"} K</kbd>
+          <span className="flex-1 truncate text-left">&gt; search or run...</span>
+          <kbd className="hidden rounded-md border px-1.5 py-0.5 text-[10px] sm:inline">{mac ? "⌘" : "Ctrl"} K</kbd>
         </button>
         <XpChip />
-        <VoiceCommand />
-        <FeedbackButton />
+        <div className="hidden sm:block">
+          <VoiceCommand />
+        </div>
+        <MusicButton />
+        <NotificationBell />
+        <div className="hidden items-center md:flex">
+          <GuideButton />
+          <FullscreenButton />
+          <FeedbackButton />
+        </div>
         <ThemeToggle />
         <UserMenu />
       </header>

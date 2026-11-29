@@ -147,7 +147,7 @@ export default function ContestsPage() {
       <section>
         <p className="font-mono text-xs text-comment">{"// never miss a round"}</p>
         <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">
-          Contests. <span className="text-gradient">Compete, phir upsolve.</span>
+          Contests. <span className="text-gradient">Compete, then upsolve.</span>
         </h1>
       </section>
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1fr_360px]">

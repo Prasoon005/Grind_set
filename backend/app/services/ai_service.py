@@ -120,7 +120,7 @@ def _run(db: Session, user_id: uuid.UUID, kind: AiRequestKind, inp: dict, prompt
 
 
 # =====================================================================
-# Note conversion: Hinglish rough note -> structured friendly note
+# Note conversion: rough note -> structured friendly note
 # =====================================================================
 NOTE_SCHEMA = {
     "type": "object",
@@ -139,9 +139,8 @@ NOTE_SCHEMA = {
     "required": ["pehle_kya_socho", "pattern", "approach", "galti_mat_karna", "complexity", "similar"],
 }
 
-NOTE_PROMPT = """You are a friendly DSA mentor for Indian students. Turn this rough note into a short,
-structured revision note. Write in simple Hinglish (Roman script, the way Indian students talk),
-keeping technical terms in English. Be concise: each field 1-3 short sentences.
+NOTE_PROMPT = """You are a friendly DSA mentor. Turn this rough note into a short,
+structured revision note. Write in clear, simple English, even if the note is in another language. Be concise: each field 1-3 short sentences.
 Use only what the note says or what is standard for this problem; if a part isn't in the note,
 fill it briefly from your knowledge of the problem. "galti_mat_karna" = concrete mistakes to avoid
 (2-4 bullets). "similar" = 2-4 well-known similar problem names.
@@ -235,10 +234,10 @@ def convert_note(db: Session, user_id: uuid.UUID, raw: str, title: str | None, p
 # =====================================================================
 SHEET_SCHEMA = {"type": "object", "properties": {"markdown": {"type": "string"}}, "required": ["markdown"]}
 SHEET_PROMPT = """Make a one-page revision cheat sheet for the topic "{topic}" from these personal notes.
-Write in simple Hinglish with technical terms in English, as Markdown:
-## Kab use kare (signals in the problem)
+Write in clear, simple English, as Markdown:
+## When to use it (signals in the problem)
 ## Core templates / patterns (short bullets, tiny pseudo-code only if essential)
-## Galti mat karna (the student's own repeated mistakes first)
+## Mistakes to avoid (the student's own repeated mistakes first)
 ## Problems from my notes (one line each: name, the key trick)
 Keep it under 400 words.
 
@@ -251,7 +250,7 @@ def _local_sheet(topic: str, notes: list[dict]) -> dict:
     lines = [f"# {topic} cheat sheet", "", "## Patterns from my notes"]
     pats = sorted({n["structured"].get("pattern", "") for n in notes if n.get("structured") and n["structured"].get("pattern")})
     lines += [f"- {p}" for p in pats] or ["- (convert a few notes to see patterns here)"]
-    lines += ["", "## Galti mat karna"]
+    lines += ["", "## Mistakes to avoid"]
     for n in notes:
         for g in (n.get("structured") or {}).get("galti_mat_karna", []):
             lines.append(f"- {g}" + (f"  _({n['title']})_" if n.get("title") else ""))
@@ -275,12 +274,12 @@ MISTAKE_SCHEMA = {
     "type": "object",
     "properties": {
         "category": {"type": "string", "enum": [c.value for c in MistakeCategory]},
-        "explanation": {"type": "string", "description": "One Hinglish sentence: the likely bug, without giving the full fix"},
+        "explanation": {"type": "string", "description": "One English sentence: the likely bug, without giving the full fix"},
     },
     "required": ["category", "explanation"],
 }
 MISTAKE_PROMPT = """Classify the most likely mistake in this failed solution attempt into exactly one category:
-off_by_one, overflow, wrong_pattern, edge_case, tle, other. Then explain the likely bug in one short Hinglish
+off_by_one, overflow, wrong_pattern, edge_case, tle, other. Then explain the likely bug in one short English
 sentence (don't paste the corrected code).
 
 Problem: {title}
@@ -320,7 +319,7 @@ def classify_failure(db: Session, user_id: uuid.UUID, *, title: str | None, lang
             cat = classify_text(f"{status_text} {err or ''}")
             if cat == MistakeCategory.other and status_text.lower().startswith("wrong"):
                 cat = MistakeCategory.edge_case
-        return {"category": cat.value, "explanation": f"{status_text}: output check karo, especially edge cases aur boundaries."}
+        return {"category": cat.value, "explanation": f"{status_text}: check the output, especially edge cases and boundaries."}
 
     prompt = MISTAKE_PROMPT.format(title=title or "?", language=language, status=status_text, err=(err or "")[:1500], stdin=(stdin or "")[:500],
                                    expected=(expected or "")[:500], stdout=(stdout or "")[:500], code=code[:6000])
@@ -340,7 +339,7 @@ BUG_SCHEMA = {
                 "properties": {
                     "line": {"type": "integer", "description": "1-based line number to replace"},
                     "buggy_line": {"type": "string", "description": "The whole replacement line"},
-                    "explanation": {"type": "string", "description": "One Hinglish sentence: why this breaks"},
+                    "explanation": {"type": "string", "description": "One English sentence: why this breaks"},
                 },
                 "required": ["line", "buggy_line", "explanation"],
             },
@@ -360,21 +359,21 @@ Code:
 
 # (pattern, replacement, why) for the offline mutator; only the first match on a line is changed.
 _MUTATIONS: list[tuple[str, str, str]] = [
-    (r"<=", "<", "<= ki jagah < : last element chhoot jata hai."),
-    (r"(?<![<\-=])<(?![<=])(?=\s*[\w(])", "<=", "< ki jagah <= : ek step zyada (out of bounds)."),
-    (r">=", ">", ">= ki jagah > : equal wala case miss hota hai."),
-    (r"(?<![->=])>(?![>=])(?=\s*[\w(])", ">=", "> ki jagah >= : equal case galat side chala jata hai."),
-    (r"\+\s*1\b", "- 1", "+1 ulta ho gaya: index / count off by one."),
-    (r"-\s*1\b", "+ 1", "-1 ulta ho gaya: index / count off by one."),
-    (r"&&", "||", "dono conditions chahiye thi (AND), OR nahi."),
-    (r"\|\|", "&&", "koi ek condition kaafi thi (OR), AND nahi."),
-    (r"\band\b", "or", "dono conditions chahiye thi (and), or nahi."),
-    (r"\bor\b", "and", "koi ek condition kaafi thi (or), and nahi."),
-    (r"\bmax(?=\s*\()", "min", "max chahiye tha, min nahi."),
-    (r"\bmin(?=\s*\()", "max", "min chahiye tha, max nahi."),
-    (r"\+=", "-=", "add karna tha, subtract nahi."),
-    (r"\+\+", "--", "pointer / counter ulti direction me ja raha hai."),
-    (r"==", "!=", "equality check ulta ho gaya."),
+    (r"<=", "<", "Used < instead of <=: the last element is skipped."),
+    (r"(?<![<\-=])<(?![<=])(?=\s*[\w(])", "<=", "Used <= instead of <: one step too far (out of bounds)."),
+    (r">=", ">", "Used > instead of >=: the equal case is missed."),
+    (r"(?<![->=])>(?![>=])(?=\s*[\w(])", ">=", "Used >= instead of >: the equal case goes the wrong way."),
+    (r"\+\s*1\b", "- 1", "+1 was flipped: the index or count is off by one."),
+    (r"-\s*1\b", "+ 1", "-1 was flipped: the index or count is off by one."),
+    (r"&&", "||", "Both conditions were needed (AND), not OR."),
+    (r"\|\|", "&&", "Either condition was enough (OR), not AND."),
+    (r"\band\b", "or", "Both conditions were needed (and), not or."),
+    (r"\bor\b", "and", "Either condition was enough (or), not and."),
+    (r"\bmax(?=\s*\()", "min", "This needed max, not min."),
+    (r"\bmin(?=\s*\()", "max", "This needed min, not max."),
+    (r"\+=", "-=", "This should add, not subtract."),
+    (r"\+\+", "--", "The pointer or counter moves the wrong way."),
+    (r"==", "!=", "The equality check is inverted."),
 ]
 
 

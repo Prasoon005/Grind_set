@@ -150,3 +150,15 @@ def test_update_settings_and_isolation(client, signup_and_verify):
     # User two is untouched.
     me2 = client.get("/api/users/me", headers=auth(t2)).json()
     assert me2["display_name"] is None and me2["settings"]["theme"] == "dark"
+
+
+def test_personalisation_settings(client, signup_and_verify):
+    t, _, _ = signup_and_verify()
+    head = {"Authorization": f"Bearer {t}"}
+    patch = {"tour_version": 1, "accent": "ocean", "voice_name": "", "speech_rate": 1.1, "narration": True, "hidden_widgets": ["due"]}
+    r = client.patch("/api/users/me", headers=head, json={"settings": patch})
+    assert r.status_code == 200, r.text
+    s = r.json()["settings"]
+    assert s["accent"] == "ocean" and s["tour_version"] == 1 and s["hidden_widgets"] == ["due"] and s["daily_goal"] == 3
+    assert client.patch("/api/users/me", headers=head, json={"settings": {"accent": "neon"}}).status_code == 422
+    assert client.patch("/api/users/me", headers=head, json={"settings": {"speech_rate": 9}}).status_code == 422

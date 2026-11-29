@@ -33,9 +33,9 @@ function useAsk<T>() {
 }
 
 const VERDICT: Record<Explain["verdict"], { label: string; className: string }> = {
-  correct: { label: "Sahi direction ✓", className: "border-string/40 bg-string/[0.08] text-string" },
-  partly: { label: "Partly sahi", className: "border-number/40 bg-number/[0.08] text-number" },
-  wrong: { label: "Yeh nahi chalega ✗", className: "border-destructive/40 bg-destructive/[0.08] text-destructive" },
+  correct: { label: "Right direction ✓", className: "border-string/40 bg-string/[0.08] text-string" },
+  partly: { label: "Partly right", className: "border-number/40 bg-number/[0.08] text-number" },
+  wrong: { label: "This won't work ✗", className: "border-destructive/40 bg-destructive/[0.08] text-destructive" },
   unsure: { label: "Can't judge", className: "border-[var(--glass-border)] bg-foreground/[0.04] text-muted-foreground" },
 };
 
@@ -55,9 +55,9 @@ export function ExplainTool({ initial }: { initial: Picked }) {
     <div className="space-y-5 pt-2">
       <ToolHeader title="explain it" />
       <GlassCard className="mx-auto max-w-3xl space-y-4 p-6 sm:p-8">
-        <p className="text-sm text-muted-foreground">Code se pehle apna approach likho. Batayega sahi hai ya nahi, bina code diye.</p>
+        <p className="text-sm text-muted-foreground">Describe your approach before coding. You&apos;ll learn whether it works, without being given code.</p>
         <ProblemPicker value={problem} onChange={setProblem} />
-        <textarea value={approach + (speech.interim ? ` ${speech.interim}` : "")} onChange={(e) => setApproach(e.target.value)} rows={6} maxLength={4000} aria-label="Your approach" placeholder="Pehle sort karunga, phir do pointers... complexity O(n log n)" className={fieldClass} />
+        <textarea value={approach + (speech.interim ? ` ${speech.interim}` : "")} onChange={(e) => setApproach(e.target.value)} rows={6} maxLength={4000} aria-label="Your approach" placeholder="First I sort, then use two pointers... O(n log n)" className={fieldClass} />
         <div className="flex flex-wrap items-center gap-2">
           {speech.supported && (
             <Button type="button" size="sm" variant={speech.listening ? "destructive" : "glass"} onClick={() => (speech.listening ? speech.stop() : speech.start())}>

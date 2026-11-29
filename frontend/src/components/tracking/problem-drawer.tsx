@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Videos } from "@/components/analytics/videos";
+import { useRemember } from "@/components/layout/shortcuts";
 import { DifficultyBadge, PlatformLink } from "@/components/problems/badges";
 import { ShareButton } from "@/components/social/dialogs";
 import { Button } from "@/components/ui/button";
@@ -45,6 +46,7 @@ function DrawerBody({ problem, onClose }: { problem: Problem; onClose: () => voi
   const running = timer?.problem_id === problem.id;
   const elapsed = useElapsed(running ? timer?.started_at : null);
   const [answer, setAnswer] = useState<string | null>(null);
+  useRemember(user?.id, problem);
   const [saving, setSaving] = useState(false);
   const solveBtn = useRef<HTMLButtonElement>(null);
 
@@ -137,7 +139,7 @@ function DrawerBody({ problem, onClose }: { problem: Problem; onClose: () => voi
         <AnimatePresence initial={false}>
           {status === "solved" && (
             <motion.section initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
-              <p className="mb-2 font-mono text-[11px] text-comment">{"// confidence: kaise hua?"}</p>
+              <p className="mb-2 font-mono text-[11px] text-comment">{"// how did it go?"}</p>
               <div className="flex flex-wrap gap-1.5">
                 {CONFIDENCE.map((c) => (
                   <motion.button

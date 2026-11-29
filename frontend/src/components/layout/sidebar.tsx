@@ -47,7 +47,7 @@ function Item({ item, collapsed, onNavigate }: { item: NavItem; collapsed: boole
   );
 
   const cls = cn(
-    "relative flex h-10 items-center gap-3 rounded-xl px-3 text-sm transition-colors duration-200",
+    "relative flex h-9 shrink-0 items-center gap-3 rounded-xl px-3 text-sm transition-colors duration-200",
     collapsed && "justify-center px-0",
     active ? "text-foreground" : "text-muted-foreground",
     shipped ? "hover:text-foreground" : "cursor-not-allowed opacity-50",
@@ -61,7 +61,7 @@ function Item({ item, collapsed, onNavigate }: { item: NavItem; collapsed: boole
     );
 
   return (
-    <Link href={item.href} className={cls} title={collapsed ? item.label : undefined} onClick={onNavigate}>
+    <Link href={item.href} data-tour={item.href} className={cls} title={collapsed ? item.label : undefined} onClick={onNavigate}>
       {inner}
     </Link>
   );
@@ -85,7 +85,7 @@ export function SidebarContent({
         </Link>
       </div>
 
-      <nav className="mt-2 flex-1 space-y-1 px-2" aria-label="Main">
+      <nav className="mt-2 min-h-0 flex-1 space-y-0.5 overflow-y-auto px-2" aria-label="Main">
         {NAV.map((item) => (
           <Item key={item.href} item={item} collapsed={collapsed} onNavigate={onNavigate} />
         ))}

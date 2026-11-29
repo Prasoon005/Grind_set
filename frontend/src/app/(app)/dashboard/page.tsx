@@ -4,6 +4,9 @@ import { Brain, CalendarClock, CalendarDays, Clock, Flame, History, Link2, Shuff
 import { motion } from "motion/react";
 import Link from "next/link";
 import { DayTasks, usePlan } from "@/components/company/plan";
+import { DailyQuests } from "@/components/dashboard/quests";
+import { useRecent } from "@/components/layout/shortcuts";
+import { Avatar, displayName, useFriends } from "@/components/social/people";
 import { DifficultyBadge } from "@/components/problems/badges";
 import { AnimatedNumber, ProgressBar, ProgressRing } from "@/components/problems/progress-ring";
 import { ConnectedAccounts } from "@/components/tracking/connected-accounts";
@@ -74,8 +77,12 @@ export default function DashboardPage() {
   const { data: accounts } = useApi<PlatformAccount[]>("/sync/accounts");
   const { open } = useProblemDrawer();
   const { data: plan } = usePlan();
+  const { data: friends } = useFriends();
+  const recent = useRecent(user?.id);
   if (!user) return null;
   const planToday = plan?.days.find((d) => d.date === plan.today);
+  const show = (id: "quests" | "goal" | "streak" | "due" | "activity" | "solved" | "recent" | "accounts") => !user.settings.hidden_widgets?.includes(id);
+  const online = (friends?.friends ?? []).filter((f) => f.online);
 
   const name = user.display_name || user.username;
   const goal = s?.daily_goal ?? user.settings.daily_goal;
@@ -108,6 +115,36 @@ export default function DashboardPage() {
         </p>
       </section>
 
+      {/* where you were, and who's around */}
+      {(recent.length > 0 || online.length > 0) && (
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          {recent.length > 0 && (
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
+              <span className="font-mono text-xs text-comment">{"// continue"}</span>
+              {recent.slice(0, 3).map((r) => (
+                <Link key={r.id} href={`/editor?problem=${r.id}`} className="glass max-w-56 truncate rounded-full px-3 py-1 text-xs hover:text-primary">
+                  {r.title}
+                </Link>
+              ))}
+            </div>
+          )}
+          {online.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-mono text-xs text-comment">{"// online"}</span>
+              {online.slice(0, 5).map((f) => (
+                <Link key={f.user.id} href={`/leagues?tab=friends&chat=${f.user.id}`} className="glass flex items-center gap-2 rounded-full py-0.5 pl-0.5 pr-3 text-xs" title={f.activity ?? "online"}>
+                  <Avatar user={f.user} size={22} />
+                  {displayName(f.user)}
+                  <span className="size-1.5 rounded-full bg-string" />
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {show("quests") && s && <DailyQuests summary={s} />}
+
       <motion.div variants={container} initial="hidden" animate="show" className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {noAccounts && (
           <Widget title="Auto-track your solves" icon={Link2} className="md:col-span-3">
@@ -118,52 +155,58 @@ export default function DashboardPage() {
           </Widget>
         )}
 
-        <Widget title="Daily goal" icon={Target}>
-          <div className="flex items-center gap-5">
-            <ProgressRing value={today} total={goal} size={96} stroke={8} color={goalDone ? "var(--syntax-string)" : "var(--primary)"}>
-              <div className="text-center font-mono">
-                <AnimatedNumber value={today} className="text-2xl font-semibold" />
-                <span className="text-xs text-muted-foreground">/{goal}</span>
+        {show("goal") && (
+          <Widget title="Daily goal" icon={Target}>
+            <div className="flex items-center gap-5">
+              <ProgressRing value={today} total={goal} size={96} stroke={8} color={goalDone ? "var(--syntax-string)" : "var(--primary)"}>
+                <div className="text-center font-mono">
+                  <AnimatedNumber value={today} className="text-2xl font-semibold" />
+                  <span className="text-xs text-muted-foreground">/{goal}</span>
+                </div>
+              </ProgressRing>
+              <div className="text-sm">
+                <p className="font-medium">{goalDone ? "Goal done. Legend. 🎯" : `${goal - today} more to go`}</p>
+                <p className="mt-1 font-mono text-xs text-muted-foreground">{s ? `${s.today.minutes} min today` : " "}</p>
               </div>
-            </ProgressRing>
-            <div className="text-sm">
-              <p className="font-medium">{goalDone ? "Goal done. Legend. 🎯" : `${goal - today} more to go`}</p>
-              <p className="mt-1 font-mono text-xs text-muted-foreground">{s ? `${s.today.minutes} min today` : " "}</p>
             </div>
-          </div>
-        </Widget>
+          </Widget>
+        )}
 
-        <Widget title="Streak" icon={Flame}>
-          <div className="flex items-center gap-4">
-            <StreakFlame streak={s?.streak.current ?? 0} />
-            <div>
-              <p className="font-mono text-4xl font-semibold">
-                <AnimatedNumber value={s?.streak.current ?? 0} />
-                <span className="ml-1 text-base text-muted-foreground">days</span>
-              </p>
-              <p className="mt-1 font-mono text-xs text-muted-foreground">longest: {s?.streak.longest ?? 0}</p>
+        {show("streak") && (
+          <Widget title="Streak" icon={Flame}>
+            <div className="flex items-center gap-4">
+              <StreakFlame streak={s?.streak.current ?? 0} />
+              <div>
+                <p className="font-mono text-4xl font-semibold">
+                  <AnimatedNumber value={s?.streak.current ?? 0} />
+                  <span className="ml-1 text-base text-muted-foreground">days</span>
+                </p>
+                <p className="mt-1 font-mono text-xs text-muted-foreground">longest: {s?.streak.longest ?? 0}</p>
+              </div>
             </div>
-          </div>
-        </Widget>
+          </Widget>
+        )}
 
-        <Widget title="Due for revision" icon={Brain}>
-          <p className="font-mono text-4xl font-semibold">
-            <AnimatedNumber value={s?.due_for_revision ?? 0} />
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">Solved problems come back after 1, 3, 7 and 21 days.</p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Button asChild size="sm">
-              <Link href="/revise?mode=revise2">
-                <Shuffle /> Revise 2
-              </Link>
-            </Button>
-            {(s?.due_for_revision ?? 0) > 0 && (
-              <Button asChild size="sm" variant="glass">
-                <Link href="/revise?mode=spaced">Clear due</Link>
+        {show("due") && (
+          <Widget title="Due for revision" icon={Brain}>
+            <p className="font-mono text-4xl font-semibold">
+              <AnimatedNumber value={s?.due_for_revision ?? 0} />
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">Solved problems come back after 1, 3, 7 and 21 days.</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <Button asChild size="sm">
+                <Link href="/revise?mode=revise2">
+                  <Shuffle /> Revise 2
+                </Link>
               </Button>
-            )}
-          </div>
-        </Widget>
+              {(s?.due_for_revision ?? 0) > 0 && (
+                <Button asChild size="sm" variant="glass">
+                  <Link href="/revise?mode=spaced">Clear due</Link>
+                </Button>
+              )}
+            </div>
+          </Widget>
+        )}
 
         {plan && planToday && (
           <Widget
@@ -180,77 +223,83 @@ export default function DashboardPage() {
           </Widget>
         )}
 
-        <Widget title="Activity" icon={CalendarDays} className="md:col-span-3">
-          {heat ? <Heatmap days={heat} todayIso={s?.today.day} /> : <Skeleton className="h-32 w-full rounded-xl" />}
-        </Widget>
+        {show("activity") && (
+          <Widget title="Activity" icon={CalendarDays} className="md:col-span-3">
+            {heat ? <Heatmap days={heat} todayIso={s?.today.day} /> : <Skeleton className="h-32 w-full rounded-xl" />}
+          </Widget>
+        )}
 
-        <Widget title="Solved" icon={Trophy}>
-          <div className="space-y-3">
-            {DIFFS.map((d) => {
-              const n = s?.solved_by_difficulty[d.key] ?? 0;
-              return (
-                <div key={d.key}>
-                  <div className="mb-1 flex justify-between font-mono text-xs">
-                    <span style={{ color: d.color }}>{d.label}</span>
-                    <span className="text-muted-foreground">{n}</span>
+        {show("solved") && (
+          <Widget title="Solved" icon={Trophy}>
+            <div className="space-y-3">
+              {DIFFS.map((d) => {
+                const n = s?.solved_by_difficulty[d.key] ?? 0;
+                return (
+                  <div key={d.key}>
+                    <div className="mb-1 flex justify-between font-mono text-xs">
+                      <span style={{ color: d.color }}>{d.label}</span>
+                      <span className="text-muted-foreground">{n}</span>
+                    </div>
+                    <ProgressBar value={n} total={Math.max(1, solvedTotal)} color={d.color} />
                   </div>
-                  <ProgressBar value={n} total={Math.max(1, solvedTotal)} color={d.color} />
-                </div>
-              );
-            })}
-          </div>
-          <div className="mt-4 grid grid-cols-3 gap-2 font-mono text-xs">
-            {[
-              ["attempted", "text-number"],
-              ["stuck", "text-destructive"],
-              ["revise_later", "text-keyword"],
-            ].map(([k, c]) => (
-              <div key={k} className="rounded-xl bg-foreground/[0.04] px-2 py-2 text-center">
-                <p className={cn("text-lg font-semibold", c)}>{s?.counts[k] ?? 0}</p>
-                <p className="text-[10px] text-muted-foreground">{k === "revise_later" ? "revise" : k}</p>
-              </div>
-            ))}
-          </div>
-          <p className="mt-3 flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
-            <Clock className="size-3.5" /> {formatDuration((s?.total_minutes ?? 0) * 60)} tracked
-          </p>
-        </Widget>
-
-        <Widget
-          title="Recent solves"
-          icon={History}
-          className="md:col-span-2"
-          action={
-            <Link href="/problems?status=solved&sort=newest" className="font-mono text-xs text-muted-foreground hover:text-foreground">
-              all →
-            </Link>
-          }
-        >
-          {s && s.recent.length === 0 ? (
-            <div className="py-6 text-center font-mono text-sm text-muted-foreground">
-              <span className="text-function">&gt;</span> nothing solved yet. <Link href="/topics" className="text-primary hover:underline">pick a topic</Link>
+                );
+              })}
             </div>
-          ) : (
-            <ul className="space-y-1">
-              {(s?.recent ?? []).map((r, i) => (
-                <motion.li key={r.id} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.04 }}>
-                  <button onClick={() => openProblem(r.id)} className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition-colors hover:bg-foreground/[0.05]">
-                    <span className="size-2 shrink-0 rounded-full bg-string shadow-[0_0_8px_var(--syntax-string)]" />
-                    <span className="flex-1 truncate text-sm">{r.title}</span>
-                    {r.confidence && <span className="hidden font-mono text-[11px] text-muted-foreground sm:inline">{CONFIDENCE.find((c) => c.value === r.confidence)?.label}</span>}
-                    <DifficultyBadge difficulty={r.difficulty} />
-                    <span className="w-16 text-right font-mono text-[11px] text-muted-foreground">
-                      {r.solved_at ? new Date(r.solved_at).toLocaleDateString(undefined, { day: "numeric", month: "short" }) : ""}
-                    </span>
-                  </button>
-                </motion.li>
+            <div className="mt-4 grid grid-cols-3 gap-2 font-mono text-xs">
+              {[
+                ["attempted", "text-number"],
+                ["stuck", "text-destructive"],
+                ["revise_later", "text-keyword"],
+              ].map(([k, c]) => (
+                <div key={k} className="rounded-xl bg-foreground/[0.04] px-2 py-2 text-center">
+                  <p className={cn("text-lg font-semibold", c)}>{s?.counts[k] ?? 0}</p>
+                  <p className="text-[10px] text-muted-foreground">{k === "revise_later" ? "revise" : k}</p>
+                </div>
               ))}
-              {!s && Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-9 w-full" />)}
-            </ul>
-          )}
-        </Widget>
+            </div>
+            <p className="mt-3 flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
+              <Clock className="size-3.5" /> {formatDuration((s?.total_minutes ?? 0) * 60)} tracked
+            </p>
+          </Widget>
+        )}
 
-        {!noAccounts && accounts && (
+        {show("recent") && (
+          <Widget
+            title="Recent solves"
+            icon={History}
+            className="md:col-span-2"
+            action={
+              <Link href="/problems?status=solved&sort=newest" className="font-mono text-xs text-muted-foreground hover:text-foreground">
+                all →
+              </Link>
+            }
+          >
+            {s && s.recent.length === 0 ? (
+              <div className="py-6 text-center font-mono text-sm text-muted-foreground">
+                <span className="text-function">&gt;</span> nothing solved yet. <Link href="/topics" className="text-primary hover:underline">pick a topic</Link>
+              </div>
+            ) : (
+              <ul className="space-y-1">
+                {(s?.recent ?? []).map((r, i) => (
+                  <motion.li key={r.id} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.04 }}>
+                    <button onClick={() => openProblem(r.id)} className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition-colors hover:bg-foreground/[0.05]">
+                      <span className="size-2 shrink-0 rounded-full bg-string shadow-[0_0_8px_var(--syntax-string)]" />
+                      <span className="flex-1 truncate text-sm">{r.title}</span>
+                      {r.confidence && <span className="hidden font-mono text-[11px] text-muted-foreground sm:inline">{CONFIDENCE.find((c) => c.value === r.confidence)?.label}</span>}
+                      <DifficultyBadge difficulty={r.difficulty} />
+                      <span className="w-16 text-right font-mono text-[11px] text-muted-foreground">
+                        {r.solved_at ? new Date(r.solved_at).toLocaleDateString(undefined, { day: "numeric", month: "short" }) : ""}
+                      </span>
+                    </button>
+                  </motion.li>
+                ))}
+                {!s && Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-9 w-full" />)}
+              </ul>
+            )}
+          </Widget>
+        )}
+
+        {!noAccounts && accounts && show("accounts") && (
           <Widget title="Connected accounts" icon={Link2} className="md:col-span-3">
             <ConnectedAccounts />
           </Widget>

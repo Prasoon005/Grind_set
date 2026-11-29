@@ -34,7 +34,7 @@ function Hub() {
       <section>
         <p className="font-mono text-xs text-comment">{"// practise like it's the real thing"}</p>
         <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">
-          Practice. <span className="text-gradient">Pressure ke saath.</span>
+          Practice. <span className="text-gradient">Train under pressure.</span>
         </h1>
       </section>
       <motion.div variants={container} initial="hidden" animate="show" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">

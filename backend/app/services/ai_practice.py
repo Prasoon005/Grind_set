@@ -24,24 +24,24 @@ def context(title: str, statement: str | None) -> str:
 
 # What each topic usually needs; drives the offline hints.
 PATTERNS: dict[str, tuple[str, str, str]] = {
-    "two-pointers": ("Two Pointers", "Kya array sorted hai, ya sort kar sakte ho? Do positions ek saath socho.", "Ek pointer start pe, ek end pe; condition dekh ke ek ko aage badhao."),
-    "sliding-window": ("Sliding Window", "Answer kisi contiguous part pe hai? Har part dobara mat gino.", "Right se window badhao; condition toote toh left se ghatao, aur best update karte raho."),
-    "binary-search": ("Binary Search", "Kuch monotonic hai kya: ek point ke baad sab true ya sab false?", "lo/hi set karo, mid check karo, aadha hissa phenk do. Boundary carefully."),
-    "stack-queue": ("Stack / Queue", "Sabse recent cheez pehle kaam aati hai kya?", "Elements stack me rakho; naya element purane ko resolve kare toh pop karo."),
-    "linked-list": ("Linked List pointers", "Values nahi, links badalne hain. Kaunsa node yaad rakhna padega?", "prev, curr, next rakho; dummy node edge cases bachata hai."),
-    "trees": ("Tree DFS/BFS", "Har node ko apne children se kya jaanna hai?", "Recursive function likho jo subtree ka answer return kare; base case null."),
-    "graphs": ("Graph traversal", "Nodes aur edges kya hain? Pehle model banao.", "Visited ke saath BFS/DFS; unweighted shortest path ke liye BFS."),
-    "dp": ("Dynamic Programming", "Same sub-question baar baar aa raha hai kya?", "State define karo, recurrence likho, base case, phir memo ya table."),
-    "greedy": ("Greedy", "Har step pe kaunsa local choice future ko kharab nahi karta?", "Sort karke ek pass me best choice lo; exchange argument se verify karo."),
-    "heaps": ("Heap", "Baar baar sabse chhota/bada chahiye?", "Size-k heap maintain karo; top hi tumhara answer-maker hai."),
-    "recursion-backtracking": ("Backtracking", "Har position pe kya kya choose kar sakte ho?", "Choose, recurse, undo. Invalid branch jaldi kaato."),
-    "tries": ("Trie", "Prefix baar baar check ho raha hai?", "Har character ek child node; word end mark karo."),
-    "bit-manipulation": ("Bit Manipulation", "Bits me dekhne se kya pattern dikhta hai?", "XOR se pairs cancel hote hain; masks se subsets."),
-    "hashing": ("Hashing", "Kya cheez yaad rakhoge toh dobara dhundhna na pade?", "Ek pass: pehle map me dekho, phir current daalo."),
-    "prefix-sum": ("Prefix Sum", "Range ka sum baar baar nikal rahe ho?", "prefix[r] - prefix[l-1]; counts ke liye prefix ko map me rakho."),
-    "range-queries": ("Segment Tree / Fenwick", "Queries aur updates dono hain?", "Fenwick ya segment tree se dono O(log n)."),
-    "sorting": ("Sorting", "Sort karne ke baad problem kaise dikhti hai?", "Sort karo, phir linear scan."),
-    "math": ("Math", "Chhote cases haath se likho, pattern dhundo.", "Formula / gcd / modular arithmetic lagao; overflow dhyan se."),
+    "two-pointers": ("Two Pointers", "Is the array sorted, or can you sort it? Think about watching two positions at once.", "Put one pointer at each end and move one based on the condition."),
+    "sliding-window": ("Sliding Window", "Is the answer a contiguous part? Avoid recounting each part from scratch.", "Grow the window on the right; shrink from the left when the condition breaks, updating the best."),
+    "binary-search": ("Binary Search", "Is something monotonic: all true up to a point, then all false?", "Set low and high, test the middle, discard half. Be careful at the boundaries."),
+    "stack-queue": ("Stack / Queue", "Is the most recent item the one you need first?", "Keep items on a stack; pop when a new element resolves an older one."),
+    "linked-list": ("Linked List pointers", "You change links, not values. Which node must you remember?", "Track previous, current and next; a dummy node removes edge cases."),
+    "trees": ("Tree DFS/BFS", "What does each node need to know from its children?", "Write a recursive function that returns the answer for a subtree; null is the base case."),
+    "graphs": ("Graph traversal", "What are the nodes and edges? Model it first.", "BFS or DFS with a visited set; use BFS for unweighted shortest paths."),
+    "dp": ("Dynamic Programming", "Is the same sub-question being asked again and again?", "Define the state, write the recurrence and base case, then memoise or tabulate."),
+    "greedy": ("Greedy", "Which local choice never hurts the future?", "Sort, take the best choice in one pass, and check it with an exchange argument."),
+    "heaps": ("Heap", "Do you repeatedly need the smallest or largest item?", "Keep a heap of size k; its top drives the answer."),
+    "recursion-backtracking": ("Backtracking", "What can you choose at each position?", "Choose, recurse, undo. Cut invalid branches early."),
+    "tries": ("Trie", "Are you checking prefixes repeatedly?", "One child node per character; mark where words end."),
+    "bit-manipulation": ("Bit Manipulation", "Does a pattern appear when you look at the bits?", "XOR cancels pairs; masks represent subsets."),
+    "hashing": ("Hashing", "What could you remember to avoid searching again?", "In one pass: look it up in a map first, then add the current item."),
+    "prefix-sum": ("Prefix Sum", "Are you recomputing range sums?", "Use prefix[r] - prefix[l-1]; for counting, store prefixes in a map."),
+    "range-queries": ("Segment Tree / Fenwick", "Do you have both queries and updates?", "A Fenwick or segment tree gives O(log n) for both."),
+    "sorting": ("Sorting", "How does the problem look once the input is sorted?", "Sort, then scan linearly."),
+    "math": ("Math", "Work small cases by hand and look for a pattern.", "Use a formula, gcd or modular arithmetic; watch for overflow."),
 }
 # Most specific first, so "binary-search" wins over "arrays".
 _PRIORITY = ["sliding-window", "two-pointers", "binary-search", "dp", "graphs", "trees", "tries", "heaps", "stack-queue", "linked-list",
@@ -67,14 +67,14 @@ def hint(db: Session, user_id: uuid.UUID, *, level: int, title: str, statement: 
     def fallback() -> dict:
         p = main_pattern(topics)
         if p is None:
-            texts = ["Sabse chhota example haath se solve karo. Tum kaunsa step repeat kar rahe ho?",
-                     "Constraints dekho: woh target complexity batate hain, aur complexity pattern batati hai.",
-                     "1. Brute force likho. 2. Repeated work pehchano. 3. Use store ya sort karke hatao."]
+            texts = ["Solve the smallest example by hand. Which step do you keep repeating?",
+                     "Read the constraints: they suggest the target complexity, and that suggests the pattern.",
+                     "1. Write the brute force. 2. Find the repeated work. 3. Remove it by storing results or sorting."]
             return {"hint": texts[level - 1]}
         name, nudge, approach = p
         return {"hint": [nudge, f"Pattern: {name}.", f"{name}: {approach}"][level - 1]}
 
-    prompt = (f"You are a DSA mentor. Write in simple Hinglish (Roman script). Give hint level {level} of 3: {_LEVELS[level]}\n"
+    prompt = (f"You are a DSA mentor. Write in clear, simple English. Give hint level {level} of 3: {_LEVELS[level]}\n"
               f"Never include code.\nHints already given: {json.dumps(earlier, ensure_ascii=False)}\n{context(title, statement)}")
     out, engine = ai_service._call(db, user_id, AiRequestKind.hint, {"level": level}, prompt, HINT_SCHEMA, fallback, problem_id)
     return strip_code(str(out.get("hint") or fallback()["hint"])), engine
@@ -101,16 +101,16 @@ def explain_check(db: Session, user_id: uuid.UUID, *, approach: str, title: str,
         low = approach.lower()
         missing = []
         if not re.search(r"o\(|complexity|linear|log", low):
-            missing.append("Time / space complexity batao.")
+            missing.append("State the time and space complexity.")
         if not re.search(r"edge|empty|single|duplicate|negative|zero|overflow|n ?= ?1", low):
-            missing.append("Edge cases ka zikr karo.")
+            missing.append("Mention the edge cases.")
         if len(approach.split()) < 25:
-            missing.append("Thoda detail me: kya store karoge, kab update karoge?")
+            missing.append("Add detail: what do you store, and when do you update it?")
         p = main_pattern(topics)
-        note = f" Is problem pe aksar {p[0]} lagta hai; apna approach usse compare karo." if p else ""
-        return {"verdict": "unsure", "feedback": "Offline mode me sahi/galat judge nahi ho sakta, sirf checklist." + note, "missing": missing, "complexity": ""}
+        note = f" This problem is often solved with {p[0]}; compare your approach with that." if p else ""
+        return {"verdict": "unsure", "feedback": "Offline mode can't judge correctness; here is a checklist." + note, "missing": missing, "complexity": ""}
 
-    prompt = ("You check a student's approach to a DSA problem. Reply in simple Hinglish. Say whether it is correct, partly correct or wrong "
+    prompt = ("You check a student's approach to a DSA problem. Reply in clear, simple English. Say whether it is correct, partly correct or wrong "
               "(unsure if you don't know the problem), what is missing or breaks (a counter-example helps), and its complexity. "
               "Never give code or the full solution.\n"
               f"{context(title, statement)}\nStudent's approach:\n\"\"\"{approach[:4000]}\"\"\"")
@@ -210,19 +210,19 @@ def predict_tle(db: Session, user_id: uuid.UUID, *, constraints: str, code: str 
         n = largest_n(constraints)
         est = estimate_complexity(code, language or "cpp") if code else ""
         if n is None:
-            return {"target_complexity": "", "reason": "Constraints me koi limit nahi mili. Aise likho: 1 <= n <= 10^5", "code_complexity": est, "will_tle": None, "advice": ""}
+            return {"target_complexity": "", "reason": "No limit found in the constraints. Write them like: 1 <= n <= 10^5", "code_complexity": est, "will_tle": None, "advice": ""}
         target = target_for(n)
         tle = will_tle(est, n) if est else None
         return {
             "target_complexity": target,
-            "reason": f"Largest limit {n:,}: roughly 10^8 simple operations per second chalte hain, toh {target} tak safe.",
+            "reason": f"Largest limit {n:,}. Roughly 10^8 simple operations run per second, so up to {target} is safe.",
             "code_complexity": est,
             "will_tle": tle,
-            "advice": "Loop nesting se andaza hai; recursion aur hidden loops (find, slicing) khud check karo." if est else "",
+            "advice": "Estimated from loop nesting; check recursion and hidden loops (find, slicing) yourself." if est else "",
         }
 
     prompt = ("You are a competitive programming coach. From the constraints, give the target time complexity for a ~1-2 s limit and why. "
-              "If code is given, estimate its Big-O (count hidden costs) and whether it will TLE, with one line of advice. Simple Hinglish, no code.\n"
+              "If code is given, estimate its Big-O (count hidden costs) and whether it will TLE, with one line of advice. Clear, simple English, no code.\n"
               f"Constraints:\n{constraints[:2000]}\n\nCode ({language or '-'}):\n{(code or '(none)')[:8000]}")
     out, engine = ai_service._call(db, user_id, AiRequestKind.tle_predict, {"constraints": constraints[:2000], "has_code": bool(code)}, prompt, TLE_SCHEMA, fallback, problem_id)
     return {
@@ -254,11 +254,11 @@ print(n)
 print(*[random.randint(-10, 10) for _ in range(n)])
 """
 _GENERIC_CASES = [
-    {"input": "1\n0", "why": "Sabse chhota size: n = 1"},
-    {"input": "5\n7 7 7 7 7", "why": "Sab elements same (duplicates)"},
-    {"input": "5\n-5 -4 -3 -2 -1", "why": "Sab negative"},
-    {"input": "5\n5 4 3 2 1", "why": "Ulta sorted"},
-    {"input": "4\n1000000000 1000000000 1000000000 1000000000", "why": "Bade values: overflow check"},
+    {"input": "1\n0", "why": "Smallest size: n = 1"},
+    {"input": "5\n7 7 7 7 7", "why": "All elements equal (duplicates)"},
+    {"input": "5\n-5 -4 -3 -2 -1", "why": "All negative"},
+    {"input": "5\n5 4 3 2 1", "why": "Reverse sorted"},
+    {"input": "4\n1000000000 1000000000 1000000000 1000000000", "why": "Large values: check for overflow"},
 ]
 
 
@@ -267,7 +267,7 @@ def edge_cases(db: Session, user_id: uuid.UUID, *, title: str | None, statement:
         return {"cases": _GENERIC_CASES, "generator": GENERIC_GENERATOR}
 
     prompt = ("Make tests for a stress tester. Give 4-7 tricky edge-case inputs (each must be valid stdin for the problem; keep them small) "
-              "with a short Hinglish reason each, and a Python 3 generator that reads one integer seed from stdin, seeds random with it and "
+              "with a short English reason each, and a Python 3 generator that reads one integer seed from stdin, seeds random with it and "
               "prints one small random valid input. Use only the standard library; no file or network access.\n"
               f"{context(title or 'Custom problem', statement)}\nInput format notes from the student: {notes[:2000] or '(none)'}")
     out, engine = ai_service._call(db, user_id, AiRequestKind.edge_cases, {"notes": notes[:2000]}, prompt, EDGE_SCHEMA, fallback, problem_id)
@@ -294,16 +294,10 @@ CARD_SCHEMA = {
 }
 
 
-LANGUAGES = {
-    "english": "Use clear, simple English only. No Hindi or Hinglish words.",
-    "hinglish": "Use simple Hinglish (Hindi in Roman script, technical terms in English).",
-}
+ENGLISH = "Use clear, simple English only."
 
 
-def opening(title: str, language: str = "english") -> str:
-    if language == "hinglish":
-        return (f"Hi! Aaj ka question hai: {title}. Link se padh lo. Code se pehle apna approach samjhao: "
-                "kya socha, kaunsa data structure, aur kyun?")
+def opening(title: str) -> str:
     return (f"Hi! Today's question is {title}. Please read it from the link. Before writing any code, walk me through "
             "your approach: what you noticed, which data structure you would use, and why.")
 
@@ -313,36 +307,24 @@ def _transcript(turns: list[dict]) -> str:
 
 
 # Offline script: asked in order, one per candidate answer.
-_SCRIPT = {
-    "english": [
-        "Okay. What are the time and space complexity of that?",
-        "Can you do better? Less time, or O(1) extra space?",
-        "Which edge cases could break your solution? Name at least two.",
-        "Now write the code in the editor and send it.",
-        "Take a small example and dry run your code for me.",
-        "Good. Anything to add? If not, press End interview.",
-    ],
-    "hinglish": [
-        "Theek hai. Iski time aur space complexity kya hogi?",
-        "Kya isse better ho sakta hai? Kam time ya O(1) extra space?",
-        "Kaunse edge cases todenge tumhara solution? Kam se kam do batao.",
-        "Ab editor me code likh ke bhejo.",
-        "Ek chhota example lekar apna code dry run karke dikhao.",
-        "Good. Aur kuch add karna hai? Warna 'End interview' dabao.",
-    ],
-}
+_SCRIPT = [
+    "Okay. What are the time and space complexity of that?",
+    "Can you do better? Less time, or O(1) extra space?",
+    "Which edge cases could break your solution? Name at least two.",
+    "Now write the code in the editor and send it.",
+    "Take a small example and dry run your code for me.",
+    "Good. Anything to add? If not, press End interview.",
+]
 
 
-def interviewer_reply(db: Session, user_id: uuid.UUID, *, title: str, statement: str | None, turns: list[dict], code: str | None, problem_id: uuid.UUID | None,
-                      language: str = "english") -> tuple[str, str]:
+def interviewer_reply(db: Session, user_id: uuid.UUID, *, title: str, statement: str | None, turns: list[dict], code: str | None, problem_id: uuid.UUID | None) -> tuple[str, str]:
     answered = sum(1 for t in turns if t["role"] == "candidate")
 
     def fallback() -> dict:
-        script = _SCRIPT[language]
-        return {"reply": script[min(answered, len(script)) - 1]}
+        return {"reply": _SCRIPT[min(answered, len(_SCRIPT)) - 1]}
 
     prompt = ("You are a friendly but rigorous technical interviewer. Reply in 1-3 short sentences, one question at a time. "
-              f"{LANGUAGES[language]} The reply is read aloud, so avoid symbols and markdown where words work. "
+              f"{ENGLISH} The reply is read aloud, so avoid symbols and markdown where words work. "
               "Insist on the approach and complexity before code. Ask follow-ups (better complexity, O(1) space, edge cases, dry run). "
               "Never give the solution or any code; small nudges only if they are stuck.\n"
               f"{context(title, statement)}\n\nConversation so far:\n{_transcript(turns)}\n\n"
@@ -351,8 +333,7 @@ def interviewer_reply(db: Session, user_id: uuid.UUID, *, title: str, statement:
     return strip_code(str(out.get("reply") or fallback()["reply"]))[:1200], engine
 
 
-def scorecard(db: Session, user_id: uuid.UUID, *, title: str, turns: list[dict], code: str | None, problem_id: uuid.UUID | None,
-              language: str = "english") -> tuple[dict, str]:
+def scorecard(db: Session, user_id: uuid.UUID, *, title: str, turns: list[dict], code: str | None, problem_id: uuid.UUID | None) -> tuple[dict, str]:
     said = " ".join(t["text"] for t in turns if t["role"] == "candidate").lower()
 
     def fallback() -> dict:
@@ -371,7 +352,7 @@ def scorecard(db: Session, user_id: uuid.UUID, *, title: str, turns: list[dict],
         }
 
     prompt = ("Score this mock interview honestly. Each score is 1-5. Mention concrete strengths and improvements. "
-              f"{LANGUAGES[language]} "
+              f"{ENGLISH} "
               "If the candidate barely answered, score low.\n"
               f"Problem: {title}\nConversation:\n{_transcript(turns)}\n\nFinal code:\n{(code or '(none)')[:6000]}")
     out, engine = ai_service._call(db, user_id, AiRequestKind.interviewer, {"scorecard": True}, prompt, CARD_SCHEMA, fallback, problem_id)

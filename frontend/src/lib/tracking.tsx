@@ -40,11 +40,11 @@ export function useProblemState(id: string, server: { status: ProblemStatus; con
 }
 
 export const CONFIDENCE: { value: number; label: string; hint: string }[] = [
-  { value: 5, label: "Khud se kiya", hint: "solved alone" },
-  { value: 4, label: "Thoda atka", hint: "struggled a bit" },
-  { value: 3, label: "Hint li", hint: "needed a hint" },
-  { value: 2, label: "Solution dekha", hint: "read the solution" },
-  { value: 1, label: "Samjha nahi", hint: "still unclear" },
+  { value: 5, label: "Solved alone", hint: "solved alone" },
+  { value: 4, label: "Struggled a bit", hint: "struggled a bit" },
+  { value: 3, label: "Used a hint", hint: "needed a hint" },
+  { value: 2, label: "Saw the solution", hint: "read the solution" },
+  { value: 1, label: "Still unclear", hint: "still unclear" },
 ];
 
 /** Refresh every view that depends on progress. */

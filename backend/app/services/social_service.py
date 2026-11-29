@@ -50,6 +50,14 @@ def public_user(u: User) -> dict:
             "streak": tracking_service.effective_streak(u)}
 
 
+def presence(u: User) -> dict:
+    """Online state as this person allows it: invisible hides everything, show_activity hides what they're doing."""
+    prefs = u.settings or {}
+    online = not prefs.get("invisible") and realtime.is_online(u.id)
+    activity = realtime.activity_of(u.id) if online and prefs.get("show_activity", True) else None
+    return {"online": online, "activity": activity}
+
+
 def _users(db: Session, ids) -> dict[uuid.UUID, User]:  # noqa: ANN001
     return {u.id: u for u in db.scalars(select(User).where(User.id.in_(set(ids))))}
 
@@ -88,12 +96,13 @@ def friends_overview(db: Session, user: User) -> dict:
         person = people.get(other[f.id])
         if person is None or not person.is_active:
             continue
-        entry = {"request_id": f.id, "user": public_user(person), "unread": unread.get(person.id, 0)}
+        entry = {"request_id": f.id, "user": public_user(person), "unread": unread.get(person.id, 0), "online": False, "activity": None}
         if f.status == FriendshipStatus.accepted:
+            entry.update(presence(person))
             out["friends"].append(entry)
         elif f.status == FriendshipStatus.pending:
             out["incoming" if f.addressee_id == user.id else "outgoing"].append(entry)
-    out["friends"].sort(key=lambda e: (-e["unread"], e["user"]["username"]))
+    out["friends"].sort(key=lambda e: (-e["unread"], not e["online"], e["user"]["username"]))
     return out
 
 

@@ -19,6 +19,8 @@ Grindset (tagline: "Grind smart.") is a full-stack DSA practice and revision pla
 - After each module: run it, test it, commit to Git, then move to the next.
 - Later versions (v2+) will add LangChain/RAG AI learning sections, deeper SQL, and more.
 
+**Change (2026-11-29, overrides any "Hinglish" mention below):** the whole site, AI output and voices use plain English. Added beyond the original list: guided tour, Focus Rooms (study together with sealed approaches), synthesised focus music, notifications, presence with invisible mode, daily quests, ranks and unlockable accent colours.
+
 ## 2. Tech stack and architecture
 
 Next.js frontend talks to a separate FastAPI backend over REST; PostgreSQL stores everything. Python is chosen for the backend so LangChain and AI features in later versions plug in without a rewrite. All services use free tiers.

@@ -33,7 +33,7 @@ function SocialView() {
       <section>
         <p className="font-mono text-xs text-comment">{"// grind together"}</p>
         <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">
-          Leagues. <span className="text-gradient">Akele kyun?</span>
+          Leagues. <span className="text-gradient">Better together.</span>
         </h1>
       </section>
       <nav className="flex gap-1 overflow-x-auto">

@@ -151,9 +151,9 @@ def build_report(db: Session, user: User, c: MockContest) -> dict:
     if items and len(solved) == len(items):
         headline = "Full solve. Interview ready mode. 🏆"
     elif solved:
-        headline = f"{len(solved)} of {len(items)} done. Baaki ko upsolve karo."
+        headline = f"{len(solved)} of {len(items)} done. Upsolve the rest."
     else:
-        headline = "Koi nahi. Upsolve karo, agli baar pakka."
+        headline = "No solves this time. Upsolve them and come back stronger."
     return {"solved": len(solved), "total": len(items), "seconds_used": used, "headline": headline, "problems": per_problem}
 
 
@@ -266,13 +266,7 @@ def interview(db: Session, user_id: uuid.UUID, session_id: uuid.UUID) -> Intervi
     return s
 
 
-def interview_language(s: InterviewSession) -> str:
-    """Kept on the opening turn; English unless the user chose otherwise."""
-    return (s.transcript[0].get("lang") if s.transcript else None) or "english"
-
-
-def start_interview(db: Session, user: User, problem_id: uuid.UUID | None, rng: random.Random | None = None,
-                    language: str = "english") -> InterviewSession:
+def start_interview(db: Session, user: User, problem_id: uuid.UUID | None, rng: random.Random | None = None) -> InterviewSession:
     if problem_id is None:
         rng = rng or random.Random()
         pool = [r.id for r in db.execute(
@@ -281,7 +275,7 @@ def start_interview(db: Session, user: User, problem_id: uuid.UUID | None, rng: 
             raise HTTPException(status.HTTP_400_BAD_REQUEST, "No unsolved problems left to interview on.")
         problem_id = rng.choice(pool)
     p = problem_or_404(db, user.id, problem_id)
-    s = InterviewSession(user_id=user.id, problem_id=p.id, status=ContestStatus.active, transcript=[_turn("interviewer", ai_practice.opening(p.title, language), lang=language)])
+    s = InterviewSession(user_id=user.id, problem_id=p.id, status=ContestStatus.active, transcript=[_turn("interviewer", ai_practice.opening(p.title))])
     db.add(s)
     db.commit()
     return s
@@ -298,7 +292,6 @@ def answer_interview(db: Session, user: User, session_id: uuid.UUID, text: str, 
     turns = [*s.transcript, mine]
     reply, engine = ai_practice.interviewer_reply(
         db, user.id, title=p.title, statement=statement_text(db, user.id, p.id), turns=turns, code=code or _last_code(turns), problem_id=p.id,
-        language=interview_language(s),
     )
     s.transcript = [*turns, _turn("interviewer", reply)]  # new list so the JSON column is saved
     db.commit()
@@ -317,8 +310,7 @@ def finish_interview(db: Session, user: User, session_id: uuid.UUID) -> Intervie
         s.status, s.ended_at = ContestStatus.abandoned, utcnow()
     else:
         title = db.scalar(select(Problem.title).where(Problem.id == s.problem_id)) or "Problem"
-        card, engine = ai_practice.scorecard(db, user.id, title=title, turns=s.transcript, code=_last_code(s.transcript), problem_id=s.problem_id,
-                                             language=interview_language(s))
+        card, engine = ai_practice.scorecard(db, user.id, title=title, turns=s.transcript, code=_last_code(s.transcript), problem_id=s.problem_id)
         s.scorecard = {**card, "engine": engine}
         s.status, s.ended_at = ContestStatus.finished, utcnow()
     db.commit()

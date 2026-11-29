@@ -92,6 +92,20 @@ export function refreshSession(): Promise<boolean> {
 
 type Options = Omit<RequestInit, "body"> & { body?: unknown; auth?: boolean };
 
+/* Requests in flight that the person is waiting on (background polling is left out). */
+const BACKGROUND = /^\/(social|notifications|rooms\/|chat\/|duels|friends|game\/|ai\/status)/;
+let pending = 0;
+const pendingListeners = new Set<() => void>();
+export const pendingRequests = () => pending;
+export const subscribePending = (cb: () => void) => {
+  pendingListeners.add(cb);
+  return () => pendingListeners.delete(cb);
+};
+function track(delta: number) {
+  pending += delta;
+  queueMicrotask(() => pendingListeners.forEach((l) => l()));
+}
+
 export async function api<T>(path: string, { body, auth = true, headers, ...init }: Options = {}): Promise<T> {
   const doFetch = () =>
     fetch(`${API_URL}${path}`, {
@@ -105,15 +119,20 @@ export async function api<T>(path: string, { body, auth = true, headers, ...init
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
 
+  const visible = !(BACKGROUND.test(path) && (init.method ?? "GET") === "GET");
+  if (visible) track(1);
   let res: Response;
   try {
-    res = await doFetch();
-  } catch {
-    throw new ApiError(0, "Can't reach the server. Is the API running?");
-  }
-
-  if (res.status === 401 && auth && (await refreshSession())) {
-    res = await doFetch();
+    try {
+      res = await doFetch();
+    } catch {
+      throw new ApiError(0, "Can't reach the server. Is the API running?");
+    }
+    if (res.status === 401 && auth && (await refreshSession())) {
+      res = await doFetch();
+    }
+  } finally {
+    if (visible) track(-1);
   }
   if (!res.ok) throw await parseError(res);
   if (res.status === 204) return undefined as T;

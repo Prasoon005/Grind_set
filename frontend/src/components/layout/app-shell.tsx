@@ -9,7 +9,10 @@ import { AutoSync } from "@/components/tracking/connected-accounts";
 import { ProblemDrawerProvider } from "@/components/tracking/problem-drawer";
 import { TimerPill } from "@/components/tracking/timer-pill";
 import { TimerProvider } from "@/lib/tracking";
+import { ActivityIndicator } from "@/components/layout/activity";
+import { Shortcuts } from "@/components/layout/shortcuts";
 import { Sidebar } from "@/components/layout/sidebar";
+import { TourProvider } from "@/components/onboarding/tour";
 import { GameWatcher } from "@/components/social/watcher";
 import { Topbar } from "@/components/layout/topbar";
 import { TerminalBoot } from "@/components/ui/loaders";
@@ -54,6 +57,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <TimerProvider>
         <ProblemDrawerProvider>
         <AddProblemProvider>
+        <TourProvider>
         <CommandPaletteProvider>
           <div className="flex min-h-dvh">
             <Sidebar collapsed={collapsed} onToggle={toggle} />
@@ -76,7 +80,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <TimerPill />
           <AutoSync />
           <GameWatcher />
+          <ActivityIndicator />
+          <Shortcuts />
         </CommandPaletteProvider>
+        </TourProvider>
         </AddProblemProvider>
         </ProblemDrawerProvider>
         </TimerProvider>

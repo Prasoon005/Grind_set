@@ -90,14 +90,14 @@ export function TerminalBoot({ done = false, onFinished }: { done?: boolean; onF
 }
 
 const TIPS = [
-  "Sorted array + pair dhundhna hai? Two pointers socho.",
-  "Subarray sum = k? Prefix sum + hashmap.",
-  "\"Minimum/maximum that works\" sunke binary search on answer socho.",
-  "Next greater element? Monotonic stack.",
-  "Overlapping subproblems dikhe? Pehle recursion, phir memo, phir tabulation.",
-  "Grid me shortest path, unweighted? BFS.",
-  "n ≤ 20? Bitmask ya backtracking chal jayega.",
-  "n ≤ 10^5? O(n log n) target karo.",
+  "Sorted array and you need a pair? Think two pointers.",
+  "Subarray sum equals k? Prefix sums with a hash map.",
+  "\"Smallest value that works\" usually means binary search on the answer.",
+  "Next greater element? Use a monotonic stack.",
+  "Overlapping subproblems? Recursion first, then memoise, then tabulate.",
+  "Shortest path in an unweighted grid? Breadth-first search.",
+  "n ≤ 20? Bitmask or backtracking is usually fine.",
+  "n ≤ 10^5? Aim for O(n log n).",
 ];
 
 /** Rotating DSA tips for waits over ~2 s. */

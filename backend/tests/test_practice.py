@@ -129,9 +129,7 @@ def test_interview_flow(client, signup_and_verify, bank):
     t, other = two_users(signup_and_verify)
     s = client.post("/api/practice/interviews", headers=auth(t), json={"problem_id": bank["Easy One"]}).json()
     assert s["transcript"][0]["role"] == "interviewer" and "Easy One" in s["transcript"][0]["text"]
-    assert s["language"] == "english" and "Aaj" not in s["transcript"][0]["text"]
-    hi = client.post("/api/practice/interviews", headers=auth(t), json={"problem_id": bank["Easy One"], "language": "hinglish"}).json()
-    assert hi["language"] == "hinglish" and "Aaj" in hi["transcript"][0]["text"]
+    assert "Today's question" in s["transcript"][0]["text"]
     url = f"/api/practice/interviews/{s['id']}"
     assert client.post(f"{url}/message", headers=auth(other), json={"text": "hi"}).status_code == 404
     s = client.post(f"{url}/message", headers=auth(t), json={"text": "Binary search lagaunga, edge case empty array"}).json()

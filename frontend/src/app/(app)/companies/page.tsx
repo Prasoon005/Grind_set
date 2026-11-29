@@ -51,7 +51,7 @@ function Hub() {
         <div className="mr-auto">
           <p className="font-mono text-xs text-comment">{"// know what they ask"}</p>
           <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">
-            Companies. <span className="text-gradient">Target set karo.</span>
+            Companies. <span className="text-gradient">Pick your target.</span>
           </h1>
         </div>
         <Button asChild>

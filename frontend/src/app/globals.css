@@ -254,3 +254,17 @@ html[data-motion="off"] *::after {
   .text-muted-foreground { color: #555 !important; }
   .prose-grind h2 { color: #3b5bdb !important; }
 }
+
+/* ============================================================
+   Unlockable accent colours (Settings). Violet is the default above.
+   ============================================================ */
+html[data-accent="ocean"] { --primary: #0284c7; --ring: #0284c7; --primary-foreground: #ffffff; }
+html.dark[data-accent="ocean"] { --primary: #38bdf8; --ring: #38bdf8; --primary-foreground: #04121c; }
+html[data-accent="emerald"] { --primary: #047857; --ring: #047857; --primary-foreground: #ffffff; }
+html.dark[data-accent="emerald"] { --primary: #34d399; --ring: #34d399; --primary-foreground: #032015; }
+html[data-accent="sunset"] { --primary: #c2410c; --ring: #c2410c; --primary-foreground: #ffffff; }
+html.dark[data-accent="sunset"] { --primary: #fb923c; --ring: #fb923c; --primary-foreground: #1f0d02; }
+html[data-accent="rose"] { --primary: #e11d48; --ring: #e11d48; --primary-foreground: #ffffff; }
+html.dark[data-accent="rose"] { --primary: #fb7185; --ring: #fb7185; --primary-foreground: #20040a; }
+html[data-accent="gold"] { --primary: #a16207; --ring: #a16207; --primary-foreground: #ffffff; }
+html.dark[data-accent="gold"] { --primary: #fbbf24; --ring: #fbbf24; --primary-foreground: #1f1502; }

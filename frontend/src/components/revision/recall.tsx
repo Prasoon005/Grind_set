@@ -158,7 +158,7 @@ function RecallCard({ item, mode, onDone }: { item: QueueItem; mode: RevisionMod
 
         {!revealed ? (
           <div className="space-y-4 text-center">
-            <p className="text-muted-foreground">{left > 0 ? "Approach yaad karo: pattern, key idea, complexity. Bina dekhe." : "Time up. Jo yaad aaya, ab check karo."}</p>
+            <p className="text-muted-foreground">{left > 0 ? "Recall the pattern, key idea and complexity without peeking." : "Time's up. Now check what you remembered."}</p>
             <Button size="lg" onClick={reveal}>
               <Eye /> Reveal <span className="font-mono text-[10px] opacity-60">space</span>
             </Button>
@@ -167,7 +167,7 @@ function RecallCard({ item, mode, onDone }: { item: QueueItem; mode: RevisionMod
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
             <Revealed problemId={item.problem.id} />
             <div>
-              <p className="mb-2 text-center text-sm text-muted-foreground">Kitna yaad tha?</p>
+              <p className="mb-2 text-center text-sm text-muted-foreground">How much did you remember?</p>
               <RateButtons onRate={(r) => void rate(r)} disabled={saving} />
             </div>
           </motion.div>
@@ -215,7 +215,7 @@ export function RecallSession({ mode, topic, problemId, onAgain }: { mode: Revis
           <motion.div key="summary" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="mx-auto max-w-3xl">
             <GlassCard className="space-y-5 p-6 sm:p-8">
               <h2 className="text-2xl font-semibold tracking-tight">
-                Session done. <span className="text-gradient">{done.filter((d) => d.result === "remembered").length}/{done.length} yaad tha.</span>
+                Session done. <span className="text-gradient">{done.filter((d) => d.result === "remembered").length}/{done.length} remembered.</span>
               </h2>
               <ul className="space-y-1.5">
                 {done.map((d) => {

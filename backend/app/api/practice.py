@@ -122,7 +122,7 @@ def explain(request: Request, body: ExplainIn, db: DB, user: CurrentUser) -> Exp
 def _interview_out(db: DB, user_id: uuid.UUID, s: InterviewSession, engine: str | None = None) -> InterviewOut:
     return InterviewOut(
         id=s.id, status=s.status, problem=_problem(db, user_id, s.problem_id) if s.problem_id else None,
-        transcript=s.transcript, scorecard=s.scorecard, engine=engine, language=svc.interview_language(s), created_at=s.created_at,
+        transcript=s.transcript, scorecard=s.scorecard, engine=engine, created_at=s.created_at,
     )
 
 
@@ -140,7 +140,7 @@ def interview_history(db: DB, user: CurrentUser) -> list[InterviewSummary]:
 @router.post("/interviews", response_model=InterviewOut, status_code=status.HTTP_201_CREATED)
 @limiter.limit("10/minute")
 def start_interview(request: Request, body: InterviewStart, db: DB, user: CurrentUser) -> InterviewOut:
-    return _interview_out(db, user.id, svc.start_interview(db, user, body.problem_id, language=body.language))
+    return _interview_out(db, user.id, svc.start_interview(db, user, body.problem_id))
 
 
 @router.get("/interviews/{session_id}", response_model=InterviewOut)

@@ -47,7 +47,7 @@ export default function AnalyticsPage() {
         <div className="mr-auto">
           <p className="font-mono text-xs text-comment">{"// numbers don't lie"}</p>
           <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">
-            Analytics. <span className="text-gradient">Kahan khade ho?</span>
+            Analytics. <span className="text-gradient">Know where you stand.</span>
           </h1>
         </div>
         <Button variant="glass" size="sm" onClick={() => setTable((v) => !v)} aria-pressed={table}>

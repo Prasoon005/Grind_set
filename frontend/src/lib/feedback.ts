@@ -79,3 +79,19 @@ export function originOf(el: Element | null | undefined) {
   const r = el.getBoundingClientRect();
   return { x: (r.left + r.width / 2) / window.innerWidth, y: (r.top + r.height / 2) / window.innerHeight };
 }
+
+/** Two quick notes: something arrived. */
+export function ping(s?: Pick<UserSettings, "sound" | "volume">) {
+  if (!soundOn(s)) return;
+  const v = 0.12 * (s!.volume ?? 0.6);
+  tone(784, 0, 0.14, v);
+  tone(1175, 0.09, 0.22, v);
+}
+
+/** A soft rising blip between tour steps. */
+export function tourStep(s?: Pick<UserSettings, "sound" | "volume">) {
+  if (!soundOn(s)) return;
+  const v = 0.09 * (s!.volume ?? 0.6);
+  tone(523.25, 0, 0.12, v, "triangle");
+  tone(659.25, 0.07, 0.16, v, "triangle");
+}

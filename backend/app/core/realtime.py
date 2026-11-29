@@ -16,6 +16,28 @@ MAX_SOCKETS_PER_USER = 5
 
 _sockets: dict[uuid.UUID, list[WebSocket]] = defaultdict(list)
 _loop: asyncio.AbstractEventLoop | None = None
+# What friends may be shown. A fixed list, so a client can't broadcast arbitrary text.
+ACTIVITIES = {
+    "editor": "in the editor", "revise": "revising", "practice": "practising", "rooms": "in a focus room",
+    "browse": "browsing problems", "online": None,
+}
+_activity: dict[uuid.UUID, str] = {}
+
+
+def is_online(user_id: uuid.UUID) -> bool:
+    return bool(_sockets.get(user_id))
+
+
+def activity_of(user_id: uuid.UUID) -> str | None:
+    return _activity.get(user_id)
+
+
+def set_activity(user_id: uuid.UUID, key: str) -> None:
+    label = ACTIVITIES.get(key)
+    if label:
+        _activity[user_id] = label
+    else:
+        _activity.pop(user_id, None)
 
 
 async def register(user_id: uuid.UUID, ws: WebSocket) -> None:
@@ -31,6 +53,7 @@ def unregister(user_id: uuid.UUID, ws: WebSocket) -> None:
         _sockets[user_id].remove(ws)
     if not _sockets.get(user_id):
         _sockets.pop(user_id, None)
+        _activity.pop(user_id, None)
 
 
 async def _send(user_id: uuid.UUID, kind: str) -> None:

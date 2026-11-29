@@ -15,7 +15,7 @@ Full-stack DSA practice + revision platform. **`SPEC.md` is the source of truth*
 - [x] Module 8: Gamification and social
 - [x] Module 9: Analytics and extras
 - [ ] Module 10: Browser extension
-- [ ] Landing page + polish
+- [x] Landing page + polish
 - [ ] Deploy
 
 When a module ships, tick it here and bump `SHIPPED_MODULE` in `frontend/src/components/layout/nav.ts` so its nav items turn on.
@@ -97,6 +97,15 @@ When a module ships, tick it here and bump `SHIPPED_MODULE` in `frontend/src/com
 - Codeforces `contest.standings` rejects extra parameters: use `fetch_codeforces_contest_problems` (problemset API).
 - SQL problems are LeetCode `database`-tagged rows with `domain='sql'` (`python -m app.seed sql`, run after `leetcode`).
 - GATE: never write or copy exam questions. Users log questions (private custom problems, `domain='gate'`) against official papers; only link paper URLs you've verified.
+
+## Experience layer (landing + polish)
+
+- All UI text and AI output is plain English (the original Hinglish requirement was dropped by the user). The note parser still *recognises* Hinglish keywords in input.
+- `lib/guide.ts` feeds the first-run tour and per-page guide (`components/onboarding/tour.tsx`); bump `TOUR_VERSION` to show it again. Nav targets use `data-tour`.
+- Sound/voice respect settings; `lib/voice.ts` holds the chosen voice. Focus music is synthesised in `lib/ambience.ts` (no files) and only starts from a click or the user's focus-mode setting.
+- Focus Rooms (`room_service.py`) are in memory on purpose: friends-only by invite, chat never stored, single server process.
+- Presence: `social_service.presence` honours `invisible` / `show_activity`; clients may only send fixed activity keys.
+- Accents (`html[data-accent]`) unlock by level; `lib/personalise.ts` has ranks and daily quests (computed from real activity, no extra XP).
 
 ## Commands
 

@@ -192,7 +192,9 @@ async def ws(socket: WebSocket) -> None:
         await realtime.register(user_id, socket)
         await socket.send_json({"type": "ready"})
         while True:
-            await socket.receive_text()  # keep-alive pings; content ignored
+            text = await socket.receive_text()  # keep-alive pings, or "at:<area>" for friends' presence
+            if text.startswith("at:"):
+                realtime.set_activity(user_id, text[3:])
     except (WebSocketDisconnect, TimeoutError, RuntimeError):
         pass
     finally:

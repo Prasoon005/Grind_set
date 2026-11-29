@@ -148,7 +148,7 @@ function Hub() {
           <h2 className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
             <Layers className="size-4" /> Topic revision
           </h2>
-          <p className="mb-4 mt-2 text-sm text-muted-foreground">Interview kal hai? 5 solved problems from one topic.</p>
+          <p className="mb-4 mt-2 text-sm text-muted-foreground">Interview tomorrow? Five solved problems from one topic.</p>
           <PopoverSelect value={topic} onChange={setTopic} options={options} placeholder={options.length || !topics ? "Pick a topic" : "Solve something first"} searchable />
           <MagneticButton className="mt-3 w-full" variant="glass" disabled={!topic} onClick={() => router.push(`/revise?mode=topic&topic=${topic}`)}>
             Start 5

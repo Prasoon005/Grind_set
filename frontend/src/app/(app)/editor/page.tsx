@@ -14,10 +14,12 @@ import { QuestionPanel } from "@/components/editor/question";
 import { RunPanel, type TestRun, TestResults } from "@/components/editor/run-panel";
 import { NoteCard, NoteComposer } from "@/components/notes/notes";
 import { DifficultyBadge, PlatformLink } from "@/components/problems/badges";
+import { useRemember } from "@/components/layout/shortcuts";
 import { useElapsed } from "@/components/tracking/timer-pill";
 import { StatusControl } from "@/components/tracking/status-control";
 import { Button } from "@/components/ui/button";
 import { SplitPane, TEXT_SIZE, TextSizeControl, useTextSize } from "@/components/ui/split-pane";
+import { startAmbience, stopAmbience } from "@/lib/ambience";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { BOILERPLATE, type EditorLang } from "@/lib/editor/snippets";
@@ -91,6 +93,7 @@ function Workspace() {
   const examples = statement?.statement?.examples;
   const [tests, setTests] = useState<TestRun | null>(null);
   const [textSize] = useTextSize();
+  useRemember(user?.id, problem);
   const { timer, start, stop } = useTimer();
   const running = !!problemId && timer?.problem_id === problemId;
   const elapsed = useElapsed(running ? timer?.started_at : null);
@@ -196,6 +199,10 @@ function Workspace() {
   async function toggleFocus() {
     const next = !focus;
     setFocus(next);
+    if (user?.settings.music_on_focus) {
+      if (next) startAmbience();
+      else stopAmbience();
+    }
     try {
       if (next) {
         await document.documentElement.requestFullscreen?.();

@@ -35,11 +35,11 @@ const PAGES: Record<string, string> = {
   mistakes: "/notes",
   settings: "/settings",
 };
-const NUM: Record<string, string> = { one: "1", two: "2", to: "2", too: "2", three: "3", four: "4", five: "5", do: "2", ek: "1", teen: "3" };
+const NUM: Record<string, string> = { one: "1", two: "2", to: "2", too: "2", three: "3", four: "4", five: "5" };
 
 /**
  * Voice commands (spec §5): "revise two", "start timer", "stop timer", "open graphs",
- * "open notes", "add question", "dark mode", "start focus". Hinglish openers ("kholo") work too.
+ * "open notes", "add question", "dark mode", "start focus".
  */
 export function VoiceCommand() {
   const router = useRouter();
@@ -68,7 +68,7 @@ export function VoiceCommand() {
         router.push(deal ? "/revise?mode=revise2" : "/revise");
         return;
       }
-      if (/\b(start|shuru)\b.*\btimer\b|\btimer\b.*\b(start|shuru|chalu)\b/.test(t)) {
+      if (/\bstart\b.*\btimer\b|\btimer\b.*\bstart\b/.test(t)) {
         const pid = pathname === "/editor" ? params.get("problem") : null;
         if (pid) {
           void startTimer(pid);
@@ -76,7 +76,7 @@ export function VoiceCommand() {
         } else say("Open a problem in the editor first, then say start timer.");
         return;
       }
-      if (/\b(stop|band)\b.*\btimer\b|\btimer\b.*\b(stop|band)\b/.test(t)) {
+      if (/\bstop\b.*\btimer\b|\btimer\b.*\bstop\b/.test(t)) {
         if (timer) {
           void stopTimer();
           say("Timer stopped");
@@ -97,7 +97,7 @@ export function VoiceCommand() {
         toggleTheme();
         return;
       }
-      const target = t.replace(/^(open|go to|show|kholo|dikhao)\s+/, "").replace(/\s+(kholo|dikhao|open)$/, "").trim();
+      const target = t.replace(/^(open|go to|show)\s+/, "").replace(/\s+open$/, "").trim();
       if (PAGES[target]) {
         router.push(PAGES[target]);
         say(`Opening ${target}`);

@@ -5,11 +5,13 @@ import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
+import { useTour } from "@/components/onboarding/tour";
 import { useAddProblem } from "@/components/problems/add-problem";
 import { useAuth } from "@/lib/auth";
 import type { TopicNode } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 import { isShipped, NAV, NAV_FOOTER } from "./nav";
+import { openShortcuts } from "./shortcuts";
 import { useToggleTheme } from "./theme-toggle";
 
 const PaletteContext = createContext<{ open: () => void }>({ open: () => {} });
@@ -23,6 +25,7 @@ export function CommandPaletteProvider({ children }: { children: React.ReactNode
   const { user, logout, updateSettings } = useAuth();
   const toggleTheme = useToggleTheme();
   const addProblem = useAddProblem();
+  const tour = useTour();
   const { data: topics } = useApi<TopicNode[]>(isOpen ? "/topics" : null);
 
   useEffect(() => {
@@ -56,6 +59,9 @@ export function CommandPaletteProvider({ children }: { children: React.ReactNode
           { id: "calendar", label: "contest calendar", hint: "upcoming rounds", keywords: ["upsolve"], run: () => router.push("/contests") },
           { id: "sql", label: "sql practice", run: () => router.push("/library?tab=sql") },
           { id: "gate", label: "gate pyq", hint: "previous year questions", run: () => router.push("/library?tab=gate") },
+          { id: "room", label: "focus room", hint: "solve with friends", keywords: ["music", "study"], run: () => router.push("/rooms") },
+          { id: "tour", label: "take the tour", hint: "how Grindset works", keywords: ["help", "guide"], run: () => tour.start() },
+          { id: "keys", label: "keyboard shortcuts", keywords: ["help"], run: () => openShortcuts() },
           { id: "duel", label: "duel a friend", hint: "1v1 race", run: () => router.push("/leagues?tab=duels") },
           { id: "friends", label: "chat with friends", hint: "messages", keywords: ["share"], run: () => router.push("/leagues?tab=friends") },
           { id: "plan", label: "interview countdown", hint: "day-by-day plan", keywords: ["company"], run: () => router.push("/companies?view=plan") },
@@ -64,7 +70,7 @@ export function CommandPaletteProvider({ children }: { children: React.ReactNode
           { id: "tle", label: "tle check", hint: "constraints → complexity", keywords: ["complexity"], run: () => router.push("/practice?tool=tle") },
           { id: "stress", label: "stress test", hint: "brute vs yours", keywords: ["edge"], run: () => router.push("/practice?tool=stress") },
           { id: "focus", label: "start focus", hint: "zen editor + pomodoro", run: () => router.push("/editor?focus=1") },
-          { id: "note", label: "new note", hint: "Hinglish → structured note", keywords: ["voice"], run: () => router.push("/notes") },
+          { id: "note", label: "new note", hint: "rough note → structured note", keywords: ["voice"], run: () => router.push("/notes") },
           { id: "dp", label: "open dp", hint: "dynamic programming", run: () => router.push("/topics/dp") },
           { id: "add", label: "add question", hint: "paste any problem link", keywords: ["new", "link"], run: () => addProblem.open() },
         ],
@@ -98,7 +104,7 @@ export function CommandPaletteProvider({ children }: { children: React.ReactNode
         ],
       },
     ];
-  }, [router, toggleTheme, user, updateSettings, logout, topics, addProblem]);
+  }, [router, toggleTheme, user, updateSettings, logout, topics, addProblem, tour]);
 
   return (
     <PaletteContext.Provider value={{ open: () => setOpen(true) }}>

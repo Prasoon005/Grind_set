@@ -14,6 +14,17 @@ class UserSettingsUpdate(BaseModel):
     daily_goal: int | None = Field(default=None, ge=1, le=50)
     music_on_focus: bool | None = None
     timezone: str | None = Field(default=None, max_length=64)
+    # Privacy
+    invisible: bool | None = None  # friends see you as offline
+    show_activity: bool | None = None  # friends see what area you're in
+    # Personalisation
+    tour_version: int | None = Field(default=None, ge=0, le=1000)  # last guided tour finished or skipped
+    narration: bool | None = None  # read the tour and guides aloud
+    ui_sounds: bool | None = None  # clicks on buttons (sound must also be on)
+    voice_name: str | None = Field(default=None, max_length=128)  # browser voice; "" = clearest available
+    speech_rate: float | None = Field(default=None, ge=0.5, le=1.5)
+    accent: Literal["violet", "ocean", "emerald", "sunset", "rose", "gold"] | None = None
+    hidden_widgets: list[Literal["quests", "goal", "streak", "due", "activity", "solved", "recent", "accounts"]] | None = Field(default=None, max_length=8)
 
     @field_validator("timezone")
     @classmethod

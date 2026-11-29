@@ -18,14 +18,12 @@ import { SplitPane, TextSizeControl, useTextSize } from "@/components/ui/split-p
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import type { EditorLang } from "@/lib/editor/snippets";
-import { useStoredNumber } from "@/lib/hooks";
 import type { Interview, InterviewSummary } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
 import { speak, useEnglishVoices, useSpeechRecognition } from "@/lib/voice";
 import { type Picked, ProblemPicker, ToolHeader } from "./shared";
 
-const VOICE_KEY = "grindset:interview-voice";
 const VERDICTS: Record<string, { label: string; className: string }> = {
   strong_hire: { label: "Strong hire", className: "text-string" },
   hire: { label: "Hire", className: "text-string" },
@@ -43,14 +41,13 @@ const selectClass = "h-8 rounded-full border border-input bg-[var(--background)]
 function Lobby({ initial }: { initial: Picked }) {
   const router = useRouter();
   const [problem, setProblem] = useState<Picked>(initial);
-  const [language, setLanguage] = useState<Interview["language"]>("english");
   const [busy, setBusy] = useState(false);
   const { data: history } = useApi<InterviewSummary[]>("/practice/interviews", { revalidateOnMount: true });
 
   async function start() {
     setBusy(true);
     try {
-      const s = await api<Interview>("/practice/interviews", { method: "POST", body: { problem_id: problem?.id ?? null, language } });
+      const s = await api<Interview>("/practice/interviews", { method: "POST", body: { problem_id: problem?.id ?? null } });
       router.replace(`/practice?tool=interview&id=${s.id}`);
     } catch (e) {
       toast.error(e instanceof ApiError ? e.detail : "Couldn't start");
@@ -64,18 +61,9 @@ function Lobby({ initial }: { initial: Picked }) {
         <h2 className="text-2xl font-semibold tracking-tight">AI interviewer</h2>
         <p className="text-sm text-muted-foreground">Asks for your approach before code, pushes with follow-ups, and gives a scorecard. Type or speak.</p>
         <ProblemPicker value={problem} onChange={setProblem} placeholder="Pick a problem, or leave empty for a random one" />
-        <div className="flex flex-wrap items-center gap-3">
-          <label className="flex items-center gap-2 text-sm text-muted-foreground">
-            Language
-            <select value={language} onChange={(e) => setLanguage(e.target.value as Interview["language"])} className={selectClass}>
-              <option value="english">English</option>
-              <option value="hinglish">Hinglish</option>
-            </select>
-          </label>
-          <Button size="lg" className="ml-auto" onClick={start} loading={busy}>
-            {!busy && <Play />} {problem ? "Start interview" : "Surprise me"}
-          </Button>
-        </div>
+        <Button size="lg" onClick={start} loading={busy}>
+          {!busy && <Play />} {problem ? "Start interview" : "Surprise me"}
+        </Button>
       </GlassCard>
       {history && history.length > 0 && (
         <GlassCard className="mx-auto max-w-3xl p-5">
@@ -181,8 +169,9 @@ function Live({ session, onChange }: { session: Interview; onChange: (s: Intervi
   const [voiceOn, setVoiceOn] = useState(() => user?.settings.sound !== false);
   const [showVoice, setShowVoice] = useState(false);
   const voices = useEnglishVoices();
-  const [voiceName, setVoiceName] = useState(() => localStorage.getItem(VOICE_KEY) ?? "");
-  const [rate, setRate] = useStoredNumber("grindset:speech-rate", 0.95);
+  const { updateSettings } = useAuth();
+  const voiceName = user?.settings.voice_name ?? "";
+  const rate = user?.settings.speech_rate ?? 0.95;
   const [busy, setBusy] = useState<"reply" | "card" | null>(null);
   const speech = useSpeechRecognition({ lang: "en-IN", onFinal: (t) => setText((p) => (p ? `${p.trimEnd()} ${t}` : t)) });
   const bottom = useRef<HTMLDivElement>(null);
@@ -351,8 +340,7 @@ function Live({ session, onChange }: { session: Interview; onChange: (s: Intervi
               <select
                 value={voiceName}
                 onChange={(e) => {
-                  setVoiceName(e.target.value);
-                  localStorage.setItem(VOICE_KEY, e.target.value);
+                  void updateSettings({ voice_name: e.target.value });
                   say(lastQuestion, { voiceName: e.target.value });
                 }}
                 className={cn(selectClass, "w-full")}
@@ -369,7 +357,7 @@ function Live({ session, onChange }: { session: Interview; onChange: (s: Intervi
               <span className="mb-1 flex justify-between text-xs text-muted-foreground">
                 Speed <span className="font-mono">{rate.toFixed(2)}×</span>
               </span>
-              <input type="range" min={0.7} max={1.3} step={0.05} value={rate} onChange={(e) => setRate(Number(e.target.value))} className="w-full accent-[var(--primary)]" />
+              <input type="range" min={0.7} max={1.3} step={0.05} value={rate} onChange={(e) => void updateSettings({ speech_rate: Number(e.target.value) }).catch(() => {})} className="w-full accent-[var(--primary)]" />
             </label>
             <Button size="sm" variant="glass" onClick={() => say(lastQuestion)}>
               <Volume2 /> Repeat the question

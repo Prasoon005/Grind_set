@@ -72,7 +72,7 @@ class FocusSession(UUIDPk, Created, Base):
 
 # ---------- Module 4: AI notes ----------
 class Note(UUIDPk, Timestamps, Base):
-    """Rough Hinglish note + AI-structured version (toggle between both)."""
+    """Rough note + AI-structured version (toggle between both)."""
 
     __tablename__ = "notes"
 
@@ -100,7 +100,7 @@ class CheatSheet(UUIDPk, Timestamps, Base):
 
 
 class Mistake(UUIDPk, Created, Base):
-    """Mistake journal entry: from a note's 'galti mat karna' or auto-classified from a failed attempt."""
+    """Mistake journal entry: from a note's 'mistakes to avoid' or auto-classified from a failed attempt."""
 
     __tablename__ = "mistakes"
 

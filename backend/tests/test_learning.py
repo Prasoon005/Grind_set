@@ -157,7 +157,7 @@ def test_cheatsheet_and_notes_by_topic(client, signup_and_verify, problem):
     client.post("/api/notes", headers=auth(t), json={"raw_text": "galti mat karna: dp INF init", "problem_id": problem})
     assert len(client.get("/api/notes?topic=dp", headers=auth(t)).json()) == 1  # via the problem's topics
     cs = client.post("/api/cheatsheets/knapsack", headers=auth(t)).json()
-    assert cs["note_count"] == 1 and "Galti mat karna" in cs["content_md"]
+    assert cs["note_count"] == 1 and "Mistakes to avoid" in cs["content_md"]
     assert client.get("/api/cheatsheets/knapsack", headers=auth(t)).json()["topic_name"] == "Knapsack"
 
 

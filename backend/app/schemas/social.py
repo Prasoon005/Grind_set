@@ -65,6 +65,8 @@ class FriendEntry(BaseModel):
     request_id: uuid.UUID
     user: PublicUser
     unread: int
+    online: bool = False
+    activity: str | None = None
 
 
 class FriendsOut(BaseModel):

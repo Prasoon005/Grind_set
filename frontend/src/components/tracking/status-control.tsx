@@ -130,7 +130,7 @@ export function StatusControl({
                 </motion.div>
               ) : (
                 <motion.div key="c" initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 8 }}>
-                  <p className="px-3 pb-1 pt-1.5 font-mono text-[11px] text-comment">{"// kaise hua?"}</p>
+                  <p className="px-3 pb-1 pt-1.5 font-mono text-[11px] text-comment">{"// how did it go?"}</p>
                   {CONFIDENCE.map((c) => (
                     <button
                       key={c.value}

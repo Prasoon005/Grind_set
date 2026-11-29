@@ -6,6 +6,15 @@ export type UserSettings = {
   daily_goal: number;
   music_on_focus: boolean;
   timezone?: string;
+  invisible?: boolean;
+  show_activity?: boolean;
+  tour_version?: number;
+  narration?: boolean;
+  ui_sounds?: boolean;
+  voice_name?: string;
+  speech_rate?: number;
+  accent?: "violet" | "ocean" | "emerald" | "sunset" | "rose" | "gold";
+  hidden_widgets?: ("quests" | "goal" | "streak" | "due" | "activity" | "solved" | "recent" | "accounts")[];
 };
 
 export type User = {
@@ -242,7 +251,6 @@ export type Interview = {
   problem: PracticeProblem | null;
   transcript: { role: "interviewer" | "candidate"; text: string; code: string | null }[];
   scorecard: InterviewScorecard | null;
-  language: "english" | "hinglish";
   created_at: string;
 };
 export type InterviewSummary = { id: string; title: string; status: string; verdict: string | null; created_at: string };
@@ -310,7 +318,7 @@ export type GameProfile = {
   recent: { reason: string; amount: number; at: string; title: string | null }[];
 };
 export type PublicUser = { id: string; username: string; display_name: string | null; level: number; xp: number; streak: number };
-export type FriendEntry = { request_id: string; user: PublicUser; unread: number };
+export type FriendEntry = { request_id: string; user: PublicUser; unread: number; online: boolean; activity: string | null };
 export type Friends = { friends: FriendEntry[]; incoming: FriendEntry[]; outgoing: FriendEntry[] };
 export type ChatMessage = { id: string; sender_id: string; body: string; created_at: string; read_at: string | null };
 export type SharedProblem = { id: string; from_user: PublicUser; problem_id: string; title: string; difficulty: Difficulty | null; message: string | null; unread: boolean; at: string };
@@ -362,3 +370,21 @@ export type Calendar = { upcoming: ContestEvent[]; past: ContestEvent[]; unavail
 export type UpsolveItem = { id: string; problem_id: string; title: string; difficulty: Difficulty | null; contest: string | null; done: boolean };
 export type VideoLink = { id: string; problem_id: string | null; url: string; title: string; timestamps: { t: number; label: string }[]; notes: string | null };
 export type GateQuestion = { id: string; year: number; paper: string; number: number; topic: string; marks: number; note: string | null; status: ProblemStatus };
+
+/* ---------- focus rooms + notifications ---------- */
+export type RoomSummary = { id: string; name: string; owner: boolean; host: string; members: number; joined: boolean; problem: string | null };
+export type Room = {
+  id: string;
+  name: string;
+  owner: boolean;
+  joined: boolean;
+  problem: { id: string; title: string; difficulty: Difficulty | null; links: { platform: Platform; url: string }[] } | null;
+  members: { user_id: string; username: string; name: string; status: string; away: boolean; sealed: boolean; approach: string | null; owner: boolean }[];
+  messages: { id: string; user_id: string | null; name: string | null; body: string; at: string }[];
+  seconds_left: number;
+  timer_label: string | null;
+  round: number;
+  revealed: boolean;
+  invited: string[];
+};
+export type Notice = { id: string; kind: "friend" | "message" | "share" | "duel" | "room" | "revision" | "contest"; title: string; detail: string; href: string; at: string | null };

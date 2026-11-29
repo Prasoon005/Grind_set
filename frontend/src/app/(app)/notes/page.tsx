@@ -116,7 +116,7 @@ function MistakesTab() {
         )}
       </div>
       <div className="space-y-2">
-        <p className="font-mono text-[11px] text-comment">{`// from note "galti mat karna" points and failed runs in the editor${cat ? ` · ${cat.replaceAll("_", " ")}` : ""}`}</p>
+        <p className="font-mono text-[11px] text-comment">{`// from the "mistakes to avoid" in your notes and failed runs in the editor${cat ? ` · ${cat.replaceAll("_", " ")}` : ""}`}</p>
         {list?.length === 0 && <p className="py-10 text-center font-mono text-sm text-muted-foreground">{"> clean sheet. no mistakes here."}</p>}
         <AnimatePresence initial={false}>
           {list?.map((m, i) => {
@@ -211,7 +211,7 @@ function NotesView() {
       <section className="print:hidden">
         <p className="font-mono text-xs text-comment">{"// notes that actually stick"}</p>
         <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">
-          Notes. <span className="text-gradient">Galti ek baar, phir kabhi nahi.</span>
+          Notes. <span className="text-gradient">Make each mistake only once.</span>
         </h1>
       </section>
       <div className="flex gap-1 print:hidden">

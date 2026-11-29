@@ -4,16 +4,28 @@
  * Live nudges: the server says "chat"/"duel"/... and we refetch over the normal API.
  * Screens also poll slowly, so everything still works if the socket can't connect.
  */
-import { useEffect } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { useSWRConfig } from "swr";
 import { API_URL, getAccessToken, refreshSession } from "./api";
 import { useAuth } from "./auth";
 
-const SOCIAL_KEYS = /\/(social|friends|chat|shares|duels|leagues)/;
+const SOCIAL_KEYS = /\/(social|friends|chat|shares|duels|leagues|rooms|notifications)/;
+
+/** Which area you're in, from a fixed list (friends see it only if you allow it). */
+const area = (path: string) =>
+  path.startsWith("/editor") ? "editor" : path.startsWith("/revise") ? "revise" : path.startsWith("/practice") ? "practice" : path.startsWith("/rooms") ? "rooms" : path.startsWith("/topics") || path.startsWith("/problems") ? "browse" : "online";
 
 export function useRealtime() {
   const { status } = useAuth();
   const { mutate } = useSWRConfig();
+  const pathname = usePathname();
+  const here = useRef(pathname);
+  const live = useRef<WebSocket | null>(null);
+  useEffect(() => {
+    here.current = pathname;
+    if (live.current?.readyState === WebSocket.OPEN) live.current.send(`at:${area(pathname)}`);
+  }, [pathname]);
 
   useEffect(() => {
     if (status !== "authenticated") return;
@@ -25,12 +37,14 @@ export function useRealtime() {
 
     const connect = () => {
       socket = new WebSocket(`${API_URL.replace(/^http/, "ws")}/ws`);
+      live.current = socket;
       socket.onopen = () => {
         socket?.send(getAccessToken() ?? "");
         ping = setInterval(() => socket?.readyState === WebSocket.OPEN && socket.send("ping"), 30_000);
       };
-      socket.onmessage = () => {
+      socket.onmessage = (e) => {
         delay = 2000;
+        if (String(e.data).includes('"ready"')) socket?.send(`at:${area(here.current)}`);
         void mutate((key) => typeof key === "string" && SOCIAL_KEYS.test(key), undefined, { revalidate: true });
       };
       socket.onclose = (e) => {

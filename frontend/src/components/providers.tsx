@@ -5,6 +5,8 @@ import { ThemeProvider, useTheme } from "next-themes";
 import { useEffect, useRef } from "react";
 import { Toaster } from "sonner";
 import { AuthProvider, useAuth } from "@/lib/auth";
+import { click } from "@/lib/feedback";
+import { setSpeechPrefs } from "@/lib/voice";
 
 /** Keeps <html data-motion> and the theme in sync with the user's saved settings. */
 function SettingsSync({ children }: { children: React.ReactNode }) {
@@ -16,6 +18,27 @@ function SettingsSync({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     document.documentElement.dataset.motion = motionOn ? "on" : "off";
   }, [motionOn]);
+
+  const s = user?.settings;
+  const accent = s?.accent;
+  useEffect(() => {
+    document.documentElement.dataset.accent = accent ?? "violet";
+  }, [accent]);
+  useEffect(() => {
+    setSpeechPrefs({ voiceName: s?.voice_name || null, rate: s?.speech_rate, volume: s?.volume });
+  }, [s?.voice_name, s?.speech_rate, s?.volume]);
+
+  // A soft click on buttons and links, only if the person wants sounds.
+  const sound = !!s?.sound && s.ui_sounds !== false;
+  const volume = s?.volume ?? 0.6;
+  useEffect(() => {
+    if (!sound) return;
+    const onClick = (e: MouseEvent) => {
+      if ((e.target as Element).closest?.("button:not(:disabled), a[href], [role=switch]")) click({ sound: true, volume });
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, [sound, volume]);
 
   // Apply the saved theme once per login. After that the toggle (next-themes) is the source of truth;
   // re-applying on every settings change made rapid toggles flip back.

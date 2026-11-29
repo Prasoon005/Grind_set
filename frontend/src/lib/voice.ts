@@ -2,7 +2,7 @@
 
 /**
  * Voice (spec §5) with the browser's free Web Speech API.
- * - useSpeechRecognition: dictation (Hinglish voice notes, voice commands). Chrome/Edge support it.
+ * - useSpeechRecognition: dictation (voice notes, voice commands). Chrome/Edge support it.
  * - speak: short spoken replies (speech synthesis).
  */
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -35,8 +35,8 @@ export function useSpeechSupported() {
   return useSyncExternalStore(noopSubscribe, speechSupported, () => false);
 }
 
-/** "en-IN" keeps Hinglish in Roman script; "hi-IN" writes Hindi words in Devanagari. */
-export type SpeechLang = "en-IN" | "hi-IN" | "en-US";
+/** Accent used for dictation. */
+export type SpeechLang = "en-IN" | "en-US";
 
 export function useSpeechRecognition({ lang = "en-IN", continuous = true, onFinal }: { lang?: SpeechLang; continuous?: boolean; onFinal?: (text: string) => void } = {}) {
   const [listening, setListening] = useState(false);
@@ -135,20 +135,30 @@ const readable = (text: string) =>
     .replace(/>=/g, " at least ")
     .replace(/[`*_#]/g, "");
 
+let prefs: { voiceName?: string | null; rate?: number; volume?: number } = {};
+/** The person's chosen voice and speed, used by everything that talks. */
+export function setSpeechPrefs(next: typeof prefs) {
+  prefs = next;
+}
+
+export function stopSpeaking() {
+  if (typeof window !== "undefined") window.speechSynthesis?.cancel();
+}
+
 export function speak(text: string, opts: { enabled?: boolean; volume?: number; rate?: number; voiceName?: string | null } = {}) {
   if (typeof window === "undefined" || !("speechSynthesis" in window) || opts.enabled === false) return;
   const synth = window.speechSynthesis;
   synth.cancel();
   const voices = englishVoices(synth.getVoices());
-  const voice = voices.find((v) => v.name === opts.voiceName) ?? voices[0];
+  const voice = voices.find((v) => v.name === (opts.voiceName ?? prefs.voiceName)) ?? voices[0];
   // One utterance per sentence: clearer pauses, and Chrome cuts long utterances off.
   for (const part of readable(text).match(/[^.?!\n]+[.?!]*/g) ?? []) {
     if (!part.trim()) continue;
     const u = new SpeechSynthesisUtterance(part.trim());
     if (voice) u.voice = voice;
     u.lang = voice?.lang ?? "en-US";
-    u.rate = opts.rate ?? 0.95;
-    u.volume = opts.volume ?? 0.9;
+    u.rate = opts.rate ?? prefs.rate ?? 0.95;
+    u.volume = opts.volume ?? prefs.volume ?? 0.9;
     synth.speak(u);
   }
 }

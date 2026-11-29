@@ -199,7 +199,7 @@ function LibraryView() {
       <section>
         <p className="font-mono text-xs text-comment">{"// beyond DSA"}</p>
         <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">
-          SQL &amp; GATE. <span className="text-gradient">Yeh bhi aata hai.</span>
+          SQL &amp; GATE. <span className="text-gradient">Cover every round.</span>
         </h1>
       </section>
       <nav className="flex gap-1">

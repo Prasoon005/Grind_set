@@ -280,7 +280,7 @@ function Hunt({ problemId, onAgain }: { problemId: string; onAgain: () => void }
             <Bug /> Squash {picked.length}/{data.bug_count}
           </Button>
         ) : (
-          <Finished text={check.found === check.total ? "Saare bugs pakde. 🐛✓" : `Found ${check.found} of ${check.total}.`} onAgain={onAgain} drill="bug_hunt" />
+          <Finished text={check.found === check.total ? "You caught every bug. 🐛✓" : `Found ${check.found} of ${check.total}.`} onAgain={onAgain} drill="bug_hunt" />
         )}
       </GlassCard>
     </div>

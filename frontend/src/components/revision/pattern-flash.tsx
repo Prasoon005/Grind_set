@@ -79,7 +79,7 @@ function Card({ card, onNext, last }: { card: FlashCard; onNext: (correct: boole
           />
         </div>
         <ProblemHeading problem={card.problem} />
-        <p className="text-sm text-muted-foreground">Kaunsa pattern lagega? Statement chahiye toh link khol lo, timer chalta rahega.</p>
+        <p className="text-sm text-muted-foreground">Which pattern fits? Open the link if you need the statement; the timer keeps running.</p>
         <div className="grid gap-2 sm:grid-cols-2">
           {card.options.map((o, i) => {
             const right = answer?.patterns.some((p) => p.slug === o.slug);
@@ -107,7 +107,7 @@ function Card({ card, onNext, last }: { card: FlashCard; onNext: (correct: boole
         {answer && (
           <div className="flex flex-wrap items-center gap-3">
             <p className="mr-auto text-sm" role="status">
-              {answer.correct ? "Sahi pakde. ⚡" : `${choice ? "Nahi." : "Time up."} Pattern: ${answer.patterns.map((p) => p.name).join(", ")}`}
+              {answer.correct ? "Correct. ⚡" : `${choice ? "Not quite." : "Time up."} Pattern: ${answer.patterns.map((p) => p.name).join(", ")}`}
             </p>
             <Button onClick={next} autoFocus>
               {last ? "See score" : "Next"}
@@ -161,7 +161,7 @@ function Deck({ onAgain }: { onAgain: () => void }) {
                 {score}
                 <span className="text-xl text-muted-foreground">/{cards.length}</span>
               </p>
-              <p className="text-muted-foreground">{score >= cards.length * 0.7 ? "Pattern radar on point." : "Pattern pehchanna practice se aata hai. Ek round aur?"}</p>
+              <p className="text-muted-foreground">{score >= cards.length * 0.7 ? "Pattern radar on point." : "Spotting patterns takes practice. One more round?"}</p>
               <div className="flex justify-center gap-2">
                 <Button onClick={onAgain}>
                   <RotateCcw /> New round

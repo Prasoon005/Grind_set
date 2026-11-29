@@ -1,4 +1,4 @@
-"""Module 4: AI notes (Hinglish -> structured), mistake journal, cheat sheets, AI status."""
+"""Module 4: AI notes (rough note -> structured), mistake journal, cheat sheets, AI status."""
 
 import uuid
 from datetime import timedelta
@@ -40,7 +40,7 @@ def _own_note(db: DB, user_id: uuid.UUID, note_id: uuid.UUID) -> Note:
 
 
 def _sync_note_mistakes(db: DB, n: Note) -> None:
-    """Every 'galti mat karna' point becomes a mistake-journal entry (replaced on each conversion)."""
+    """Every 'mistakes to avoid' point becomes a mistake-journal entry (replaced on each conversion)."""
     db.execute(delete(Mistake).where(Mistake.note_id == n.id))
     for g in (n.structured or {}).get("galti_mat_karna", [])[:10]:
         if isinstance(g, str) and g.strip():
