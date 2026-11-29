@@ -53,6 +53,11 @@ When a module ships, tick it here and bump `SHIPPED_MODULE` in `frontend/src/com
 - **All AI goes through `ai_service.py`** (Gemini REST with JSON schema). Without `GEMINI_API_KEY` every AI feature uses a local heuristic and says "offline"; with a key, failures fall back automatically. Calls are logged in `ai_requests` (daily limit `AI_DAILY_LIMIT`).
 - Frontend: Monaco via `@monaco-editor/react` (`components/editor/*`; snippets + STL/Collections hover docs in `lib/editor/snippets.ts`; template vault registered as completions). Voice: `lib/voice.ts` (Web Speech API, Chrome/Edge) for voice notes and top-bar voice commands. Export PDF = print styles in `globals.css`.
 
+## Question panel (editor)
+
+- `problem_statements`: `user_id` set = that user's pasted text; NULL = shared CSES copy, fetched on first open. Rendered with react-markdown + KaTeX (`components/editor/question.tsx`).
+- Sample tests run one by one through `/code/run`; input goes to stdin (no function-signature harness).
+
 ## Revision engine (Module 5)
 
 - `revision_service.py`: Revise 2 weighting (`pick_weight`), 1/3/7/21-day schedule (`schedule`; stage 4 = mastered), queues, fill-in-the-blanks, Bug Hunt, Pattern Flash. No new tables; every attempt is a `revision_logs` row.
@@ -90,7 +95,7 @@ On this machine npm can time out on IPv6; if installs hang, run with `NODE_OPTIO
 
 - Every API route uses `CurrentUser` (`app/api/deps.py`) and filters by `user.id`. No cross-user reads.
 - All AI calls go through `app/services/ai_service.py`; all LeetCode/Codeforces/Judge0 calls go through backend services, never from the browser.
-- Store problem metadata and links only, never problem statements.
+- Never scrape problem statements. Only user-pasted text (private) and openly licensed, credited sources (CSES, CC BY-NC-SA 4.0) may be stored: see `statement_service.py`.
 - Pydantic schemas for every request and response.
 - Tests for core logic: auth, revision scheduling, Revise 2 weighting, XP.
 - UI: glass on at most 2-3 layers, respect Motion setting and reduced motion (`useMotionEnabled`), loading rules via `useLoadingPhase` (nothing <300 ms, skeleton up to 2 s, tips or progress beyond).

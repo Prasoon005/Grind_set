@@ -299,3 +299,14 @@ def fetch_company_problems(prefix: str) -> list[tuple[str, float]]:
             freq = 0.0
         out.append((m.group(1).lower(), freq))
     return out
+
+
+def cses_task_url(task_id: str) -> str:
+    return f"https://cses.fi/problemset/task/{task_id}"
+
+
+def fetch_cses_task(task_id: str) -> str:
+    """HTML of one task page (statement is CC BY-NC-SA 4.0)."""
+    r = httpx.get(cses_task_url(task_id), timeout=TIMEOUT, headers={"user-agent": UA})
+    r.raise_for_status()
+    return r.text

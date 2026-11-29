@@ -1,7 +1,7 @@
 "use client";
 
 import type { OnMount } from "@monaco-editor/react";
-import { ArrowLeft, BookMarked, History, Maximize2, Minimize2, NotebookPen, Play, RotateCcw, Square, Terminal, Timer } from "lucide-react";
+import { ArrowLeft, BookMarked, FileText, History, Maximize2, Minimize2, NotebookPen, Play, RotateCcw, Square, Terminal, Timer } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -10,7 +10,8 @@ import { toast } from "sonner";
 import { CodeEditor, setVaultTemplates } from "@/components/editor/code-editor";
 import { ReplayDialog, TemplatesDialog } from "@/components/editor/editor-dialogs";
 import { Pomodoro } from "@/components/editor/pomodoro";
-import { RunPanel } from "@/components/editor/run-panel";
+import { QuestionPanel } from "@/components/editor/question";
+import { RunPanel, type TestRun, TestResults } from "@/components/editor/run-panel";
 import { NoteCard, NoteComposer } from "@/components/notes/notes";
 import { DifficultyBadge, PlatformLink } from "@/components/problems/badges";
 import { useElapsed } from "@/components/tracking/timer-pill";
@@ -20,7 +21,7 @@ import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { BOILERPLATE, type EditorLang } from "@/lib/editor/snippets";
 import { formatDuration, useTimer } from "@/lib/tracking";
-import type { CodeTemplate, Mistake, Note, Problem, RunResult } from "@/lib/types";
+import type { CodeTemplate, Mistake, Note, Problem, RunResult, StatementResult } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
 
@@ -81,6 +82,13 @@ function Workspace() {
   const { data: templates } = useApi<CodeTemplate[]>("/templates");
   const { data: notes } = useApi<Note[]>(problemId ? `/notes?problem_id=${problemId}` : null);
   const { data: mistakes, mutate: mutateMistakes } = useApi<Mistake[]>(problemId ? `/mistakes?problem_id=${problemId}` : null);
+  const {
+    data: statement,
+    isLoading: loadingStatement,
+    mutate: mutateStatement,
+  } = useApi<StatementResult>(problemId ? `/problems/${problemId}/statement` : null, { keepPreviousData: false });
+  const examples = statement?.statement?.examples;
+  const [tests, setTests] = useState<TestRun | null>(null);
   const { timer, start, stop } = useTimer();
   const running = !!problemId && timer?.problem_id === problemId;
   const elapsed = useElapsed(running ? timer?.started_at : null);
@@ -91,11 +99,11 @@ function Workspace() {
   const [expected, setExpected] = useState("");
   const [result, setResult] = useState<RunResult | null>(null);
   const [busy, setBusy] = useState(false);
-  const [tab, setTab] = useState<"run" | "notes" | "history">(() => {
+  const [tab, setTab] = useState<"question" | "run" | "notes" | "history">(() => {
     if (typeof window === "undefined" || !problemId) return "run";
     const t = sessionStorage.getItem("grindset:editor-tab");
     sessionStorage.removeItem("grindset:editor-tab");
-    return t === "notes" ? "notes" : "run";
+    return t === "notes" ? "notes" : "question";
   });
   const [focus, setFocus] = useState(params.get("focus") === "1");
   const [showTemplates, setShowTemplates] = useState(false);
@@ -109,6 +117,7 @@ function Workspace() {
     setLoadedFor(`${problemId}:${lang}`);
     setCode(loadCode(problemId, lang));
     setResult(null);
+    setTests(null);
   }
 
   useEffect(() => {
@@ -122,10 +131,34 @@ function Workspace() {
   }, [templates]);
   useSnapshots(problemId, lang, code);
 
+  const runTests = useCallback(async () => {
+    if (!examples?.length) return;
+    const src = editorRef.current?.getValue() ?? code;
+    setBusy(true);
+    setTab("run");
+    setResult(null);
+    const results: RunResult[] = [];
+    try {
+      for (const [index, ex] of examples.entries()) {
+        setTests({ index, total: examples.length, results: [...results] });
+        const r = await api<RunResult>("/code/run", { method: "POST", body: { language: lang, code: src, stdin: ex.input, expected: ex.output.trim() ? ex.output : null, problem_id: problemId } });
+        results.push(r);
+        if (r.mistake) void mutateMistakes();
+        if (r.compile_output && !r.accepted) break; // it won't compile for the other tests either
+      }
+    } catch (e) {
+      toast.error(e instanceof ApiError ? e.detail : "Couldn't run the tests");
+    } finally {
+      setTests(results.length ? { index: results.length, total: examples.length, results } : null);
+      setBusy(false);
+    }
+  }, [examples, code, lang, problemId, mutateMistakes]);
+
   const run = useCallback(async () => {
     const src = editorRef.current?.getValue() ?? code;
     setBusy(true);
     setTab("run");
+    setTests(null);
     try {
       const r = await api<RunResult>("/code/run", { method: "POST", body: { language: lang, code: src, stdin, expected: expected.trim() ? expected : null, problem_id: problemId } });
       setResult(r);
@@ -137,10 +170,12 @@ function Workspace() {
     }
   }, [code, lang, stdin, expected, problemId, mutateMistakes]);
 
-  const runRef = useRef(run);
+  // Header Run / Ctrl+Enter: custom input if the user typed any, else the sample tests.
+  const runDefault = examples?.length && !stdin.trim() && !expected.trim() ? runTests : run;
+  const runRef = useRef(runDefault);
   useEffect(() => {
-    runRef.current = run;
-  }, [run]);
+    runRef.current = runDefault;
+  }, [runDefault]);
 
   const onMount: OnMount = (editor, monaco) => {
     editorRef.current = editor;
@@ -239,7 +274,7 @@ function Workspace() {
         <Button size="sm" variant="ghost" onClick={toggleFocus} title={focus ? "Exit focus mode" : "Focus mode"}>
           {focus ? <Minimize2 /> : <Maximize2 />}
         </Button>
-        <Button size="sm" onClick={run} loading={busy}>
+        <Button size="sm" onClick={runDefault} loading={busy}>
           {!busy && <Play />} Run
         </Button>
       </div>
@@ -267,6 +302,7 @@ function Workspace() {
       <div className="flex gap-1 border-b p-1.5">
         {(
           [
+            ...(problemId ? ([["question", "Question", FileText]] as const) : []),
             ["run", "Run", Terminal],
             ["notes", "Notes", NotebookPen],
             ["history", "Mistakes", History],
@@ -284,7 +320,25 @@ function Workspace() {
       <div className="min-h-0 flex-1 overflow-y-auto p-4">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={tab} initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -8 }} transition={{ duration: 0.16 }}>
-            {tab === "run" && <RunPanel stdin={stdin} setStdin={setStdin} expected={expected} setExpected={setExpected} running={busy} result={result} onRun={run} />}
+            {tab === "question" && problem && (
+              <QuestionPanel
+                problem={problem}
+                data={statement}
+                loading={loadingStatement}
+                onChange={(r) => {
+                  setTests(null);
+                  void mutateStatement(r, { revalidate: false });
+                }}
+                onRunTests={runTests}
+                running={busy}
+              />
+            )}
+            {tab === "run" && (
+              <div className="space-y-4">
+                <RunPanel stdin={stdin} setStdin={setStdin} expected={expected} setExpected={setExpected} running={busy && !tests} result={result} onRun={run} />
+                {tests && examples && <TestResults run={tests} examples={examples} running={busy} />}
+              </div>
+            )}
             {tab === "notes" && problemId && (
               <div className="space-y-4">
                 <NoteComposer problemId={problemId} compact />
@@ -317,17 +371,17 @@ function Workspace() {
       {focus ? (
         <div className="fixed inset-0 z-50 flex flex-col gap-3 bg-background/95 p-3 backdrop-blur-xl sm:p-5">
           {header}
-          <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-[1fr_360px]">
-            {editorCard}
-            {side}
+          <div className={cn("grid min-h-0 flex-1 gap-3", problemId ? "grid-rows-2 lg:grid-cols-[2fr_3fr] lg:grid-rows-1" : "lg:grid-cols-[1fr_360px]")}>
+            {problemId ? side : editorCard}
+            {problemId ? editorCard : side}
           </div>
         </div>
       ) : (
         <div className="flex h-[calc(100dvh-5.5rem)] flex-col gap-3 pb-3">
           {header}
-          <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-[1fr_380px]">
-            {editorCard}
-            {side}
+          <div className={cn("grid min-h-0 flex-1 gap-3", problemId ? "grid-rows-2 lg:grid-cols-[2fr_3fr] lg:grid-rows-1" : "lg:grid-cols-[1fr_380px]")}>
+            {problemId ? side : editorCard}
+            {problemId ? editorCard : side}
           </div>
         </div>
       )}

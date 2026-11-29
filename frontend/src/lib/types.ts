@@ -199,3 +199,8 @@ export type BugHunt = { challenge_id: string; problem: RevisionProblem; language
 export type BugHuntCheck = { found: number; total: number; result: RevisionResult; bugs: { line: number; original: string; explanation: string; found: boolean }[] };
 export type FlashCard = { problem: RevisionProblem; options: TopicRef[] };
 export type FlashAnswer = { correct: boolean; patterns: TopicRef[] };
+
+/* ---------- statements ---------- */
+export type Example = { input: string; output: string };
+export type Statement = { body: string; examples: Example[]; source: "user" | "cses"; source_url: string | null };
+export type StatementResult = { statement: Statement | null; error: string | null };

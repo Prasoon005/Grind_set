@@ -48,7 +48,7 @@ Next.js frontend talks to a separate FastAPI backend over REST; PostgreSQL store
 - **Codeforces:** official public API (problems, tags, ratings, user submissions, contest list).
 - **LeetCode:** unofficial GraphQL endpoint, called from the backend only (problem metadata, user solved list). May break if LeetCode changes it.
 - **Coding Ninjas, GFG and others:** no API. Use curated seed lists (Striver A2Z, NeetCode 150, Love Babbar 450, saved as links) + add-by-link + the browser extension.
-- Store only title, link, tags, difficulty and platform, never full problem statements (platform terms).
+- The question bank stores only title, link, tags, difficulty and platform (platform terms). A statement and sample tests may be stored only when (a) the user pastes them for their own private use, or (b) the source is openly licensed and credited: CSES, CC BY-NC-SA 4.0 (so the app stays non-commercial while it shows them).
 
 **Suggested repo structure**
 
@@ -290,7 +290,7 @@ These rules apply to every module; give them to Claude Code along with this spec
 - Every API route is authenticated and scoped to the current user (no cross-user data leaks).
 - All AI calls go through services/ai_service.py so the provider (Gemini now, LangChain later) can be swapped in one place.
 - All external platform calls (LeetCode, Codeforces, Judge0) go through backend services, never directly from the browser.
-- Store problem metadata and links only, never copied problem statements.
+- Never scrape or copy problem statements from platforms. The only exceptions: text the user pastes (private to them) and openly licensed sources shown with credit (CSES).
 - Use Pydantic schemas for every request and response; validate all input.
 - Write tests for core logic: revision scheduling, Revise 2 weighting, XP calculation, auth.
 - Follow the UI spec (Section 4) for every screen: glass components, motion, reduced-motion support.

@@ -116,3 +116,25 @@ class AddProblemRequest(BaseModel):
         if len(v) < 2:
             raise ValueError("Title is too short")
         return v
+
+
+class Example(BaseModel):
+    input: str = Field(default="", max_length=20_000)
+    output: str = Field(default="", max_length=20_000)
+
+
+class StatementIn(BaseModel):
+    body: str = Field(min_length=1, max_length=50_000)
+    examples: list[Example] = Field(default_factory=list, max_length=10)
+
+
+class StatementOut(BaseModel):
+    body: str
+    examples: list[Example]
+    source: str
+    source_url: str | None
+
+
+class StatementResult(BaseModel):
+    statement: StatementOut | None
+    error: str | None = None

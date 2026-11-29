@@ -21,7 +21,7 @@ from app.models.practice import (
     MockContest,
     MockContestProblem,
 )
-from app.models.problem import Company, Problem, ProblemLink, ProblemTopic, SeedList, SeedListItem, Topic, problem_companies
+from app.models.problem import Company, Problem, ProblemLink, ProblemStatement, ProblemTopic, SeedList, SeedListItem, Topic, problem_companies
 from app.models.social import (
     Badge,
     ChatMessage,

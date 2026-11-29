@@ -3,7 +3,7 @@
 import { Cpu, MemoryStick, Play, TriangleAlert } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { Button } from "@/components/ui/button";
-import type { RunResult } from "@/lib/types";
+import type { Example, RunResult } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const MISTAKE_LABEL: Record<string, string> = {
@@ -99,6 +99,52 @@ export function Verdict({ result }: { result: RunResult }) {
       )}
       <p className="mt-2 font-mono text-[10px] text-muted-foreground">{result.language_name}</p>
     </motion.div>
+  );
+}
+
+export type TestRun = { index: number; total: number; results: RunResult[] };
+
+/** One row per sample test; failures open to show expected vs got. */
+export function TestResults({ run, examples, running }: { run: TestRun; examples: Example[]; running: boolean }) {
+  const passed = run.results.filter((r) => r.accepted).length;
+  const mistake = run.results.find((r) => r.mistake)?.mistake;
+  return (
+    <div className="space-y-2" role="status">
+      <p className="font-mono text-xs">
+        {running ? `running test ${run.index + 1} / ${run.total}...` : `${passed} / ${run.total} sample tests passed`}
+      </p>
+      {run.results.map((r, i) => (
+        <details key={r.submission_id} open={!r.accepted} className={cn("rounded-xl border px-3 py-2", r.accepted ? "border-string/40 bg-string/[0.07]" : "border-destructive/40 bg-destructive/[0.07]")}>
+          <summary className={cn("cursor-pointer font-mono text-xs font-semibold", r.accepted ? "text-string" : "text-destructive")}>
+            {r.accepted ? "✓" : "✗"} test {i + 1} · {r.status}
+            {r.time_ms != null && <span className="ml-2 font-normal text-muted-foreground">{r.time_ms} ms</span>}
+          </summary>
+          {(
+            [
+              ["input", examples[i]?.input],
+              ["expected", examples[i]?.output],
+              ["got", r.stdout],
+              ["error", r.compile_output || r.stderr],
+            ] as const
+          ).map(([label, text]) =>
+            text ? (
+              <div key={label}>
+                <p className="mb-1 mt-2 font-mono text-[11px] text-comment">{`// ${label}`}</p>
+                <pre className="max-h-32 overflow-auto whitespace-pre-wrap rounded-lg bg-foreground/[0.05] p-2 font-mono text-xs">{text}</pre>
+              </div>
+            ) : null,
+          )}
+        </details>
+      ))}
+      {mistake && (
+        <p className="rounded-xl bg-number/10 p-3 text-xs">
+          <span className="font-mono text-number">mistake journal · {MISTAKE_LABEL[mistake.category]}</span>
+          <br />
+          {mistake.description}
+        </p>
+      )}
+      {!running && passed < run.total && <p className="text-[11px] text-muted-foreground">If the question allows any valid answer, a different output can still be correct.</p>}
+    </div>
   );
 }
 

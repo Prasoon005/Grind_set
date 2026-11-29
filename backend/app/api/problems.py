@@ -19,12 +19,16 @@ from app.schemas.problem import (
     ResolveLinkRequest,
     ResolveLinkResponse,
     SeedListOut,
+    StatementIn,
+    StatementOut,
+    StatementResult,
     TierStat,
     TopicDetail,
     TopicNode,
     TopicRef,
 )
 from app.services import problem_service as svc
+from app.services import statement_service
 
 router = APIRouter(tags=["problems"])
 
@@ -172,3 +176,28 @@ def list_seed_lists(db: DB, user: CurrentUser) -> list[SeedListOut]:
     order = ["neetcode-150", "leetcode-75", "top-interview-150", "top-100-liked", "leetcode-problemset", "cses"]
     rows = sorted(rows, key=lambda r: (order.index(r[0].slug) if r[0].slug in order else len(order), r[0].name))
     return [SeedListOut(slug=s.slug, name=s.name, source_url=s.source_url, problem_count=n, solved=int(sv)) for s, n, sv in rows]
+
+
+# ---------------- statements ----------------
+def _statement_out(s) -> StatementOut:  # noqa: ANN001
+    return StatementOut(body=s.body, examples=s.examples, source=s.source, source_url=s.source_url)
+
+
+@router.get("/problems/{problem_id}/statement", response_model=StatementResult)
+@limiter.limit("60/minute")
+def get_statement(request: Request, problem_id: uuid.UUID, db: DB, user: CurrentUser) -> StatementResult:
+    found, error = statement_service.get_statement(db, user.id, problem_id)
+    return StatementResult(statement=_statement_out(found) if found else None, error=error)
+
+
+@router.put("/problems/{problem_id}/statement", response_model=StatementResult)
+def save_statement(problem_id: uuid.UUID, body: StatementIn, db: DB, user: CurrentUser) -> StatementResult:
+    row = statement_service.save_own(db, user.id, problem_id, body.body.strip(), [e.model_dump() for e in body.examples])
+    return StatementResult(statement=_statement_out(row))
+
+
+@router.delete("/problems/{problem_id}/statement", response_model=StatementResult)
+def delete_statement(problem_id: uuid.UUID, db: DB, user: CurrentUser) -> StatementResult:
+    statement_service.delete_own(db, user.id, problem_id)
+    found, error = statement_service.get_statement(db, user.id, problem_id)
+    return StatementResult(statement=_statement_out(found) if found else None, error=error)
