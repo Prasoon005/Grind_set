@@ -185,7 +185,7 @@ export function PlanView({ initialCompany }: { initialCompany: string | null }) 
           {plan.completed}/{plan.total} done · interview on {fmtDay(plan.interview_date)}
         </p>
       </GlassCard>
-      <ol className="space-y-2">
+      <ol className="grid grid-cols-1 items-start gap-2 lg:grid-cols-2 2xl:grid-cols-3">
         {plan.days.map((d) => (
           <DayCard key={d.day} day={d} today={plan.today} />
         ))}

@@ -20,7 +20,7 @@ import { formatDuration, useTrack } from "@/lib/tracking";
 import type { Company, Contest, ContestSummary, TopicNode } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
-import { ToolHeader } from "./shared";
+import { HowItWorks, ToolHeader } from "./shared";
 
 function Segmented<T extends number>({ label, options, value, onChange, suffix }: { label: string; options: T[]; value: T; onChange: (v: T) => void; suffix: string }) {
   return (
@@ -67,8 +67,8 @@ function Setup() {
   }
 
   return (
-    <>
-      <GlassCard className="relative z-10 mx-auto max-w-3xl space-y-5 p-6 sm:p-8">
+    <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <GlassCard className="relative z-10 space-y-5 p-6 sm:p-8">
         <h2 className="text-2xl font-semibold tracking-tight">Mock contest</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <Segmented label="duration" options={[45, 60, 90]} value={duration} onChange={setDuration} suffix="min" />
@@ -81,8 +81,11 @@ function Setup() {
           {!busy && <Play />} Start the clock
         </Button>
       </GlassCard>
+      {history && history.length === 0 && (
+        <HowItWorks steps={["Pick a length, a topic or a company.", "Solve on the platform or in the editor while the clock runs.", "Mark each one solved, or let account sync do it.", "Read your report, then upsolve what's left."]} />
+      )}
       {history && history.length > 0 && (
-        <GlassCard className="mx-auto max-w-3xl p-5">
+        <GlassCard className="p-5">
           <p className="mb-2 text-sm text-muted-foreground">Past contests</p>
           <ul>
             {history.map((h) => (
@@ -96,7 +99,7 @@ function Setup() {
           </ul>
         </GlassCard>
       )}
-    </>
+    </div>
   );
 }
 
@@ -147,7 +150,7 @@ function Running({ contest, onChange, refetch }: { contest: Contest; onChange: (
 
   const solved = contest.problems.filter((p) => p.solved).length;
   return (
-    <GlassCard className="mx-auto max-w-3xl space-y-5 p-5 sm:p-8">
+    <GlassCard className="space-y-5 p-5 sm:p-8">
       <div className="flex items-center gap-5">
         <ProgressRing value={left} total={contest.duration_minutes * 60} size={104} stroke={7} color={left < 300 ? "var(--destructive)" : "var(--primary)"}>
           <span className="font-mono text-lg font-semibold tabular-nums" role="timer">
@@ -161,7 +164,7 @@ function Running({ contest, onChange, refetch }: { contest: Contest; onChange: (
           </p>
         </div>
       </div>
-      <ol className="space-y-2">
+      <ol className="grid grid-cols-1 gap-3 xl:grid-cols-3">
         {contest.problems.map((p, i) => (
           <li key={p.problem.id} className={cn("rounded-2xl border p-4 transition-colors", p.solved ? "border-string/40 bg-string/[0.08]" : "border-[var(--glass-border)] bg-foreground/[0.03]")}>
             <div className="flex flex-wrap items-center gap-2">
@@ -204,7 +207,7 @@ function Report({ id }: { id: string }) {
   if (!c || !c.report) return <Skeleton className="mx-auto h-80 max-w-3xl rounded-3xl" />;
   const r = c.report;
   return (
-    <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="mx-auto max-w-3xl">
+    <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} >
       <GlassCard className="space-y-5 p-6 sm:p-8">
         <div className="flex items-center gap-4">
           <Trophy className="size-9 shrink-0 text-number" />

@@ -79,7 +79,7 @@ export default function AnalyticsPage() {
             </ul>
           )}
 
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
             <Card title="Topic strength">
               <Radar data={a.radar.map((t) => ({ label: t.name, short: SHORT[t.slug] ?? t.name, value: t.strength }))} />
               <p className="mt-2 text-xs text-muted-foreground">12 clean solves in a topic is full strength. Stuck, shaky or forgotten problems pull it down.</p>
@@ -87,13 +87,15 @@ export default function AnalyticsPage() {
             <Card title={`Solved per week · ${a.total_solved} in total`}>
               <Columns unit="solved" data={a.weekly.map((w) => ({ label: shortDate(w.week), full: `Week of ${shortDate(w.week)}`, value: w.solved }))} />
             </Card>
+            <div className="grid min-w-0 content-stretch gap-4 lg:col-span-2 lg:grid-cols-2 2xl:col-span-1 2xl:grid-cols-1">
             <Card title="By difficulty">
               {a.total_solved === 0 ? empty("solve something first.") : <Bars data={DIFF.filter(([k]) => k !== "unrated" || a.difficulty.unrated).map(([k, label, color]) => ({ label, value: a.difficulty[k] ?? 0, color }))} />}
             </Card>
             <Card title="By platform">
               {a.platforms.length === 0 ? empty("nothing to split yet.") : <Bars data={a.platforms.map((p) => ({ label: PLATFORMS[p.platform as Platform]?.label ?? p.platform, value: p.solved }))} />}
             </Card>
-            <Card title="Average solve time per topic" className="lg:col-span-2">
+            </div>
+            <Card title="Average solve time per topic" className="lg:col-span-2 2xl:col-span-3">
               {timed.length === 0 ? empty("use the solve timer and times show up here.") : <Bars data={timed.map((t) => ({ label: t.name, value: t.avg_minutes!, text: `${t.avg_minutes} min` }))} />}
             </Card>
           </div>

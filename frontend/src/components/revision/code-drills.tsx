@@ -38,7 +38,7 @@ function Picker({ drill }: { drill: Drill }) {
   return (
     <div className="space-y-5 pt-2">
       <SessionHeader title={title} right={`${data.length} solutions`} />
-      <GlassCard className="mx-auto max-w-3xl p-4 sm:p-6">
+      <GlassCard className="mx-auto max-w-5xl p-4 sm:p-6">
         <p className="mb-4 flex items-center gap-2 text-sm text-muted-foreground">
           <Icon className="size-4 text-primary" /> {lead}
         </p>
@@ -116,7 +116,7 @@ function FillBlanks({ problemId, onAgain }: { problemId: string; onAgain: () => 
   return (
     <div className="space-y-5 pt-2">
       <SessionHeader title={COPY.fill_blanks.title} right={formatDuration(seconds, true)} />
-      <GlassCard className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
+      <GlassCard className="mx-auto max-w-5xl space-y-4 p-4 sm:p-6">
         <h2 className="text-xl font-semibold tracking-tight">{data.problem.title}</h2>
         <form
           onSubmit={(e) => {
@@ -232,7 +232,7 @@ function Hunt({ problemId, onAgain }: { problemId: string; onAgain: () => void }
   return (
     <div className="space-y-5 pt-2">
       <SessionHeader title={COPY.bug_hunt.title} right={formatDuration(seconds, true)} />
-      <GlassCard className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
+      <GlassCard className="mx-auto max-w-5xl space-y-4 p-4 sm:p-6">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="text-xl font-semibold tracking-tight">{data.problem.title}</h2>
           <EngineBadge engine={data.engine} />

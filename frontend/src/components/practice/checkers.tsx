@@ -54,10 +54,11 @@ export function ExplainTool({ initial }: { initial: Picked }) {
   return (
     <div className="space-y-5 pt-2">
       <ToolHeader title="explain it" />
-      <GlassCard className="mx-auto max-w-3xl space-y-4 p-6 sm:p-8">
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
+      <GlassCard className="relative z-10 space-y-4 p-6 sm:p-8">
         <p className="text-sm text-muted-foreground">Describe your approach before coding. You&apos;ll learn whether it works, without being given code.</p>
         <ProblemPicker value={problem} onChange={setProblem} />
-        <textarea value={approach + (speech.interim ? ` ${speech.interim}` : "")} onChange={(e) => setApproach(e.target.value)} rows={6} maxLength={4000} aria-label="Your approach" placeholder="First I sort, then use two pointers... O(n log n)" className={fieldClass} />
+        <textarea value={approach + (speech.interim ? ` ${speech.interim}` : "")} onChange={(e) => setApproach(e.target.value)} rows={12} maxLength={4000} aria-label="Your approach" placeholder="First I sort, then use two pointers... O(n log n)" className={fieldClass} />
         <div className="flex flex-wrap items-center gap-2">
           {speech.supported && (
             <Button type="button" size="sm" variant={speech.listening ? "destructive" : "glass"} onClick={() => (speech.listening ? speech.stop() : speech.start())}>
@@ -68,7 +69,10 @@ export function ExplainTool({ initial }: { initial: Picked }) {
             {!busy && <MessageSquareQuote />} Check my approach
           </Button>
         </div>
+      </GlassCard>
+      <GlassCard className="min-h-64 p-6 sm:p-8">
         {busy && <InlineLoader label="reading your approach" />}
+        {!busy && !result && <p className="py-16 text-center font-mono text-sm text-muted-foreground">{"> the verdict shows up here."}</p>}
         {result && (
           <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={cn("space-y-2 rounded-2xl border p-4", VERDICT[result.verdict].className)} role="status">
             <p className="flex items-center gap-2 font-semibold">
@@ -86,6 +90,7 @@ export function ExplainTool({ initial }: { initial: Picked }) {
           </motion.div>
         )}
       </GlassCard>
+      </div>
     </div>
   );
 }
@@ -98,7 +103,8 @@ export function TleTool() {
   return (
     <div className="space-y-5 pt-2">
       <ToolHeader title="tle predictor" />
-      <GlassCard className="mx-auto max-w-3xl space-y-4 p-6 sm:p-8">
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
+      <GlassCard className="space-y-4 p-6 sm:p-8">
         <label className="block">
           <span className="mb-1.5 block font-mono text-[11px] text-comment">{"// constraints"}</span>
           <textarea value={constraints} onChange={(e) => setConstraints(e.target.value)} rows={3} maxLength={2000} placeholder={"1 <= n <= 2*10^5\n1 <= a_i <= 10^9"} className={`${fieldClass} font-mono`} />
@@ -111,6 +117,10 @@ export function TleTool() {
         >
           {!busy && <Gauge />} Predict
         </Button>
+      </GlassCard>
+      <GlassCard className="min-h-64 p-6 sm:p-8">
+        {busy && <InlineLoader label="estimating" />}
+        {!busy && !result && <p className="py-16 text-center font-mono text-sm text-muted-foreground">{"> the prediction shows up here."}</p>}
         {result && (
           <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-3" role="status">
             <div className="grid grid-cols-2 gap-2">
@@ -130,6 +140,7 @@ export function TleTool() {
           </motion.div>
         )}
       </GlassCard>
+      </div>
     </div>
   );
 }

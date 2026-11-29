@@ -137,8 +137,8 @@ export function DuelsTab({ withFriend }: { withFriend: string | null }) {
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-3">
-      <GlassCard className="relative z-10 space-y-3 p-5">
+    <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(360px,440px)_minmax(0,1fr)]">
+      <GlassCard className="relative z-10 space-y-3 p-5 xl:sticky xl:top-20">
         <h2 className="font-semibold tracking-tight">New duel</h2>
         <div className="flex flex-wrap items-center gap-2">
           <PopoverSelect className="min-w-48 flex-1" value={friend} onChange={setFriend} options={(friends?.friends ?? []).map((f) => ({ value: f.user.id, label: displayName(f.user) }))} placeholder="Pick a friend" searchable />
@@ -153,6 +153,7 @@ export function DuelsTab({ withFriend }: { withFriend: string | null }) {
         </div>
         <p className="text-xs text-muted-foreground">A problem neither of you has solved, 60 minutes, first to solve wins 30 XP.</p>
       </GlassCard>
+      <div className="min-w-0 space-y-3">
       {!duels ? (
         <Skeleton className="h-40 rounded-3xl" />
       ) : duels.length === 0 ? (
@@ -160,6 +161,7 @@ export function DuelsTab({ withFriend }: { withFriend: string | null }) {
       ) : (
         duels.map((d) => <Card key={d.id} duel={d} act={act} />)
       )}
+      </div>
     </div>
   );
 }

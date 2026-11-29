@@ -122,11 +122,15 @@ export function StressTool() {
   return (
     <div className="space-y-5 pt-2">
       <ToolHeader title="stress tester" />
-      <GlassCard className="mx-auto max-w-3xl space-y-4 p-5 sm:p-8">
+      <GlassCard className="p-5 sm:p-6">
+        <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-2">
+        <div className="min-w-0 space-y-4">
         <p className="text-sm text-muted-foreground">Random small inputs on your solution and a brute force. The first disagreement is your bug. Both programs read stdin and print the answer.</p>
         <CodeBox label="your solution" value={solution} onChange={setSolution} problemId={problem?.id} />
         <CodeBox label="brute force (simple but surely correct)" value={brute} onChange={setBrute} problemId={problem?.id} rows={7} />
 
+        </div>
+        <div className="min-w-0 space-y-4">
         <div className="space-y-2 rounded-2xl bg-foreground/[0.04] p-4">
           <p className="flex items-center gap-1.5 text-sm font-medium">
             <Sparkles className="size-4 text-keyword" /> Edge cases and generator
@@ -180,6 +184,8 @@ export function StressTool() {
           </div>
         )}
         {found && <CaseResult r={found.result} title={found.title} />}
+        </div>
+        </div>
       </GlassCard>
     </div>
   );

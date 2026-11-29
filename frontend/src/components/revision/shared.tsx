@@ -69,7 +69,7 @@ export function Waiting({ label }: { label: string }) {
   const phase = useLoadingPhase(true);
   if (phase === "none") return null;
   return (
-    <div className="mx-auto max-w-2xl space-y-3" role="status" aria-label={label}>
+    <div className="mx-auto max-w-5xl space-y-3" role="status" aria-label={label}>
       <Skeleton className="h-56 rounded-3xl" />
       {phase === "long" && <TipCard />}
     </div>
@@ -78,7 +78,7 @@ export function Waiting({ label }: { label: string }) {
 
 export function Problemo({ message }: { message: React.ReactNode }) {
   return (
-    <GlassCard className="mx-auto max-w-2xl p-8 text-center">
+    <GlassCard className="mx-auto max-w-5xl p-8 text-center">
       <p className="font-mono text-sm text-muted-foreground">
         <span className="text-function">&gt;</span> {message}
       </p>
@@ -93,7 +93,7 @@ export function Problemo({ message }: { message: React.ReactNode }) {
 
 export function SessionHeader({ title, right }: { title: string; right?: React.ReactNode }) {
   return (
-    <div className="mx-auto flex max-w-3xl items-center gap-3">
+    <div className="mx-auto flex max-w-5xl items-center gap-3">
       <Link href="/revise" className="grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground" aria-label="Back to revision">
         <ArrowLeft className="size-4" />
       </Link>

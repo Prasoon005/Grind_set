@@ -108,6 +108,11 @@ When a module ships, tick it here and bump `SHIPPED_MODULE` in `frontend/src/com
 - Presence: `social_service.presence` honours `invisible` / `show_activity`; clients may only send fixed activity keys.
 - Accents (`html[data-accent]`) unlock by level; `lib/personalise.ts` has ranks and daily quests (computed from real activity, no extra XP).
 
+## Layout rules
+
+- Pages use the full window width. Don't wrap screens in `max-w-3xl`; on wide screens use columns (filters/facts beside lists, input beside results). Focus screens (revision cards) may stay narrower.
+- Verify new screens at 1920, 1366 and 390 px.
+
 ## Commands
 
 ```bash

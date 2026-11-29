@@ -70,12 +70,12 @@ function SearchBox({ value, onChange }: { value: string; onChange: (v: string) =
   }, [local, value, onChange]);
 
   return (
-    <label className="glass flex h-10 flex-1 items-center gap-2 rounded-full px-4 focus-within:ring-4 focus-within:ring-primary/15">
+    <label className="glass flex h-10 flex-1 shrink-0 items-center gap-2 rounded-full px-4 focus-within:ring-4 focus-within:ring-primary/15">
       <Search className="size-4 text-muted-foreground" />
       <input
         value={local}
         onChange={(e) => setLocal(e.target.value)}
-        placeholder="Search by title, LeetCode # or Codeforces id (1520A)..."
+        placeholder="Title, LC # or CF id..."
         className="h-full w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground/60"
       />
       {local && (
@@ -95,6 +95,7 @@ export function FilterBar({
   platformCounts,
   hideSort = false,
   extra,
+  stacked = false,
 }: {
   filters: Filters;
   set: (p: Partial<Filters>) => void;
@@ -103,6 +104,8 @@ export function FilterBar({
   platformCounts?: Record<string, number>;
   hideSort?: boolean;
   extra?: React.ReactNode;
+  /** In a narrow side column from xl up. */
+  stacked?: boolean;
 }) {
   const { data: companies } = useApi<Company[]>("/companies");
   const { data: lists } = useApi<SeedList[]>("/lists");
@@ -112,11 +115,11 @@ export function FilterBar({
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-col gap-2 sm:flex-row">
+      <div className={cn("flex flex-col gap-2 sm:flex-row", stacked && "xl:flex-col")}>
         <SearchBox value={filters.q} onChange={(q) => set({ q })} />
         {!hideSort && (
           <PopoverSelect
-            className="sm:w-56"
+            className={cn("sm:w-56", stacked && "xl:w-full")}
             value={filters.sort}
             onChange={(v) => set({ sort: v ?? "ladder" })}
             options={SORT_OPTIONS}
@@ -154,7 +157,7 @@ export function FilterBar({
 
       <div className="flex flex-wrap items-center gap-2">
         <PopoverSelect
-          className="w-40"
+          className={cn("w-40", stacked && "xl:w-full")}
           value={filters.status}
           onChange={(v) => set({ status: v })}
           options={STATUS_OPTIONS}
@@ -162,7 +165,7 @@ export function FilterBar({
           icon={<CircleDot className="size-3.5 shrink-0" />}
         />
         <PopoverSelect
-          className="w-48"
+          className={cn("w-48", stacked && "xl:w-full")}
           value={filters.company}
           onChange={(v) => set({ company: v })}
           options={(companies ?? []).filter((c) => c.problem_count > 0).map((c) => ({ value: c.slug, label: c.name, hint: fmt.format(c.problem_count) }))}
@@ -171,7 +174,7 @@ export function FilterBar({
           icon={<Building2 className="size-3.5 shrink-0" />}
         />
         <PopoverSelect
-          className="w-44"
+          className={cn("w-44", stacked && "xl:w-full")}
           value={filters.list}
           onChange={(v) => set({ list: v })}
           options={(lists ?? []).map((l) => ({ value: l.slug, label: l.name, hint: String(l.problem_count) }))}

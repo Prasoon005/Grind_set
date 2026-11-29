@@ -145,9 +145,9 @@ export default function DashboardPage() {
 
       {show("quests") && s && <DailyQuests summary={s} />}
 
-      <motion.div variants={container} initial="hidden" animate="show" className="grid grid-cols-1 gap-4 md:grid-cols-3">
+      <motion.div variants={container} initial="hidden" animate="show" className="grid grid-flow-row-dense grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
         {noAccounts && (
-          <Widget title="Auto-track your solves" icon={Link2} className="md:col-span-3">
+          <Widget title="Auto-track your solves" icon={Link2} className="md:col-span-2 xl:col-span-4">
             <p className="mb-4 text-sm text-muted-foreground">
               Connect your accounts and every problem you solve on LeetCode or Codeforces gets ticked off here automatically.
             </p>
@@ -212,7 +212,7 @@ export default function DashboardPage() {
           <Widget
             title={`${plan.company_name ?? "Interview"} in ${plan.days_left} ${plan.days_left === 1 ? "day" : "days"}: today's plan`}
             icon={CalendarClock}
-            className="md:col-span-3"
+            className="md:col-span-2 xl:col-span-4"
             action={
               <Link href="/companies?view=plan" className="font-mono text-xs text-muted-foreground hover:text-foreground">
                 full plan →
@@ -224,7 +224,7 @@ export default function DashboardPage() {
         )}
 
         {show("activity") && (
-          <Widget title="Activity" icon={CalendarDays} className="md:col-span-3">
+          <Widget title="Activity" icon={CalendarDays} className="md:col-span-2 xl:col-span-3">
             {heat ? <Heatmap days={heat} todayIso={s?.today.day} /> : <Skeleton className="h-32 w-full rounded-xl" />}
           </Widget>
         )}
@@ -267,7 +267,7 @@ export default function DashboardPage() {
           <Widget
             title="Recent solves"
             icon={History}
-            className="md:col-span-2"
+            className="md:col-span-2 xl:col-span-1"
             action={
               <Link href="/problems?status=solved&sort=newest" className="font-mono text-xs text-muted-foreground hover:text-foreground">
                 all →
@@ -285,7 +285,7 @@ export default function DashboardPage() {
                     <button onClick={() => openProblem(r.id)} className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition-colors hover:bg-foreground/[0.05]">
                       <span className="size-2 shrink-0 rounded-full bg-string shadow-[0_0_8px_var(--syntax-string)]" />
                       <span className="flex-1 truncate text-sm">{r.title}</span>
-                      {r.confidence && <span className="hidden font-mono text-[11px] text-muted-foreground sm:inline">{CONFIDENCE.find((c) => c.value === r.confidence)?.label}</span>}
+                      {r.confidence && <span className="hidden font-mono text-[11px] text-muted-foreground sm:inline xl:hidden">{CONFIDENCE.find((c) => c.value === r.confidence)?.label}</span>}
                       <DifficultyBadge difficulty={r.difficulty} />
                       <span className="w-16 text-right font-mono text-[11px] text-muted-foreground">
                         {r.solved_at ? new Date(r.solved_at).toLocaleDateString(undefined, { day: "numeric", month: "short" }) : ""}
@@ -300,7 +300,7 @@ export default function DashboardPage() {
         )}
 
         {!noAccounts && accounts && show("accounts") && (
-          <Widget title="Connected accounts" icon={Link2} className="md:col-span-3">
+          <Widget title="Connected accounts" icon={Link2} className="md:col-span-2 xl:col-span-4">
             <ConnectedAccounts />
           </Widget>
         )}

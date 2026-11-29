@@ -140,7 +140,7 @@ function RecallCard({ item, mode, onDone }: { item: QueueItem; mode: RevisionMod
       animate={{ opacity: 1, x: 0, rotate: 0 }}
       exit={motionOn ? { opacity: 0, x: -80, rotate: -4 } : { opacity: 0 }}
       transition={{ type: "spring", stiffness: 280, damping: 30 }}
-      className="mx-auto max-w-3xl"
+      className="mx-auto max-w-5xl"
     >
       <GlassCard className="space-y-6 p-6 sm:p-8">
         <div className="flex items-start gap-4">
@@ -212,7 +212,7 @@ export function RecallSession({ mode, topic, problemId, onAgain }: { mode: Revis
             }}
           />
         ) : (
-          <motion.div key="summary" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="mx-auto max-w-3xl">
+          <motion.div key="summary" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="mx-auto max-w-5xl">
             <GlassCard className="space-y-5 p-6 sm:p-8">
               <h2 className="text-2xl font-semibold tracking-tight">
                 Session done. <span className="text-gradient">{done.filter((d) => d.result === "remembered").length}/{done.length} remembered.</span>

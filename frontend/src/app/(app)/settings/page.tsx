@@ -311,6 +311,8 @@ export default function SettingsPage() {
   return (
     <div className="space-y-4 pt-2">
       <h1 className="text-3xl font-semibold tracking-tight">Settings</h1>
+      {/* Cards flow into two columns on wide screens, so neither side is left empty. */}
+      <div className="gap-4 xl:columns-2 [&>*]:mb-4 [&>*]:break-inside-avoid">
       <ProfileSection user={user} />
       <Section title="Connected platforms" icon={Link2}>
         <ConnectedAccounts />
@@ -320,6 +322,7 @@ export default function SettingsPage() {
       <PrivacySection user={user} />
       <TotpSection user={user} />
       <PasswordSection />
+      </div>
     </div>
   );
 }

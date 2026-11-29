@@ -246,7 +246,7 @@ export function RoomWorkspace({ room, onRoom }: { room: Room; onRoom: (r: Room) 
         </div>
       )}
 
-      <div className={cn("flex min-h-0 flex-col", full ? "flex-1" : target ? "h-[44rem]" : "h-96")}>
+      <div className={cn("flex min-h-0 flex-col", full ? "flex-1" : target ? "h-[max(44rem,calc(100dvh-16rem))]" : "h-[max(24rem,calc(100dvh-24rem))]")}>
         {target && watching ? (
           full ? (
             <SplitPane storageKey="room" initial={50} left={mine} right={<Watching key={watching} roomId={room.id} memberId={watching} textSize={textSize} onClose={() => setWatching(null)} />} className="flex-1" />

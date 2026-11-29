@@ -105,7 +105,7 @@ export default function TopicsPage() {
   if (!user) return null;
 
   return (
-    <div className="space-y-8 pt-2">
+    <div className="space-y-5 pt-2">
       <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="font-mono text-xs text-comment">{"// question bank"}</p>
@@ -121,7 +121,7 @@ export default function TopicsPage() {
       </section>
 
       {lists && lists.length > 0 && (
-        <motion.section variants={container} initial="hidden" animate="show" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <motion.section variants={container} initial="hidden" animate="show" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
           {lists.map((l, i) => (
             <ListCard key={l.slug} list={l} index={i} />
           ))}
@@ -138,7 +138,7 @@ export default function TopicsPage() {
           phase === "none" ? (
             <div className="h-96" />
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
               {Array.from({ length: 9 }).map((_, i) => (
                 <div key={i} className="glass space-y-3 rounded-3xl p-5">
                   <div className="flex gap-4">
@@ -154,7 +154,7 @@ export default function TopicsPage() {
             </div>
           )
         ) : (
-          <motion.div variants={container} initial="hidden" animate="show" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <motion.div variants={container} initial="hidden" animate="show" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
             <AnimatePresence mode="popLayout">
               {shown.map((t) => (
                 <TopicCard key={t.slug} topic={t} index={topics.indexOf(t)} />

@@ -70,7 +70,7 @@ function Card({ card, onNext, last }: { card: FlashCard; onNext: (correct: boole
   );
 
   return (
-    <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.25 }} className="mx-auto max-w-3xl">
+    <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.25 }} className="mx-auto max-w-5xl">
       <GlassCard className="space-y-5 p-6 sm:p-8">
         <div className="h-1.5 overflow-hidden rounded-full bg-foreground/[0.07]" role="timer" aria-label={`${left} seconds left`}>
           <div
@@ -154,7 +154,7 @@ function Deck({ onAgain }: { onAgain: () => void }) {
             }}
           />
         ) : (
-          <motion.div key="score" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} className="mx-auto max-w-3xl">
+          <motion.div key="score" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} className="mx-auto max-w-5xl">
             <GlassCard className="space-y-4 p-8 text-center">
               <Zap className="mx-auto size-8 text-number" />
               <p className="font-mono text-5xl font-semibold">

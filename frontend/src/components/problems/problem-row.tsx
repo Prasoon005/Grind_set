@@ -32,7 +32,7 @@ export function ProblemRow({ problem, index, showTopics = false }: { problem: Pr
       exit={{ opacity: 0, scale: 0.98 }}
       transition={{ duration: 0.3, delay: Math.min(index % 30, 12) * 0.025, ease: [0.22, 1, 0.36, 1] }}
       onClick={() => open(problem)}
-      className="group relative flex cursor-pointer flex-col gap-2 rounded-2xl border border-transparent px-3 py-3 transition-colors duration-200 hover:border-[var(--glass-border)] hover:bg-foreground/[0.035] sm:flex-row sm:items-center sm:gap-4"
+      className="group relative flex cursor-pointer flex-col gap-2 min-w-0 rounded-2xl border border-transparent bg-foreground/[0.02] px-3 py-2.5 transition-colors duration-200 hover:border-[var(--glass-border)] hover:bg-foreground/[0.035] sm:flex-row sm:items-center sm:gap-4"
     >
       <div className="flex min-w-0 flex-1 items-center gap-3">
         <StatusControl problemId={problem.id} server={problem} />

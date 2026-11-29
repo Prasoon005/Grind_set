@@ -22,7 +22,7 @@ import type { Interview, InterviewSummary } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
 import { speak, useEnglishVoices, useSpeechRecognition } from "@/lib/voice";
-import { type Picked, ProblemPicker, ToolHeader } from "./shared";
+import { HowItWorks, type Picked, ProblemPicker, ToolHeader } from "./shared";
 
 const VERDICTS: Record<string, { label: string; className: string }> = {
   strong_hire: { label: "Strong hire", className: "text-string" },
@@ -56,8 +56,8 @@ function Lobby({ initial }: { initial: Picked }) {
   }
 
   return (
-    <>
-      <GlassCard className="mx-auto max-w-3xl space-y-4 p-6 sm:p-8">
+    <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <GlassCard className="relative z-10 space-y-4 p-6 sm:p-8">
         <h2 className="text-2xl font-semibold tracking-tight">AI interviewer</h2>
         <p className="text-sm text-muted-foreground">Asks for your approach before code, pushes with follow-ups, and gives a scorecard. Type or speak.</p>
         <ProblemPicker value={problem} onChange={setProblem} placeholder="Pick a problem, or leave empty for a random one" />
@@ -65,8 +65,11 @@ function Lobby({ initial }: { initial: Picked }) {
           {!busy && <Play />} {problem ? "Start interview" : "Surprise me"}
         </Button>
       </GlassCard>
+      {history && history.length === 0 && (
+        <HowItWorks steps={["The interviewer reads you a problem.", "Explain your approach before writing code.", "Answer the follow-ups by typing or speaking.", "End the interview to get your scorecard."]} />
+      )}
       {history && history.length > 0 && (
-        <GlassCard className="mx-auto max-w-3xl p-5">
+        <GlassCard className="p-5">
           <p className="mb-2 text-sm text-muted-foreground">Past interviews</p>
           <ul>
             {history.map((h) => (
@@ -82,7 +85,7 @@ function Lobby({ initial }: { initial: Picked }) {
           </ul>
         </GlassCard>
       )}
-    </>
+    </div>
   );
 }
 
@@ -377,7 +380,7 @@ function Room({ id }: { id: string }) {
   if (!session) return <Skeleton className="mx-auto h-96 max-w-3xl rounded-3xl" />;
   if (session.status === "active") return <Live session={session} onChange={(s) => mutate(s, { revalidate: false })} />;
   return (
-    <GlassCard className="mx-auto max-w-3xl space-y-4 p-5 sm:p-6">
+    <GlassCard className="space-y-4 p-5 sm:p-8">
       <div className="flex flex-wrap items-center gap-2">
         <ProblemTitle session={session} />
       </div>

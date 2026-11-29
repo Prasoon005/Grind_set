@@ -7,6 +7,7 @@ import { useLoadingPhase } from "@/lib/hooks";
 import { fmt, TIERS } from "@/lib/problem-meta";
 import type { Problem, ProblemPage, Tier } from "@/lib/types";
 import { useApiPages } from "@/lib/use-api";
+import { cn } from "@/lib/utils";
 import { ProblemRow, ProblemRowSkeleton } from "./problem-row";
 
 function groupByTier(items: Problem[]) {
@@ -117,7 +118,7 @@ export function ProblemList({
         {groups.map((g, gi) => (
           <section key={`${g.tier}-${gi}`}>
             {g.tier && <TierHeader tier={g.tier} count={tierCounts?.[g.tier]} />}
-            <ul className={ladder ? "space-y-0.5 pl-6" : "space-y-0.5"}>
+            <ul className={cn("grid grid-cols-1 gap-x-3 gap-y-0.5 min-[1700px]:grid-cols-2", ladder && "pl-6")}>
               <AnimatePresence initial={false}>
                 {g.items.map((p, i) => (
                   <ProblemRow key={p.id} problem={p} index={i} showTopics={showTopics} />

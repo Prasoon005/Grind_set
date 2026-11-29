@@ -106,7 +106,7 @@ export function ProgressTab() {
         {bosses.length === 0 ? (
           <p className="font-mono text-xs text-muted-foreground">{"> import the question bank to see bosses."}</p>
         ) : (
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
             {bosses.map((b, i) => (
               <Boss key={b.slug} badge={b} index={i} />
             ))}

@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { CodeEditor } from "@/components/editor/code-editor";
 import { DifficultyBadge } from "@/components/problems/badges";
 import { Button } from "@/components/ui/button";
+import { GlassCard } from "@/components/ui/glass-card";
 import { TextSizeControl, useTextSize } from "@/components/ui/split-pane";
 import type { EditorLang } from "@/lib/editor/snippets";
 import type { ProblemPage } from "@/lib/types";
@@ -18,7 +19,7 @@ export const fieldClass =
 
 export function ToolHeader({ title, right }: { title: string; right?: React.ReactNode }) {
   return (
-    <div className="mx-auto flex max-w-3xl items-center gap-3">
+    <div className="flex items-center gap-3">
       <Link href="/practice" className="grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground" aria-label="Back to practice">
         <ArrowLeft className="size-4" />
       </Link>
@@ -27,6 +28,22 @@ export function ToolHeader({ title, right }: { title: string; right?: React.Reac
       </h1>
       <span className="ml-auto font-mono text-xs text-muted-foreground">{right}</span>
     </div>
+  );
+}
+
+export function HowItWorks({ steps }: { steps: string[] }) {
+  return (
+    <GlassCard className="p-6">
+      <p className="mb-4 font-semibold tracking-tight">How it works</p>
+      <ol className="space-y-3">
+        {steps.map((step, i) => (
+          <li key={step} className="flex gap-3 text-sm">
+            <span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary/15 font-mono text-xs text-primary">{i + 1}</span>
+            <span className="text-muted-foreground">{step}</span>
+          </li>
+        ))}
+      </ol>
+    </GlassCard>
   );
 }
 

@@ -211,7 +211,7 @@ export function NoteCard({ note, showProblem = true }: { note: Note; showProblem
   }
 
   return (
-    <motion.article layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.98 }} className="glass rounded-3xl p-5 print:break-inside-avoid">
+    <motion.article layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.98 }} className="glass min-w-0 rounded-3xl p-5 print:break-inside-avoid">
       <header className="mb-3 flex flex-wrap items-center gap-2">
         {showProblem && note.problem_title && <h3 className="font-semibold tracking-tight">{note.problem_title}</h3>}
         {showProblem && !note.problem_title && <h3 className="font-semibold tracking-tight text-muted-foreground">General note</h3>}

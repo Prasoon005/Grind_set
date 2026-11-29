@@ -63,7 +63,7 @@ function NotesTab() {
           <span className="text-function">&gt;</span> no notes yet. Write one above, or open a problem in the editor → Notes.
         </p>
       ) : (
-        <div className="grid items-start gap-4 md:grid-cols-2 print:block print:space-y-4">
+        <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:grid-cols-3 print:block print:space-y-4">
           <AnimatePresence>
             {shown?.map((n) => (
               <NoteCard key={n.id} note={n} />
@@ -214,9 +214,9 @@ function NotesView() {
           Notes. <span className="text-gradient">Make each mistake only once.</span>
         </h1>
       </section>
-      <div className="flex gap-1 print:hidden">
+      <div className="flex gap-1 overflow-x-auto print:hidden">
         {TABS.map(([id, label, Icon]) => (
-          <button key={id} onClick={() => setTab(id)} className={cn("relative flex items-center gap-1.5 rounded-full px-4 py-2 text-sm transition-colors", tab === id ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground")}>
+          <button key={id} onClick={() => setTab(id)} className={cn("relative flex shrink-0 items-center gap-1.5 rounded-full px-3 py-2 text-sm transition-colors sm:px-4", tab === id ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground")}>
             {tab === id && <motion.span layoutId="notes-tab" className="absolute inset-0 rounded-full bg-primary shadow-[0_6px_24px_-6px_var(--primary)]" transition={{ type: "spring", stiffness: 450, damping: 36 }} />}
             <Icon className="relative size-4" />
             <span className="relative">{label}</span>

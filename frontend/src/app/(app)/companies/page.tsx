@@ -76,7 +76,7 @@ function Hub() {
       </div>
 
       {!shown ? (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6">
           {Array.from({ length: 9 }).map((_, i) => (
             <Skeleton key={i} className="h-28 rounded-3xl" />
           ))}
@@ -84,7 +84,7 @@ function Hub() {
       ) : shown.length === 0 ? (
         <p className="py-10 text-center font-mono text-sm text-muted-foreground">{"> no company matches."}</p>
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6">
           {shown.map((c, i) => (
             <motion.li key={c.slug} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 12) * 0.025 }}>
               <Link href={`/companies?c=${c.slug}`} className="block h-full rounded-3xl">
@@ -199,7 +199,9 @@ function Company({ slug }: { slug: string }) {
         <ArrowLeft className="size-3.5" /> companies
       </Link>
 
-      <GlassCard className="flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:p-8">
+      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(360px,420px)_minmax(0,1fr)]">
+      <div className="min-w-0 space-y-4">
+      <GlassCard className="flex flex-col gap-5 p-6 sm:flex-row sm:items-center">
         <Readiness value={c.readiness} size={128} />
         <div className="min-w-0 flex-1">
           <h1 className="text-3xl font-semibold tracking-tight">{c.name}</h1>
@@ -232,7 +234,7 @@ function Company({ slug }: { slug: string }) {
         </p>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_360px]">
+      <div className="space-y-4">
         <GlassCard className="p-5">
           <h2 className="mb-3 font-semibold tracking-tight">{practice ? "Topics in this set" : "What they ask"}</h2>
           <ul className="space-y-3">
@@ -275,10 +277,12 @@ function Company({ slug }: { slug: string }) {
         </div>
       </div>
 
-      <section className="space-y-2">
+      </div>
+      <section className="min-w-0 space-y-2">
         <h2 className="text-lg font-semibold tracking-tight">{practice ? "Practice set" : "Most asked first"}</h2>
         <ProblemList key={c.slug} path={`/company-prep/${c.slug}/questions`} ladder={false} showTopics />
       </section>
+      </div>
     </div>
   );
 }
@@ -291,7 +295,7 @@ function CompaniesView() {
 
   if (params.get("view") === "plan")
     return (
-      <div className="mx-auto max-w-3xl space-y-4 pt-2">
+      <div className="space-y-4 pt-2">
         <Link href={slug ? `/companies?c=${slug}` : "/companies"} className="inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground hover:text-foreground">
           <ArrowLeft className="size-3.5" /> {slug ?? "companies"}
         </Link>

@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { HeatDay } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -29,6 +29,17 @@ const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart
 export function Heatmap({ days, todayIso }: { days: HeatDay[]; todayIso?: string }) {
   const [hover, setHover] = useState<{ d: string; x: number; y: number; data?: HeatDay } | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+  // Squares grow or shrink so the year fills the card it sits in.
+  const [box, setBox] = useState(11);
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    const fit = () => setBox(Math.max(9, Math.min(22, Math.floor((el.clientWidth - 32) / WEEKS) - 3)));
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const { grid, months, total, activeDays } = useMemo(() => {
     const byDay = new Map(days.map((d) => [d.day, d]));
@@ -72,7 +83,7 @@ export function Heatmap({ days, todayIso }: { days: HeatDay[]; todayIso?: string
           <div className="grid grid-rows-[12px_repeat(7,minmax(0,1fr))] gap-[3px] pt-0 font-mono text-[9px] text-muted-foreground">
             <span />
             {DAY_LABELS.map((l, i) => (
-              <span key={i} className="flex h-[11px] items-center leading-none">
+              <span key={i} className="flex items-center leading-none" style={{ height: box }}>
                 {l}
               </span>
             ))}
@@ -80,7 +91,7 @@ export function Heatmap({ days, todayIso }: { days: HeatDay[]; todayIso?: string
           <div>
             <div className="relative mb-[3px] h-[12px] font-mono text-[9px] text-muted-foreground">
               {months.map((m) => (
-                <span key={`${m.col}-${m.label}`} className="absolute" style={{ left: m.col * 14 }}>
+                <span key={`${m.col}-${m.label}`} className="absolute" style={{ left: m.col * (box + 3) }}>
                   {m.label}
                 </span>
               ))}
@@ -104,7 +115,8 @@ export function Heatmap({ days, todayIso }: { days: HeatDay[]; todayIso?: string
                           const host = root.getBoundingClientRect();
                           setHover({ d: cell.date, x: r.left - host.left + r.width / 2, y: r.top - host.top, data: cell.data });
                         }}
-                        className={cn("size-[11px] rounded-[3px] transition-transform hover:scale-125", LEVEL_BG[level(n)], cell.date === todayIso && "ring-1 ring-foreground/40")}
+                        style={{ width: box, height: box }}
+                        className={cn("rounded-[3px] transition-transform hover:scale-125", LEVEL_BG[level(n)], cell.date === todayIso && "ring-1 ring-foreground/40")}
                       />
                     );
                   })}
