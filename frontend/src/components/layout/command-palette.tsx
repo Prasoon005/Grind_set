@@ -49,7 +49,10 @@ export function CommandPaletteProvider({ children }: { children: React.ReactNode
       {
         heading: "grind",
         items: [
-          { id: "revise2", label: "revise 2", hint: "2 random solved problems", soon: 5 },
+          { id: "revise2", label: "revise 2", hint: "2 random solved problems", run: () => router.push("/revise?mode=revise2") },
+          { id: "due", label: "revise due", hint: "spaced repetition", run: () => router.push("/revise?mode=spaced") },
+          { id: "flash", label: "pattern flash", hint: "30 seconds per problem", keywords: ["quiz"], run: () => router.push("/revise?mode=pattern_flash") },
+          { id: "bugs", label: "bug hunt", hint: "find planted bugs", run: () => router.push("/revise?mode=bug_hunt") },
           { id: "focus", label: "start focus", hint: "zen editor + pomodoro", run: () => router.push("/editor?focus=1") },
           { id: "note", label: "new note", hint: "Hinglish → structured note", keywords: ["voice"], run: () => router.push("/notes") },
           { id: "dp", label: "open dp", hint: "dynamic programming", run: () => router.push("/topics/dp") },

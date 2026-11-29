@@ -8,6 +8,7 @@ Every call is logged in ai_requests (also used for the per-user daily limit).
 
 import json
 import logging
+import random
 import re
 import time
 import uuid
@@ -91,12 +92,20 @@ def _gemini_json(prompt: str, schema: dict[str, Any], temperature: float = 0.4) 
 
 def _call(db: Session, user_id: uuid.UUID, kind: AiRequestKind, inp: dict, prompt: str, schema: dict, fallback, problem_id=None) -> tuple[dict, str]:  # noqa: ANN001
     """Runs Gemini (or the local fallback), logs it, returns (output, engine)."""
+    out, engine, _ = _run(db, user_id, kind, inp, prompt, schema, fallback, problem_id)
+    return out, engine
+
+
+def _run(db: Session, user_id: uuid.UUID, kind: AiRequestKind, inp: dict, prompt: str, schema: dict, fallback, problem_id=None, clean=None) -> tuple[dict, str, uuid.UUID]:  # noqa: ANN001
+    """Like _call, plus: `clean` validates the model output (raise AiUnavailable to fall back); also returns the log row id."""
     t0 = time.time()
     engine, err = "local", None
     if enabled():
         _check_quota(db, user_id)
         try:
             out = _gemini_json(prompt, schema)
+            if clean:
+                out = clean(out)
             engine = engine_name(_last_model)
         except AiUnavailable as e:
             log.warning("AI fallback (%s): %s", kind.value, e)
@@ -104,9 +113,10 @@ def _call(db: Session, user_id: uuid.UUID, kind: AiRequestKind, inp: dict, promp
             out = fallback()
     else:
         out = fallback()
-    db.add(AiRequest(user_id=user_id, kind=kind, problem_id=problem_id, input=inp, output=out, provider=engine, latency_ms=int((time.time() - t0) * 1000), error=err))
+    row = AiRequest(user_id=user_id, kind=kind, problem_id=problem_id, input=inp, output=out, provider=engine, latency_ms=int((time.time() - t0) * 1000), error=err)
+    db.add(row)
     db.commit()
-    return out, engine
+    return out, engine, row.id
 
 
 # =====================================================================
@@ -315,3 +325,104 @@ def classify_failure(db: Session, user_id: uuid.UUID, *, title: str | None, lang
     prompt = MISTAKE_PROMPT.format(title=title or "?", language=language, status=status_text, err=(err or "")[:1500], stdin=(stdin or "")[:500],
                                    expected=(expected or "")[:500], stdout=(stdout or "")[:500], code=code[:6000])
     return _call(db, user_id, AiRequestKind.mistake_classify, {"status": status_text, "language": language}, prompt, MISTAKE_SCHEMA, fallback, problem_id)
+
+
+# =====================================================================
+# Bug Hunt: plant 1-2 small bugs in the user's own solution
+# =====================================================================
+BUG_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "bugs": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "line": {"type": "integer", "description": "1-based line number to replace"},
+                    "buggy_line": {"type": "string", "description": "The whole replacement line"},
+                    "explanation": {"type": "string", "description": "One Hinglish sentence: why this breaks"},
+                },
+                "required": ["line", "buggy_line", "explanation"],
+            },
+        }
+    },
+    "required": ["bugs"],
+}
+BUG_PROMPT = """Plant exactly {count} subtle bug(s) in this correct {language} solution so a student can practise debugging.
+Each bug changes exactly ONE existing line (off-by-one, wrong comparison, wrong update, wrong initial value,
+missing edge-case handling). The code must still compile. Don't add comments that reveal the bug, don't rename
+things, don't change more than the one line per bug. Line numbers are shown before each line.
+
+Problem: {title}
+Code:
+{numbered}
+"""
+
+# (pattern, replacement, why) for the offline mutator; only the first match on a line is changed.
+_MUTATIONS: list[tuple[str, str, str]] = [
+    (r"<=", "<", "<= ki jagah < : last element chhoot jata hai."),
+    (r"(?<![<\-=])<(?![<=])(?=\s*[\w(])", "<=", "< ki jagah <= : ek step zyada (out of bounds)."),
+    (r">=", ">", ">= ki jagah > : equal wala case miss hota hai."),
+    (r"(?<![->=])>(?![>=])(?=\s*[\w(])", ">=", "> ki jagah >= : equal case galat side chala jata hai."),
+    (r"\+\s*1\b", "- 1", "+1 ulta ho gaya: index / count off by one."),
+    (r"-\s*1\b", "+ 1", "-1 ulta ho gaya: index / count off by one."),
+    (r"&&", "||", "dono conditions chahiye thi (AND), OR nahi."),
+    (r"\|\|", "&&", "koi ek condition kaafi thi (OR), AND nahi."),
+    (r"\band\b", "or", "dono conditions chahiye thi (and), or nahi."),
+    (r"\bor\b", "and", "koi ek condition kaafi thi (or), and nahi."),
+    (r"\bmax(?=\s*\()", "min", "max chahiye tha, min nahi."),
+    (r"\bmin(?=\s*\()", "max", "min chahiye tha, max nahi."),
+    (r"\+=", "-=", "add karna tha, subtract nahi."),
+    (r"\+\+", "--", "pointer / counter ulti direction me ja raha hai."),
+    (r"==", "!=", "equality check ulta ho gaya."),
+]
+
+
+def _local_bugs(code: str, count: int, rng: random.Random) -> dict:
+    options: list[tuple[int, str, str]] = []
+    for i, line in enumerate(code.splitlines(), start=1):
+        stripped = line.strip()
+        if not stripped or stripped.startswith(("#", "//", "/*", "*", "import ", "from ", "using ", "package ")):
+            continue
+        if re.search(r"\b(vector|map|set|pair|priority_queue|List|Map|Set|ArrayList|HashMap|unordered_\w+)\s*<", line):
+            continue  # generics: < > aren't comparisons
+        for pattern, repl, why in _MUTATIONS:
+            mutated, n = re.subn(pattern, repl, line, count=1)
+            if n:
+                options.append((i, mutated, why))
+    rng.shuffle(options)
+    bugs: list[dict] = []
+    for line, mutated, why in options:
+        if all(abs(line - b["line"]) > 1 for b in bugs):
+            bugs.append({"line": line, "buggy_line": mutated, "explanation": why})
+        if len(bugs) == count:
+            break
+    return {"bugs": bugs}
+
+
+def plant_bugs(db: Session, user_id: uuid.UUID, *, code: str, language: str, title: str, problem_id=None,  # noqa: ANN001
+               rng: random.Random | None = None) -> tuple[list[dict], str, uuid.UUID]:
+    """Returns (bugs, engine, request_id). Each bug: {line, buggy_line, explanation}. Empty if none could be planted."""
+    rng = rng or random.Random()
+    lines = code.splitlines()
+    count = 2 if len(lines) >= 18 else 1
+
+    def clean(out: dict) -> dict:
+        bugs: dict[int, dict] = {}
+        for b in out.get("bugs") or []:
+            n, new = b.get("line"), str(b.get("buggy_line") or "").strip()
+            if not isinstance(n, int) or not 1 <= n <= len(lines) or not new or "\n" in new or new == lines[n - 1].strip():
+                continue
+            indent = lines[n - 1][: len(lines[n - 1]) - len(lines[n - 1].lstrip())]
+            bugs[n] = {"line": n, "buggy_line": indent + new, "explanation": str(b.get("explanation") or "")[:400]}
+        if not bugs:
+            raise AiUnavailable("no usable bugs in response")
+        return {"bugs": [bugs[n] for n in sorted(bugs)][:2]}
+
+    numbered = "\n".join(f"{i}| {line}" for i, line in enumerate(lines, start=1))
+    out, engine, request_id = _run(
+        db, user_id, AiRequestKind.bug_hunt, {"language": language, "lines": len(lines)},
+        BUG_PROMPT.format(count=count, language=language, title=title, numbered=numbered[:8000]), BUG_SCHEMA,
+        lambda: _local_bugs(code, count, rng), problem_id, clean,
+    )
+    return sorted(out["bugs"], key=lambda b: b["line"]), engine, request_id

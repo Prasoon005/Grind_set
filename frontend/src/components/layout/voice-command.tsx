@@ -21,6 +21,7 @@ const PAGES: Record<string, string> = {
   problems: "/problems",
   editor: "/editor",
   notes: "/notes",
+  revise: "/revise",
   mistakes: "/notes",
   settings: "/settings",
 };
@@ -51,8 +52,10 @@ export function VoiceCommand() {
       setHeard(raw);
 
       if (/\brevise\b|\brevision\b/.test(t)) {
-        say("Revise mode arrives in module five. Opening problems you marked revise later.");
-        router.push("/problems?status=revise&sort=newest");
+        // "revise two" deals two problems; plain "revision" opens the hub.
+        const deal = /\b2\b/.test(t);
+        say(deal ? "Dealing two problems" : "Opening revision");
+        router.push(deal ? "/revise?mode=revise2" : "/revise");
         return;
       }
       if (/\b(start|shuru)\b.*\btimer\b|\btimer\b.*\b(start|shuru|chalu)\b/.test(t)) {

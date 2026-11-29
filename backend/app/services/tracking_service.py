@@ -6,11 +6,11 @@ produces correct streaks too.
 """
 
 import uuid
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import HTTPException, status
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -34,6 +34,16 @@ def user_tz(user: User) -> ZoneInfo:
 
 def local_day(user: User, at: datetime | None = None) -> date:
     return (as_utc(at) or utcnow()).astimezone(user_tz(user)).date()
+
+
+def due_cutoff(user: User) -> datetime:
+    """Anything scheduled up to the end of the user's local today is due today (returned in UTC)."""
+    return datetime.combine(local_day(user), time.max, tzinfo=user_tz(user)).astimezone(UTC)
+
+
+def due_clause(user: User):  # noqa: ANN201
+    """SQL condition on UserProblem: should be revised today."""
+    return or_(UserProblem.status == ProblemStatus.revise_later, UserProblem.next_review_at <= due_cutoff(user))
 
 
 def _activity(db: Session, user_id: uuid.UUID, day: date) -> ActivityDay:
@@ -256,7 +266,7 @@ def summary(db: Session, user: User) -> dict:
     ).all()
     total_seconds = db.scalar(select(func.coalesce(func.sum(UserProblem.total_time_seconds), 0)).where(UserProblem.user_id == user.id)) or 0
     due = db.scalar(
-        select(func.count()).where(UserProblem.user_id == user.id, UserProblem.next_review_at.is_not(None), UserProblem.next_review_at <= utcnow())
+        select(func.count()).where(UserProblem.user_id == user.id, due_clause(user))
     ) or 0
     return {
         "today": {"day": today, "solved": a.solved_count if a else 0, "revised": a.revised_count if a else 0, "minutes": a.minutes if a else 0},

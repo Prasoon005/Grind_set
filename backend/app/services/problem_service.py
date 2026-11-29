@@ -9,11 +9,11 @@ from fastapi import HTTPException, status
 from sqlalchemy import Select, and_, case, exists, func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
-from app.core.security import utcnow
-from app.models import Company, Problem, ProblemLink, ProblemTopic, SeedList, SeedListItem, Topic, UserProblem, problem_companies
+from app.models import Company, Problem, ProblemLink, ProblemTopic, SeedList, SeedListItem, Topic, User, UserProblem, problem_companies
 from app.models.enums import Difficulty, LadderTier, Platform, ProblemDomain, ProblemStatus
 from app.seed_data.topics import CF_TAG_MAP, LC_TAG_MAP
 from app.services import platforms
+from app.services.tracking_service import due_clause
 
 TREE_TAGS = {"tree", "binary-tree", "binary-search-tree", "trees"}
 
@@ -188,7 +188,7 @@ def build_problem_query(db: Session, user_id: uuid.UUID, f: ProblemFilters) -> t
         elif s == "unsolved":
             stmt = stmt.where(or_(up.status.is_(None), up.status != ProblemStatus.solved))
         elif s == "revise":
-            stmt = stmt.where(or_(up.status == ProblemStatus.revise_later, up.next_review_at <= utcnow()))
+            stmt = stmt.where(due_clause(db.get(User, user_id)))
         elif s in ("attempted", "stuck", "todo"):
             stmt = stmt.where(up.status == ProblemStatus(s))
     if f.q:

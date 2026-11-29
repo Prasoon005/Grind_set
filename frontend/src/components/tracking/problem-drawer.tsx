@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, CalendarClock, Clock, Code2, Lock, NotebookPen, Play, Repeat, Square, X } from "lucide-react";
+import { Brain, Building2, CalendarClock, Clock, Code2, Lock, NotebookPen, Play, Repeat, Square, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
@@ -34,7 +34,7 @@ function Stat({ icon: Icon, label, value }: { icon: React.ElementType; label: st
 
 const fmtDate = (s: string | null) => (s ? new Date(s).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "—");
 
-function DrawerBody({ problem }: { problem: Problem }) {
+function DrawerBody({ problem, onClose }: { problem: Problem; onClose: () => void }) {
   const { user } = useAuth();
   const { data: detail, mutate } = useApi<TrackState>(`/tracking/problems/${problem.id}`);
   const { status, confidence } = useProblemState(problem.id, { status: detail?.status ?? problem.status, confidence: detail?.confidence ?? problem.confidence });
@@ -98,6 +98,13 @@ function DrawerBody({ problem }: { problem: Problem }) {
               <NotebookPen /> Notes
             </Link>
           </Button>
+          {(status === "solved" || status === "revise_later") && (
+            <Button asChild size="sm" variant="glass">
+              <Link href={`/revise?mode=revise_only&problem=${problem.id}`} onClick={onClose}>
+                <Brain /> Revise
+              </Link>
+            </Button>
+          )}
         </div>
       </div>
 
@@ -260,7 +267,7 @@ export function ProblemDrawerProvider({ children }: { children: React.ReactNode 
               <button onClick={close} className="absolute right-4 top-4 z-10 rounded-full p-1.5 text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground" aria-label="Close">
                 <X className="size-4" />
               </button>
-              <DrawerBody key={problem.id} problem={problem} />
+              <DrawerBody key={problem.id} problem={problem} onClose={close} />
             </motion.aside>
           </>
         )}

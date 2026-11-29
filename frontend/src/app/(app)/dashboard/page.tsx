@@ -1,6 +1,6 @@
 "use client";
 
-import { Brain, CalendarDays, Clock, Flame, History, Link2, Target, Trophy } from "lucide-react";
+import { Brain, CalendarDays, Clock, Flame, History, Link2, Shuffle, Target, Trophy } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { DifficultyBadge } from "@/components/problems/badges";
@@ -8,6 +8,7 @@ import { AnimatedNumber, ProgressBar, ProgressRing } from "@/components/problems
 import { ConnectedAccounts } from "@/components/tracking/connected-accounts";
 import { Heatmap } from "@/components/tracking/heatmap";
 import { useProblemDrawer } from "@/components/tracking/problem-drawer";
+import { Button } from "@/components/ui/button";
 import { SpotlightCard } from "@/components/ui/glass-card";
 import { Skeleton } from "@/components/ui/loaders";
 import { api } from "@/lib/api";
@@ -146,7 +147,19 @@ export default function DashboardPage() {
           <p className="font-mono text-4xl font-semibold">
             <AnimatedNumber value={s?.due_for_revision ?? 0} />
           </p>
-          <p className="mt-1 text-xs text-muted-foreground">Solved problems come back after 1, 3, 7 and 21 days. Revise mode opens in Module 5.</p>
+          <p className="mt-1 text-xs text-muted-foreground">Solved problems come back after 1, 3, 7 and 21 days.</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button asChild size="sm">
+              <Link href="/revise?mode=revise2">
+                <Shuffle /> Revise 2
+              </Link>
+            </Button>
+            {(s?.due_for_revision ?? 0) > 0 && (
+              <Button asChild size="sm" variant="glass">
+                <Link href="/revise?mode=spaced">Clear due</Link>
+              </Button>
+            )}
+          </div>
         </Widget>
 
         <Widget title="Activity" icon={CalendarDays} className="md:col-span-3">

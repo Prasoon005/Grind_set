@@ -167,3 +167,35 @@ export type Note = {
 };
 export type CheatSheet = { topic_slug: string; topic_name: string; content_md: string; note_count: number; engine: string | null; updated_at: string };
 export type AiStatus = { enabled: boolean; engine: string; daily_limit: number; used_today: number };
+
+/* ---------- Module 5: revision ---------- */
+export type RevisionMode = "revise2" | "spaced" | "revise_only" | "topic" | "fill_blanks" | "bug_hunt" | "pattern_flash";
+export type RevisionResult = "remembered" | "partial" | "forgot";
+export type RevisionProblem = { id: string; title: string; difficulty: Difficulty | null; links: { platform: Platform; url: string }[] };
+export type QueueItem = { problem: RevisionProblem; reasons: string[]; confidence: number | null; last_solved_at: string | null; review_count: number; srs_stage: number };
+export type Reveal = {
+  notes: { id: string; raw_text: string; structured: Structured | null }[];
+  own_answer: string | null;
+  code: { code: string; language: Lang; source: "accepted" | "note" | "answer" } | null;
+  mistakes: string[];
+  topics: TopicRef[];
+};
+export type ReviewResult = { srs_stage: number; next_review_at: string | null; mastered: boolean; revised_today: number; streak: number };
+export type RevisionOverview = {
+  pool: number;
+  due: number;
+  mastered: number;
+  revised_today: number;
+  retention_30d: number | null;
+  reviews_30d: number;
+  upcoming: { day: string; count: number }[];
+  streak: number;
+  recent: { problem_id: string; title: string; mode: RevisionMode; result: RevisionResult; at: string }[];
+};
+export type CodeProblem = { problem: RevisionProblem; language: Lang; lines: number; source: string };
+export type BlanksChallenge = { problem: RevisionProblem; language: Lang; source: string; lines: (string | null)[]; blanks: number[] };
+export type BlanksCheck = { results: { line: number; expected: string; correct: boolean }[]; suggested: RevisionResult };
+export type BugHunt = { challenge_id: string; problem: RevisionProblem; language: Lang; code: string; bug_count: number; engine: string };
+export type BugHuntCheck = { found: number; total: number; result: RevisionResult; bugs: { line: number; original: string; explanation: string; found: boolean }[] };
+export type FlashCard = { problem: RevisionProblem; options: TopicRef[] };
+export type FlashAnswer = { correct: boolean; patterns: TopicRef[] };

@@ -9,7 +9,7 @@ Full-stack DSA practice + revision platform. **`SPEC.md` is the source of truth*
 - [x] Module 2: Tracking
 - [x] Module 3: Code editor
 - [x] Module 4: AI notes
-- [ ] Module 5: Revision engine
+- [x] Module 5: Revision engine
 - [ ] Module 6: Practice and interview
 - [ ] Module 7: Company prep
 - [ ] Module 8: Gamification and social
@@ -52,6 +52,15 @@ When a module ships, tick it here and bump `SHIPPED_MODULE` in `frontend/src/com
 - Code runs on Judge0 via `judge_service.py` (default: free public https://ce.judge0.com, no key). Failed runs on a problem are auto-classified into the mistake journal (deduped per verdict per 30 min).
 - **All AI goes through `ai_service.py`** (Gemini REST with JSON schema). Without `GEMINI_API_KEY` every AI feature uses a local heuristic and says "offline"; with a key, failures fall back automatically. Calls are logged in `ai_requests` (daily limit `AI_DAILY_LIMIT`).
 - Frontend: Monaco via `@monaco-editor/react` (`components/editor/*`; snippets + STL/Collections hover docs in `lib/editor/snippets.ts`; template vault registered as completions). Voice: `lib/voice.ts` (Web Speech API, Chrome/Edge) for voice notes and top-bar voice commands. Export PDF = print styles in `globals.css`.
+
+## Revision engine (Module 5)
+
+- `revision_service.py`: Revise 2 weighting (`pick_weight`), 1/3/7/21-day schedule (`schedule`; stage 4 = mastered), queues, fill-in-the-blanks, Bug Hunt, Pattern Flash. No new tables; every attempt is a `revision_logs` row.
+- "Due" means `due_clause` / `due_cutoff` in `tracking_service.py` (end of the user's local day, or marked revise later). Use it everywhere.
+- Recall modes (revise2, spaced, topic, revise_only, fill_blanks) move the schedule; Bug Hunt and Pattern Flash only log. Remembering before the due date doesn't advance. A problem counts once per day in `revised_count`.
+- Bug Hunt's answer key lives server-side in the `ai_requests` row (its id is the challenge id).
+- Frontend: `/revise?mode=...` (`components/revision/*`). Queue responses carry no topics, so the pattern isn't spoiled before recall.
+- Module 6 hints should increment `user_problems.hints_used`; the weighting already reads it.
 
 ## Commands
 

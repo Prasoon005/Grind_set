@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight } from "lucide-react";
+import { Brain, ChevronRight } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -10,6 +10,7 @@ import { FilterBar } from "@/components/problems/filter-bar";
 import { ProblemList } from "@/components/problems/problem-list";
 import { AnimatedNumber, ProgressBar, ProgressRing } from "@/components/problems/progress-ring";
 import { problemsPath, useFilters } from "@/components/problems/use-filters";
+import { Button } from "@/components/ui/button";
 import { GlassCard } from "@/components/ui/glass-card";
 import { Skeleton } from "@/components/ui/loaders";
 import { useAuth } from "@/lib/auth";
@@ -122,7 +123,16 @@ function TopicView() {
               })}
             </div>
           </div>
-          <AddProblemButton className="self-start md:self-center" />
+          <div className="flex flex-wrap items-center gap-2 self-start md:flex-col md:self-center">
+            <AddProblemButton />
+            {(shown?.solved ?? 0) > 0 && (
+              <Button asChild variant="glass" size="sm">
+                <Link href={`/revise?mode=topic&topic=${sub ?? slug}`}>
+                  <Brain /> Revise 5
+                </Link>
+              </Button>
+            )}
+          </div>
         </div>
       </GlassCard>
 
