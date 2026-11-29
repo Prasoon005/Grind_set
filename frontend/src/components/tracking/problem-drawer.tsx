@@ -4,6 +4,7 @@ import { Brain, Building2, CalendarClock, Clock, Code2, Lock, NotebookPen, Play,
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { Videos } from "@/components/analytics/videos";
 import { DifficultyBadge, PlatformLink } from "@/components/problems/badges";
 import { ShareButton } from "@/components/social/dialogs";
 import { Button } from "@/components/ui/button";
@@ -217,6 +218,8 @@ function DrawerBody({ problem, onClose }: { problem: Problem; onClose: () => voi
             )}
           </AnimatePresence>
         </section>
+
+        <Videos problemId={problem.id} />
 
         {/* topics + companies */}
         {problem.topics.length > 0 && (

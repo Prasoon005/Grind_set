@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 
 from app.core.db import SessionLocal
 from app.models import Company, Problem, ProblemLink, ProblemTopic, SeedList, SeedListItem, Topic, problem_companies
-from app.models.enums import CompanyTier, Platform
+from app.models.enums import CompanyTier, Platform, ProblemDomain
 from app.seed_data.neetcode150 import NEETCODE_150
 from app.seed_data.topics import COMPANIES, CSES_SECTION_MAP, LC_PLAN_GROUP_MAP, LC_STUDY_PLANS, TOPICS
 from app.services import platforms
@@ -121,6 +121,16 @@ def import_leetcode(db: Session, idx: TopicIndex) -> None:
     metas = platforms.fetch_leetcode_all()
     log(f"  {len(metas)} problems")
     upsert_metas(db, idx, metas)
+
+
+def mark_sql_problems(db: Session) -> None:
+    """LeetCode's database problems arrive with the main import; they belong to the SQL section, not DSA."""
+    rows = db.execute(select(Problem.id, Problem.tags).where(Problem.is_custom.is_(False), Problem.domain == ProblemDomain.dsa)).all()
+    ids = [pid for pid, tags in rows if "database" in (tags or [])]
+    for i in range(0, len(ids), 500):
+        db.execute(update(Problem).where(Problem.id.in_(ids[i:i + 500])).values(domain=ProblemDomain.sql))
+    db.commit()
+    log(f"sql: moved {len(ids)} database problems to the SQL section")
 
 
 def import_codeforces(db: Session, idx: TopicIndex) -> None:
@@ -325,7 +335,7 @@ def recompute_frequency(db: Session) -> None:
     log(f"frequency: {len(updates)} problems scored")
 
 
-STEPS = ["topics", "companies", "leetcode", "codeforces", "cses", "neetcode", "leetcode-lists", "company-tags", "lists", "frequency"]
+STEPS = ["topics", "companies", "leetcode", "sql", "codeforces", "cses", "neetcode", "leetcode-lists", "company-tags", "lists", "frequency"]
 
 
 def run(steps: list[str]) -> None:
@@ -338,6 +348,8 @@ def run(steps: list[str]) -> None:
         idx = TopicIndex(db)
         if "leetcode" in steps:
             import_leetcode(db, idx)
+        if "sql" in steps:
+            mark_sql_problems(db)
         if "codeforces" in steps:
             import_codeforces(db, idx)
         if "cses" in steps:

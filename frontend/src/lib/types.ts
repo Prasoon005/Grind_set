@@ -336,3 +336,29 @@ export type Duel = {
   won: boolean | null;
   created_at: string;
 };
+
+/* ---------- Module 9: analytics and extras ---------- */
+export type TopicStat = { slug: string; name: string; solved: number; strength: number; avg_minutes: number | null; timed: number };
+export type Analytics = {
+  total_solved: number;
+  topics: TopicStat[];
+  radar: TopicStat[];
+  difficulty: Record<string, number>;
+  platforms: { platform: string; solved: number }[];
+  weekly: { week: string; solved: number }[];
+  suggestions: { slug: string; name: string; text: string; reason: string }[];
+};
+export type ContestEvent = {
+  id: string;
+  platform: Platform;
+  name: string;
+  start_time: string;
+  duration_seconds: number;
+  url: string | null;
+  running: boolean;
+  remind_minutes: number | null;
+};
+export type Calendar = { upcoming: ContestEvent[]; past: ContestEvent[]; unavailable: string[] };
+export type UpsolveItem = { id: string; problem_id: string; title: string; difficulty: Difficulty | null; contest: string | null; done: boolean };
+export type VideoLink = { id: string; problem_id: string | null; url: string; title: string; timestamps: { t: number; label: string }[]; notes: string | null };
+export type GateQuestion = { id: string; year: number; paper: string; number: number; topic: string; marks: number; note: string | null; status: ProblemStatus };

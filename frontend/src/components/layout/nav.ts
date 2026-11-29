@@ -2,7 +2,9 @@ import {
   BarChart3,
   Brain,
   Building2,
+  CalendarDays,
   Code2,
+  Database,
   LayoutDashboard,
   Layers,
   ListChecks,
@@ -22,7 +24,7 @@ export type NavItem = {
 };
 
 /** Bump when a module ships so its nav item turns on. */
-export const SHIPPED_MODULE = 8;
+export const SHIPPED_MODULE = 9;
 
 export const NAV: NavItem[] = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, module: 0 },
@@ -35,6 +37,8 @@ export const NAV: NavItem[] = [
   { href: "/companies", label: "Companies", icon: Building2, module: 7 },
   { href: "/leagues", label: "Leagues", icon: Trophy, module: 8 },
   { href: "/analytics", label: "Analytics", icon: BarChart3, module: 9 },
+  { href: "/contests", label: "Contests", icon: CalendarDays, module: 9 },
+  { href: "/library", label: "SQL & GATE", icon: Database, module: 9 },
 ];
 
 export const NAV_FOOTER: NavItem[] = [{ href: "/settings", label: "Settings", icon: Settings, module: 0 }];

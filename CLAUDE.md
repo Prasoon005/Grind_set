@@ -13,7 +13,7 @@ Full-stack DSA practice + revision platform. **`SPEC.md` is the source of truth*
 - [x] Module 6: Practice and interview
 - [x] Module 7: Company prep
 - [x] Module 8: Gamification and social
-- [ ] Module 9: Analytics and extras
+- [x] Module 9: Analytics and extras
 - [ ] Module 10: Browser extension
 - [ ] Landing page + polish
 - [ ] Deploy
@@ -89,6 +89,14 @@ When a module ships, tick it here and bump `SHIPPED_MODULE` in `frontend/src/com
 - Custom problems can't be shared. Duel wins are self-reported (no access to platforms' judges).
 - `/api/ws` only sends `{type}` nudges (token as first message); clients also poll. In-process, so single server instance.
 - Feedback is stored in the `feedback` table (no admin screen yet).
+
+## Analytics and extras (Module 9)
+
+- `analytics_service.py` computes everything on read. Charts are hand-rolled single-series SVG/CSS (`components/analytics/charts.tsx`).
+- `contest_service.py`: calendar from Codeforces API, LeetCode GraphQL and CodeChef (refreshed hourly on read + every 6 h); email reminders every 5 min; upsolve list (auto for Codeforces via the linked handle).
+- Codeforces `contest.standings` rejects extra parameters: use `fetch_codeforces_contest_problems` (problemset API).
+- SQL problems are LeetCode `database`-tagged rows with `domain='sql'` (`python -m app.seed sql`, run after `leetcode`).
+- GATE: never write or copy exam questions. Users log questions (private custom problems, `domain='gate'`) against official papers; only link paper URLs you've verified.
 
 ## Commands
 

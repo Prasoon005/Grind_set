@@ -13,6 +13,7 @@ import io
 import re
 from dataclasses import dataclass, field
 from urllib.parse import urlparse
+from datetime import UTC, datetime, timedelta
 
 import httpx
 
@@ -238,27 +239,7 @@ def fetch_codeforces_all(max_rating: int = 2200) -> list[ProblemMeta]:
 
 
 def fetch_codeforces_one(contest_id: str, index: str) -> ProblemMeta | None:
-    r = httpx.get(
-        "https://codeforces.com/api/contest.standings",
-        params={"contestId": contest_id, "from": 1, "count": 1},
-        timeout=TIMEOUT,
-        headers={"user-agent": UA},
-    )
-    if r.status_code != 200 or r.json().get("status") != "OK":
-        return None
-    for p in r.json()["result"]["problems"]:
-        if p["index"].upper() == index.upper():
-            rating = p.get("rating")
-            return ProblemMeta(
-                title=p["name"],
-                platform=Platform.codeforces,
-                url=f"https://codeforces.com/problemset/problem/{contest_id}/{p['index']}",
-                external_id=f"{contest_id}{p['index']}",
-                difficulty=cf_difficulty(rating),
-                rating=rating,
-                tags=p.get("tags", []),
-            )
-    return None
+    return next((m for m in fetch_codeforces_contest_problems(contest_id) if m.external_id.upper() == f"{contest_id}{index}".upper()), None)
 
 
 # ---------------- CSES ----------------
@@ -310,3 +291,68 @@ def fetch_cses_task(task_id: str) -> str:
     r = httpx.get(cses_task_url(task_id), timeout=TIMEOUT, headers={"user-agent": UA})
     r.raise_for_status()
     return r.text
+
+
+# ---------------- contest calendar ----------------
+CONTEST_LOOKBACK = timedelta(days=14)
+
+
+def _get_json(url: str, **params) -> dict:  # noqa: ANN003
+    r = httpx.get(url, params=params or None, timeout=httpx.Timeout(20.0, connect=8.0), headers={"user-agent": UA})
+    r.raise_for_status()
+    return r.json()
+
+
+def fetch_codeforces_contests() -> list[dict]:
+    cutoff = datetime.now(UTC) - CONTEST_LOOKBACK
+    out = []
+    for c in _get_json("https://codeforces.com/api/contest.list")["result"]:
+        if "startTimeSeconds" not in c:
+            continue
+        start = datetime.fromtimestamp(c["startTimeSeconds"], UTC)
+        if start >= cutoff:
+            page = "contests" if c.get("phase") == "BEFORE" else "contest"
+            out.append({"external_id": str(c["id"]), "name": c["name"], "start": start, "duration": c["durationSeconds"],
+                        "url": f"https://codeforces.com/{page}/{c['id']}"})
+    return out
+
+
+def fetch_leetcode_contests() -> list[dict]:
+    """The next weekly and biweekly contests."""
+    r = httpx.post(LC_GRAPHQL, json={"query": "{ topTwoContests { title titleSlug startTime duration } }"},
+                   headers={**_LC_HEADERS, "referer": "https://leetcode.com/contest/"}, timeout=httpx.Timeout(20.0, connect=8.0))
+    r.raise_for_status()
+    return [
+        {"external_id": c["titleSlug"], "name": c["title"], "start": datetime.fromtimestamp(c["startTime"], UTC),
+         "duration": c["duration"], "url": f"https://leetcode.com/contest/{c['titleSlug']}/"}
+        for c in r.json()["data"]["topTwoContests"]
+    ]
+
+
+def fetch_codechef_contests() -> list[dict]:
+    data = _get_json("https://www.codechef.com/api/list/contests/all")
+    out = []
+    for c in [*data.get("present_contests", []), *data.get("future_contests", [])]:
+        out.append({"external_id": c["contest_code"], "name": c["contest_name"],
+                    "start": datetime.fromisoformat(c["contest_start_date_iso"]).astimezone(UTC),
+                    "duration": int(c["contest_duration"]) * 60, "url": f"https://www.codechef.com/{c['contest_code']}"})
+    return out
+
+
+def fetch_codeforces_contest_problems(contest_id: str) -> list[ProblemMeta]:
+    """One contest's problems, from the public problemset (contest.standings no longer allows small requests)."""
+    out = []
+    for p in _get_json("https://codeforces.com/api/problemset.problems")["result"]["problems"]:
+        if str(p.get("contestId")) != str(contest_id):
+            continue
+        rating = p.get("rating")
+        out.append(ProblemMeta(title=p["name"], platform=Platform.codeforces,
+                               url=f"https://codeforces.com/problemset/problem/{contest_id}/{p['index']}",
+                               external_id=f"{contest_id}{p['index']}", difficulty=cf_difficulty(rating), rating=rating, tags=p.get("tags", [])))
+    return sorted(out, key=lambda m: m.external_id)
+
+
+def fetch_codeforces_accepted(contest_id: str, handle: str) -> set[str]:
+    """External ids (e.g. "1520A") the handle has solved in that contest, during or after it."""
+    data = _get_json("https://codeforces.com/api/contest.status", contestId=contest_id, handle=handle)
+    return {f"{contest_id}{s['problem']['index']}" for s in data["result"] if s.get("verdict") == "OK"}

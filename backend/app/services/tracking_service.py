@@ -52,6 +52,7 @@ def _activity(db: Session, user_id: uuid.UUID, day: date) -> ActivityDay:
     if row is None:
         row = ActivityDay(user_id=user_id, day=day, solved_count=0, revised_count=0, minutes=0, xp_earned=0, freeze_used=False)
         db.add(row)
+        db.flush()  # sessions don't autoflush: a second change today must find this row, not add another
     return row
 
 

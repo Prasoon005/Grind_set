@@ -10,7 +10,7 @@ from sqlalchemy.orm import selectinload
 from app.api.deps import DB, CurrentUser
 from app.core.rate_limit import limiter
 from app.models import Company, Problem, ProblemLink, ProblemTopic, SeedList, SeedListItem, Topic, UserProblem, problem_companies
-from app.models.enums import Difficulty, LadderTier, Platform, ProblemStatus
+from app.models.enums import Difficulty, LadderTier, Platform, ProblemDomain, ProblemStatus
 from app.schemas.problem import (
     AddProblemRequest,
     CompanyOut,
@@ -110,13 +110,14 @@ def list_problems(
     status_: Annotated[Literal["solved", "unsolved", "attempted", "stuck", "revise", "todo"] | None, Query(alias="status")] = None,
     q: Annotated[str | None, Query(max_length=100)] = None,
     free: bool = False,
+    domain: ProblemDomain = ProblemDomain.dsa,
     sort: Literal["ladder", "frequency", "difficulty", "title", "newest"] = "ladder",
     page: Annotated[int, Query(ge=1, le=1000)] = 1,
     page_size: Annotated[int, Query(ge=1, le=100)] = 30,
 ) -> ProblemPage:
     f = svc.ProblemFilters(
         topic=topic, difficulty=difficulty, platform=platform, company=company, seed_list=list_,
-        status=status_, q=q, free_only=free, sort=sort, page=page, page_size=page_size,
+        status=status_, q=q, free_only=free, domain=domain, sort=sort, page=page, page_size=page_size,
     )
     items, total = svc.list_problems(db, user.id, f)
     return ProblemPage(items=[ProblemOut(**i) for i in items], total=total, page=page, page_size=page_size)

@@ -5,6 +5,7 @@ import { motion } from "motion/react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Suspense } from "react";
+import { Videos } from "@/components/analytics/videos";
 import { AddProblemButton } from "@/components/problems/add-problem";
 import { FilterBar } from "@/components/problems/filter-bar";
 import { ProblemList } from "@/components/problems/problem-list";
@@ -152,6 +153,10 @@ function TopicView() {
             ))}
           </div>
         ))}
+
+      <GlassCard className="px-5 py-3">
+        <Videos key={sub ?? slug} topicSlug={sub ?? slug} />
+      </GlassCard>
 
       <FilterBar filters={filters} set={set} clear={clear} activeCount={activeCount} platformCounts={shown?.platforms} />
 
