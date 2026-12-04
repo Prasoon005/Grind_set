@@ -1,78 +1,278 @@
 # Grindset
 
-> Grind smart. Practise DSA problems from every major platform, track your progress, and revise until the concepts stick.
+**Grind smart.** One place to practise data structures and algorithms, track what you solve, and keep revising it until you actually remember it.
 
-**Status:** Modules 0-4 are done (foundation, question bank, tracking, code editor, AI notes). See `CLAUDE.md` for build progress and `SPEC.md` for the full v1 spec.
+Most practice sites count how many problems you have solved. Grindset cares about whether you still remember them three weeks later. It gathers problems from LeetCode, Codeforces, CSES, GeeksforGeeks and more, tracks your progress across all of them, and brings solved problems back for revision on a 1, 3, 7 and 21 day schedule, leaning towards the ones you found hard.
 
-## Stack
+---
 
-Next.js 16 · TypeScript · Tailwind v4 · motion · cmdk on the frontend. FastAPI · SQLAlchemy · Alembic · PostgreSQL on the backend. JWT auth with email OTP and optional TOTP.
+## Contents
 
-## Run locally
+- [What you can do with it](#what-you-can-do-with-it)
+- [How it works](#how-it-works)
+- [Tech stack](#tech-stack)
+- [Run it on your computer](#run-it-on-your-computer)
+- [Environment variables](#environment-variables)
+- [Project structure](#project-structure)
+- [Tests and checks](#tests-and-checks)
+- [Design](#design)
+- [Data and licences](#data-and-licences)
+- [Roadmap](#roadmap)
 
-Prerequisites: Node 22+, Python 3.12+, Docker.
+---
+
+## What you can do with it
+
+### Practise
+- **Question bank of about 12,000 problems**: all of LeetCode, Codeforces up to rating 2200, and the CSES problem set. Only titles, links, tags and difficulty are stored; you solve problems on the original platform.
+- **18 topics and 26 sub-patterns**, each laid out as a ladder from easy to hard. Dynamic programming, for example, is split into 1D, grid, knapsack, LIS, strings, partition, trees and bitmask.
+- **Curated lists**: NeetCode 150, LeetCode 75, Top Interview 150, Top 100 Liked, the free LeetCode problem set and CSES. You can add more lists as JSON files.
+- **Filters** by difficulty, platform, company, list and status, plus search by title or problem number.
+- **Add any problem by pasting its link** (9 platforms). If the same problem already exists from another site, the link is merged into it instead of creating a duplicate.
+
+### Track
+- Mark each problem as solved, attempted, stuck or "revise later", and rate how confident you felt.
+- A solve timer that follows you between pages, a daily goal, a streak and a year-long activity heatmap.
+- **Connect your LeetCode or Codeforces account** and your solves are ticked off automatically. Codeforces imports your full history; LeetCode syncs recent solves when you return to the tab, on demand, and every 4 hours.
+
+### Code
+- A built-in code editor (C++, Java, Python) with snippets, hover help for the standard library, and a template vault (DSU, segment tree, Dijkstra and more).
+- Run code against your own input or sample tests through Judge0. Failed runs are sorted into a **mistake journal** automatically.
+- Solve replay, focus mode and a Pomodoro timer.
+
+### Notes
+- Write or speak a rough note and it is turned into a clean one: the key idea, the approach, the traps to avoid, the complexity and similar problems.
+- Topic cheat sheets, a searchable notes library and PDF export.
+- AI features use Google Gemini's free tier when a key is set. Without a key, everything still works using a local fallback.
+
+### Revise
+- **Revise 2**: one button deals two old problems, weighted towards the ones you were unsure about, needed hints for, or have not seen in a while.
+- **Spaced repetition** on a 1 / 3 / 7 / 21 day schedule, until a problem is marked mastered.
+- Topic revision, fill-in-the-blanks on your own code, **Bug Hunt** (find the planted bugs) and **Pattern Flash** (name the pattern in 30 seconds).
+
+### Prepare for interviews
+- Mock contests, hints that never give away code, an AI interviewer with voice, a "will my approach work?" checker, a time-limit predictor and a stress tester that compares your solution with a brute force.
+- **Company prep** for 30+ companies: their most asked questions, a readiness score and a day-by-day plan up to your interview date.
+
+### Study with friends
+- Friends, chat, duels and weekly leagues with XP, ranks, daily quests and badges. XP is earned from real learning, not from clicking around.
+- **Focus Rooms**: study together with a shared timer, calm synthesised music, optional live code sharing and "sealed approaches", where everyone writes their idea privately and all are revealed at once.
+
+### Extras
+- Analytics on your strengths and weak topics, a contest calendar (Codeforces, LeetCode, CodeChef) with email reminders, an upsolve list, SQL practice and a space to log GATE questions against official papers.
+- Command palette (Ctrl/Cmd + K), voice commands, light and dark themes, a guided first-run tour, and a Motion setting that turns all animation off.
+
+---
+
+## How it works
+
+```
+ Browser (Next.js on :3000)
+        |
+        |  REST + JSON, access token in memory, refresh token in an httpOnly cookie
+        v
+ FastAPI backend (:8000) ----> Judge0 (runs code)
+        |                 ----> Gemini (AI notes, hints, interviewer)
+        |                 ----> LeetCode GraphQL, Codeforces API (problems, syncing)
+        |                 ----> SMTP or Resend (sign-up codes, reminders)
+        v
+ PostgreSQL
+```
+
+- The frontend never calls LeetCode, Codeforces, Judge0 or Gemini directly. Every outside call goes through a backend service, so keys stay on the server.
+- Every API route checks the signed-in user and only returns that user's data. The social features are the one deliberate exception, and they only expose public profile fields between friends.
+- Background jobs (APScheduler) sync platform accounts, refresh the contest calendar and send reminders.
+
+---
+
+## Tech stack
+
+| Part | Tools |
+|---|---|
+| Frontend | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4 |
+| Motion and visuals | motion, Paper Shaders (WebGL backgrounds), Lenis smooth scroll |
+| Editor and UI | Monaco editor, cmdk command palette, Sonner toasts, SWR |
+| Backend | FastAPI, SQLAlchemy 2, Alembic, Pydantic |
+| Database | PostgreSQL 16 (SQLite in memory for tests) |
+| Auth | JWT access and refresh tokens, email codes, optional authenticator app (TOTP) |
+| Services | Judge0 for running code, Google Gemini for AI, SMTP or Resend for email |
+
+Everything runs on free tiers.
+
+---
+
+## Run it on your computer
+
+### What you need
+- [Node.js](https://nodejs.org) 22 or newer
+- [Python](https://www.python.org) 3.12 or newer
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (for the local database)
+
+### 1. Get the code
 
 ```bash
-# 1. Database
-docker compose up -d
+git clone https://github.com/Prasoon005/Grind_set.git
+cd Grind_set
+```
 
-# 2. Backend (http://localhost:8000, docs at /docs)
+### 2. Start the database
+
+```bash
+docker compose up -d
+```
+
+This starts PostgreSQL on `localhost:5432` (user, password and database are all `grindset`).
+
+### 3. Start the backend
+
+```bash
 cd backend
 python -m venv .venv
-.venv/Scripts/pip install -r requirements.txt     # macOS/Linux: .venv/bin/pip
-cp .env.example .env                              # then set SECRET_KEY
-.venv/Scripts/alembic upgrade head
-.venv/Scripts/python -m app.seed                  # import the question bank (~1-2 min)
-.venv/Scripts/uvicorn app.main:app --port 8000
 
-# 3. Frontend (http://localhost:3000)
+# Windows
+.venv\Scripts\pip install -r requirements.txt
+# macOS / Linux
+.venv/bin/pip install -r requirements.txt
+
+cp .env.example .env        # then open .env and set SECRET_KEY (see below)
+```
+
+Then, using `.venv\Scripts\` on Windows or `.venv/bin/` on macOS and Linux:
+
+```bash
+.venv/Scripts/alembic upgrade head          # create the tables
+.venv/Scripts/python -m app.seed            # import the question bank (about 1-2 minutes)
+.venv/Scripts/uvicorn app.main:app --port 8000
+```
+
+The API is now at http://localhost:8000, with interactive docs at http://localhost:8000/docs.
+
+To re-import only some parts of the question bank, name the steps, for example `python -m app.seed neetcode lists`.
+
+### 4. Start the frontend
+
+In a second terminal:
+
+```bash
 cd frontend
 npm install
 cp .env.example .env.local
 npm run dev
 ```
 
-In development, signup OTP codes print in the backend terminal. Set `RESEND_API_KEY` to send real emails.
+Open http://localhost:3000 and sign up.
 
-## Tests
+> **No email set up?** That is fine for local use. The sign-up code is printed in the backend terminal instead of being emailed.
 
-```bash
-cd backend && .venv/Scripts/python -m pytest -q
-cd frontend && npx tsc --noEmit && npx eslint src
+### Common problems
+
+| Problem | Fix |
+|---|---|
+| A change to CSS or a component does not show up | Stop `npm run dev`, delete `frontend/.next`, start it again. File watching can be unreliable in synced folders such as OneDrive. |
+| `npm install` hangs | Run it with `NODE_OPTIONS=--dns-result-order=ipv4first`. |
+| The app keeps sending you back to the login page | The backend has stopped. Start `uvicorn` again. |
+| `uvicorn --reload` freezes on Windows | Run without `--reload` and restart the backend after changes. |
+
+---
+
+## Environment variables
+
+Copy the example files and fill in what you need. **Never commit `.env` or `.env.local`**: both are in `.gitignore`.
+
+### `backend/.env`
+
+| Variable | Required | What it is |
+|---|---|---|
+| `DATABASE_URL` | Yes | PostgreSQL connection string. The example points at the Docker database. |
+| `SECRET_KEY` | Yes | Signs login tokens. Generate one with `python -c "import secrets; print(secrets.token_urlsafe(48))"`. |
+| `FRONTEND_ORIGIN` | No | Where the frontend runs. Defaults to `http://localhost:3000`; set it to your real site address in production. |
+| `GEMINI_API_KEY` | No | Free key from [Google AI Studio](https://aistudio.google.com/apikey). Without it, AI features use the offline fallback. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | No | Send real emails through Gmail (app password) or Brevo. |
+| `RESEND_API_KEY`, `EMAIL_FROM` | No | Send real emails through Resend instead. |
+| `JUDGE0_URL` | No | Defaults to the free public Judge0 at https://ce.judge0.com. |
+| `COOKIE_SECURE`, `COOKIE_SAMESITE` | Production | Needed when the frontend and API are on different domains. |
+
+### `frontend/.env.local`
+
+| Variable | What it is |
+|---|---|
+| `NEXT_PUBLIC_API_URL` | Address of the backend API, e.g. `http://localhost:8000/api`. |
+
+---
+
+## Project structure
+
+```
+Grind_set/
+├── backend/
+│   ├── app/
+│   │   ├── api/          Routes (auth, problems, tracking, revision, practice, social, rooms...)
+│   │   ├── services/     Business logic (revision schedule, sync, AI, judge, XP, contests...)
+│   │   ├── models/       Database tables (SQLAlchemy)
+│   │   ├── schemas/      Request and response shapes (Pydantic)
+│   │   ├── core/         Settings, database, security, scheduler, rate limits
+│   │   ├── seed_data/    Topics, companies and curated lists
+│   │   └── seed.py       Question bank importer
+│   ├── alembic/          Database migrations
+│   └── tests/            113 tests (pytest)
+├── frontend/
+│   └── src/
+│       ├── app/          Pages: landing, sign-in screens, and the app (dashboard, topics,
+│       │                 problems, editor, notes, revise, practice, companies, rooms,
+│       │                 leagues, analytics, contests, library, settings)
+│       ├── components/   UI by feature, plus shared pieces in components/ui
+│       └── lib/          API client, auth, data hooks, tracking, voice, sound
+├── docker-compose.yml    Local PostgreSQL
+├── SPEC.md               Full product specification
+└── PRODUCT.md            Who it is for and the design principles
 ```
 
-## What Modules 3 and 4 include
+---
 
-- Monaco editor (C++ / Java / Python) with DSA snippets (`pq` → min-heap, `um` → unordered_map, `bs` → binary search on answer, ...), hover help with STL / Collections / Python complexity, and Ctrl+Enter to run.
-- Run with custom input (and optional expected output) on Judge0; verdict card with time and memory.
-- Template vault (DSU, segment tree, Dijkstra, BFS on grid, trie included) inserted by shortcut; focus mode (full screen + Pomodoro); solve replay from automatic snapshots.
-- Hinglish notes (typed or spoken) structured into Pehle kya socho / Pattern / Approach / Galti mat karna / Complexity / Similar, with an Original ↔ Structured toggle; topic cheat sheets; mistake journal with auto-classified failed runs; export to PDF.
-- Voice commands from the top bar: "open graphs", "start timer", "add question", "start focus".
-- AI uses Gemini's free tier when `GEMINI_API_KEY` is set; without it, everything still works in an offline mode.
+## Tests and checks
 
-## What Module 2 includes
+```bash
+# Backend: 113 tests, run against an in-memory SQLite database
+cd backend
+.venv/Scripts/python -m pytest -q
 
-- Status per problem (Solved / Attempted / Stuck / Revise later) from any list, with a Hinglish confidence rating (Khud se kiya → Samjha nahi).
-- Problem drawer: status, confidence, a live solve timer, attempts, time spent, first-solved date, next revision date, and your own answer.
-- Floating timer that follows you across pages.
-- Connected accounts: paste your LeetCode or Codeforces profile link. Codeforces imports your full history (with heatmap backfill); LeetCode syncs new solves when you come back to the tab, on "Sync now", and every 4 hours.
-- Dashboard: daily goal ring, streak, revision-due count, a year heatmap, solved by difficulty, recent solves.
-- Confetti and a soft chime on a solve (respects the Motion and Sound settings).
+# Frontend: type check and lint (both should be clean before committing)
+cd frontend
+npx tsc --noEmit
+npx eslint src
+```
 
-## What Module 1 includes
+The tests cover the core logic: sign-up and login, the revision schedule, Revise 2 weighting, XP and badges, platform syncing, company plans and Focus Rooms.
 
-- About 12k problems: all of LeetCode, Codeforces up to rating 2200, and the CSES problem set (titles and links only).
-- 18 topics with 26 sub-patterns, e.g. DP split into 1D, 2D/Grid, Knapsack, LIS, Strings, Partition, Trees and Bitmask.
-- A ladder per topic: easy → classic → hard, with curated problems first.
-- Curated lists: NeetCode 150, LeetCode 75, Top Interview 150, Top 100 Liked (official LeetCode study plans), the full free LeetCode Problem Set (3,332, in LeetCode order) and CSES. More lists can be dropped in as JSON.
-- Company tags for 30+ companies, from a public company-wise LeetCode frequency dataset.
-- Filters: difficulty, platform, company (sorted by how often that company asks it), list, status, search by title / LeetCode # / Codeforces id.
-- Add a question from any of 9 platforms by pasting a link. Details are autofilled where possible, and a link to a problem that already exists (say GFG's version of a LeetCode problem) is merged into it instead of creating a duplicate.
+---
 
-## What Module 0 includes
+## Design
 
-- Full database schema for all 11 modules (45 tables), with an initial Alembic migration.
-- Auth: signup with email OTP verification, login, optional TOTP authenticator, refresh-token rotation with reuse detection, logout and logout-all, password reset, rate limits on auth endpoints.
-- Every API route is scoped to the current user.
-- UI foundation: aurora background, glass design tokens, dark/light themes, collapsible glass sidebar, top bar, a terminal-style command palette (Ctrl/Cmd + K), glass robot boot loader, spotlight/tilt cards, magnetic CTA, and a Motion on/off setting that respects reduced motion.
-- Pages: landing (minimal), signup, verify, login (+ TOTP step), forgot password, dashboard (widget shells), settings (profile, theme, motion, sound, daily goal, authenticator, password).
+The interface is built around one idea: **topics are metro lines and problems are stations**.
+
+- Each topic has its own line colour, taken from a city metro map, and that colour follows it everywhere: topic cards, problem rows, the dashboard and the revision route.
+- Your progress through a topic is drawn as a ridden line with a "you are here" station.
+- The revision schedule (solved, day 1, day 3, day 7, day 21, mastered) is a short route of its own.
+- Behind everything runs a slow-moving colour field and a faint metro network with trains, and the Focus Room timer is a circle line with each member as a station.
+
+All motion respects the Motion setting and the device's reduced-motion preference, and pauses when the tab is hidden. The design rules live in `PRODUCT.md`.
+
+---
+
+## Data and licences
+
+- Problem statements are never scraped. Grindset stores titles, links, tags and difficulty, and you solve problems on the original sites.
+- Statements are stored only when you paste them yourself (private to you) or when the source is openly licensed: the CSES problem set, under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), credited in the app. Because of that licence, Grindset stays non-commercial while it shows CSES statements.
+- Platform names and logos belong to their owners. Grindset is not affiliated with LeetCode, Codeforces, GeeksforGeeks or any other platform.
+- LeetCode data comes from its public but unofficial GraphQL endpoint, which could change without notice.
+
+---
+
+## Roadmap
+
+- [x] Foundation, question bank, tracking, code editor, AI notes
+- [x] Revision engine, practice and interview tools, company prep
+- [x] Social features, gamification, analytics, Focus Rooms
+- [x] Metro Map redesign with living backgrounds
+- [ ] Browser extension that logs accepted submissions automatically
+- [ ] Deployment (Vercel for the frontend, a free host for the API and database)
