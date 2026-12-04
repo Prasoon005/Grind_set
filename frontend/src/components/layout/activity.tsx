@@ -52,8 +52,8 @@ export function ActivityIndicator() {
           <div className="h-0.5 overflow-hidden">
             <motion.div className="h-full w-1/3 bg-gradient-to-r from-transparent via-primary to-transparent" animate={{ x: ["-100%", "320%"] }} transition={{ duration: 1.1, repeat: Infinity, ease: "easeInOut" }} />
           </div>
-          <motion.p role="status" initial={{ y: -8 }} animate={{ y: 0 }} className="glass-strong mx-auto mt-2 w-fit max-w-[90vw] rounded-full px-4 py-1.5 font-mono text-xs">
-            <span className="text-function">&gt;</span> {message}
+          <motion.p role="status" initial={{ y: -8 }} animate={{ y: 0 }} className="glass-strong mx-auto mt-2 w-fit max-w-[90vw] rounded-full px-4 py-1.5 figures text-xs">
+            {message}
             <span className="ml-0.5 inline-block h-3 w-1.5 translate-y-0.5 animate-blink bg-foreground/70" />
           </motion.p>
         </motion.div>

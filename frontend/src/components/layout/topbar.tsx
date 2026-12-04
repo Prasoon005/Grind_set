@@ -44,7 +44,7 @@ function UserMenu() {
     <div className="relative" ref={ref}>
       <button
         onClick={() => setOpen((o) => !o)}
-        className="grid size-9 place-items-center rounded-full bg-gradient-to-br from-keyword/80 to-function/80 font-mono text-xs font-semibold text-white ring-2 ring-[var(--glass-border)] transition-transform hover:scale-105"
+        className="grid size-9 place-items-center rounded-full bg-line-violet text-sm font-bold text-white ring-2 ring-background transition-transform hover:scale-105"
         aria-label="Account menu"
         aria-expanded={open}
       >
@@ -62,7 +62,7 @@ function UserMenu() {
           >
             <div className="px-3 py-2">
               <p className="truncate text-sm font-medium">{name}</p>
-              <p className="truncate font-mono text-xs text-muted-foreground">@{user.username}</p>
+              <p className="truncate figures text-xs text-muted-foreground">@{user.username}</p>
             </div>
             <div className="my-1 h-px bg-border" />
             <Link
@@ -80,7 +80,7 @@ function UserMenu() {
               aria-checked={!!user.settings.invisible}
             >
               <EyeOff className="size-4" /> Invisible mode
-              <span className={`ml-auto font-mono text-[11px] ${user.settings.invisible ? "text-string" : "text-muted-foreground"}`}>{user.settings.invisible ? "on" : "off"}</span>
+              <span className={`ml-auto figures text-xs ${user.settings.invisible ? "text-string" : "text-muted-foreground"}`}>{user.settings.invisible ? "on" : "off"}</span>
             </button>
             <button
               onClick={async () => {
@@ -106,7 +106,7 @@ export function Topbar({ title }: { title?: string }) {
 
   return (
     <>
-      <header className="sticky top-0 z-20 flex h-16 items-center gap-1.5 px-3 sm:gap-3 md:px-6">
+      <header className="sticky top-0 z-20 flex h-16 items-center gap-1.5 border-b bg-background px-3 sm:gap-3 md:px-6">
         <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setDrawer(true)} aria-label="Open menu">
           <Menu />
         </Button>
@@ -115,10 +115,10 @@ export function Topbar({ title }: { title?: string }) {
         <button
           onClick={open}
           data-tour="search"
-          className="glass ml-auto flex h-9 w-full min-w-0 max-w-xs items-center gap-2 rounded-full px-3.5 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground sm:w-72"
+          className="ml-auto flex h-9 w-full min-w-0 max-w-xs items-center gap-2 rounded-lg border border-input bg-panel px-3 text-sm text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground sm:w-80"
         >
-          <Search className="size-3.5" />
-          <span className="flex-1 truncate text-left">&gt; search or run...</span>
+          <Search className="size-4" />
+          <span className="flex-1 truncate text-left">Search problems or run a command</span>
           <kbd className="hidden rounded-md border px-1.5 py-0.5 text-[10px] sm:inline">{mac ? "⌘" : "Ctrl"} K</kbd>
         </button>
         <XpChip />
@@ -145,7 +145,7 @@ export function Topbar({ title }: { title?: string }) {
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "spring", stiffness: 380, damping: 38 }}
-              className="glass-strong absolute inset-y-3 left-3 w-64 rounded-3xl"
+              className="dark absolute inset-y-0 left-0 w-72 border-r border-white/[0.06] bg-[#0f1217] text-foreground"
             >
               <Button variant="ghost" size="icon" className="absolute right-2 top-2.5" onClick={() => setDrawer(false)} aria-label="Close menu">
                 <X />

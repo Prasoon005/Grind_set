@@ -149,13 +149,13 @@ export function VoiceCommand() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             onAnimationComplete={() => !speech.listening && heard && setTimeout(() => setHeard(""), 2500)}
-            className="glass-strong absolute right-0 top-11 z-40 w-64 rounded-2xl px-4 py-3 font-mono text-xs"
+            className="glass-strong absolute right-0 top-11 z-40 w-64 rounded-2xl px-4 py-3 figures text-xs"
           >
             {speech.listening && !speech.interim && !heard ? (
               <span className="text-muted-foreground">listening... try &quot;open graphs&quot;</span>
             ) : (
               <span>
-                <span className="text-function">&gt;</span> {speech.interim || heard}
+                {speech.interim || heard}
               </span>
             )}
             {speech.error && <p className="mt-1 text-destructive">{speech.error}</p>}

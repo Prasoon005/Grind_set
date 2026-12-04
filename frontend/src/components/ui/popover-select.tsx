@@ -124,12 +124,12 @@ export function PopoverSelect({
                     setActive(0);
                   }}
                   placeholder="search..."
-                  className="h-8 w-full bg-transparent font-mono text-sm outline-none placeholder:text-muted-foreground/60"
+                  className="h-8 w-full bg-transparent figures text-sm outline-none placeholder:text-muted-foreground/60"
                 />
               </div>
             )}
             <ul className="max-h-72 overflow-y-auto">
-              {filtered.length === 0 && <li className="px-3 py-4 text-center font-mono text-xs text-muted-foreground">no match</li>}
+              {filtered.length === 0 && <li className="px-3 py-4 text-center figures text-xs text-muted-foreground">no match</li>}
               {filtered.map((o, i) => (
                 <li key={o.value}>
                   <button
@@ -145,7 +145,7 @@ export function PopoverSelect({
                   >
                     <Check className={cn("size-3.5 shrink-0 text-primary", o.value === value ? "opacity-100" : "opacity-0")} />
                     <span className="flex-1 truncate">{o.label}</span>
-                    {o.hint && <span className="font-mono text-[11px] text-muted-foreground">{o.hint}</span>}
+                    {o.hint && <span className="text-xs font-medium text-muted-foreground">{o.hint}</span>}
                   </button>
                 </li>
               ))}

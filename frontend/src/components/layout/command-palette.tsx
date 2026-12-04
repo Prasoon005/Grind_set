@@ -50,7 +50,7 @@ export function CommandPaletteProvider({ children }: { children: React.ReactNode
     }));
     return [
       {
-        heading: "grind",
+        heading: "Grind",
         items: [
           { id: "revise2", label: "revise 2", hint: "2 random solved problems", run: () => router.push("/revise?mode=revise2") },
           { id: "due", label: "revise due", hint: "spaced repetition", run: () => router.push("/revise?mode=spaced") },
@@ -76,15 +76,15 @@ export function CommandPaletteProvider({ children }: { children: React.ReactNode
         ],
       },
       {
-        heading: "topics",
+        heading: "Topics",
         items: (topics ?? []).flatMap((t) => [
           { id: `t-${t.slug}`, label: `open ${t.slug}`, hint: t.name, keywords: [t.name], run: () => router.push(`/topics/${t.slug}`) },
           ...t.children.map((c) => ({ id: `t-${c.slug}`, label: `open ${c.slug}`, hint: `${t.name} › ${c.name}`, keywords: [c.name], run: () => router.push(`/topics/${c.slug}`) })),
         ]),
       },
-      { heading: "navigate", items: go },
+      { heading: "Go to", items: go },
       {
-        heading: "system",
+        heading: "System",
         items: [
           { id: "theme", label: "toggle theme", run: toggleTheme, keywords: ["dark", "light"] },
           {
@@ -129,7 +129,7 @@ export function CommandPaletteProvider({ children }: { children: React.ReactNode
               <Command
                 label="Command palette"
                 loop
-                className="glass-strong overflow-hidden rounded-2xl font-mono text-sm"
+                className="glass-strong overflow-hidden rounded-2xl figures text-sm"
                 onKeyDown={(e) => e.key === "Escape" && close()}
               >
                 <div className="flex items-center gap-2 border-b px-4">
@@ -143,13 +143,13 @@ export function CommandPaletteProvider({ children }: { children: React.ReactNode
                 </div>
                 <Command.List className="max-h-[50vh] overflow-y-auto p-2">
                   <Command.Empty className="px-3 py-6 text-center text-muted-foreground">
-                    command not found. <span className="text-comment">{"// try \"open\""}</span>
+                    No matching command. Try typing &quot;open&quot;.
                   </Command.Empty>
                   {groups.map((g) => (
                     <Command.Group
                       key={g.heading}
-                      heading={`// ${g.heading}`}
-                      className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:text-comment"
+                      heading={g.heading}
+                      className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground"
                     >
                       {g.items.map((c) => (
                         <Command.Item
@@ -164,7 +164,7 @@ export function CommandPaletteProvider({ children }: { children: React.ReactNode
                           className="flex cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-foreground/90 data-[disabled=true]:cursor-not-allowed data-[disabled=true]:opacity-45 data-[selected=true]:bg-foreground/[0.07] data-[selected=true]:text-foreground"
                         >
                           <span>
-                            <span className="text-function">&gt;</span> {c.label}
+                            {c.label}
                           </span>
                           <span className="text-[11px] text-muted-foreground">
                             {c.soon ? `module ${c.soon}` : c.hint}

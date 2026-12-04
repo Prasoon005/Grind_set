@@ -73,14 +73,14 @@ export function NotificationBell() {
         <motion.span animate={unread ? { rotate: [0, -14, 12, -8, 0] } : {}} transition={{ duration: 0.7, repeat: unread ? Infinity : 0, repeatDelay: 4 }}>
           <Bell />
         </motion.span>
-        {unread > 0 && <span className="absolute right-0.5 top-0.5 rounded-full bg-destructive px-1 font-mono text-[9px] leading-4 text-white">{unread}</span>}
+        {unread > 0 && <span className="absolute right-0.5 top-0.5 rounded-full bg-destructive px-1 figures text-[9px] leading-4 text-white">{unread}</span>}
       </Button>
       <AnimatePresence>
         {open && (
           <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} className="glass-strong fixed right-3 top-14 z-50 w-80 max-w-[calc(100vw-1.5rem)] rounded-2xl p-2 sm:absolute sm:right-0 sm:top-11">
             <p className="px-3 py-2 text-sm font-semibold">Notifications</p>
             <ul className="max-h-[60vh] overflow-y-auto">
-              {data?.length === 0 && <li className="px-3 py-6 text-center font-mono text-xs text-muted-foreground">{"> all caught up."}</li>}
+              {data?.length === 0 && <li className="px-3 py-6 text-center figures text-xs text-muted-foreground">{"All caught up."}</li>}
               {data?.map((n) => {
                 const Icon = ICONS[n.kind];
                 return (

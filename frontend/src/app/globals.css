@@ -4,74 +4,88 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ============================================================
-   Grindset design tokens — "Apple x Glass x Code"
-   Accents come from syntax highlighting.
+   Grindset design tokens: "Metro Map"
+   Topics are lines, problems are stations. Line colours carry every
+   data job; surfaces are solid panels with hairline rules (no glass).
    ============================================================ */
 :root {
-  --radius: 1.25rem;
+  --radius: 0.875rem;
 
-  /* light: soft frosted white */
-  --background: #eef1f8;
-  --foreground: #0f172a;
-  --muted: #e2e7f1;
-  --muted-foreground: #5b6478;
-  --border: rgb(15 23 42 / 0.09);
-  --input: rgb(15 23 42 / 0.12);
-  --ring: #6d5dfc;
+  /* light: diagram white */
+  --background: #f3f4f6;
+  --foreground: #15171c;
+  --muted: #e8eaee;
+  --muted-foreground: #565c68;
+  --border: rgb(21 23 28 / 0.12);
+  --input: rgb(21 23 28 / 0.16);
+  --ring: #0072bc;
 
-  --primary: #6d5dfc;
+  --primary: #0072bc;
   --primary-foreground: #ffffff;
-  --destructive: #e5484d;
-  --success: #1f9d55;
+  --destructive: #d6002a;
+  --success: #00924a;
 
-  --syntax-keyword: #8b5cf6;
-  --syntax-string: #16a34a;
-  --syntax-function: #2563eb;
-  --syntax-number: #d97706;
-  --syntax-comment: #94a3b8;
+  /* metro lines */
+  --line-red: #e4002b;
+  --line-blue: #0072bc;
+  --line-yellow: #f2a900;
+  --line-green: #00a651;
+  --line-violet: #8d46a5;
+  --line-magenta: #c1288c;
+  --line-pink: #e8769f;
+  --line-grey: #8a909b;
 
-  --glass-fill: rgb(255 255 255 / 0.55);
-  --glass-fill-strong: rgb(250 251 255 / 0.9);
-  --glass-border: rgb(255 255 255 / 0.7);
-  --glass-highlight: rgb(255 255 255 / 0.9);
-  --glass-shadow: 0 10px 40px -12px rgb(30 41 82 / 0.18);
-  --glass-text-tint: rgb(255 255 255 / 0.35);
+  --syntax-keyword: #7f3d98;
+  --syntax-string: #00924a;
+  --syntax-function: #0067ab;
+  --syntax-number: #b86e00;
+  --syntax-comment: #666c78;
 
-  --aurora-1: #b9c6ff;
-  --aurora-2: #e3c8ff;
-  --aurora-3: #a5f0e3;
+  /* panels (the old "glass" names are kept so every screen picks them up) */
+  --glass-fill: #ffffff;
+  --glass-fill-strong: #ffffff;
+  --glass-border: rgb(21 23 28 / 0.1);
+  --glass-highlight: transparent;
+  --glass-shadow: 0 1px 2px rgb(21 23 28 / 0.05), 0 10px 28px -16px rgb(21 23 28 / 0.22);
+  --glass-text-tint: transparent;
 }
 
 .dark {
-  --background: #060913;
-  --foreground: #e6e9f2;
-  --muted: #121829;
-  --muted-foreground: #8b93a7;
-  --border: rgb(255 255 255 / 0.08);
-  --input: rgb(255 255 255 / 0.1);
-  --ring: #a78bfa;
+  /* night map */
+  --background: #12151b;
+  --foreground: #eceef2;
+  --muted: #1e222b;
+  --muted-foreground: #9aa1ae;
+  --border: rgb(255 255 255 / 0.09);
+  --input: rgb(255 255 255 / 0.13);
+  --ring: #3d9be9;
 
-  --primary: #a78bfa;
-  --primary-foreground: #0b0b17;
-  --destructive: #ff6369;
-  --success: #4ade80;
+  --primary: #3d9be9;
+  --primary-foreground: #04111c;
+  --destructive: #ff6472;
+  --success: #2ccf6f;
 
-  --syntax-keyword: #c792ea;
-  --syntax-string: #a5e075;
-  --syntax-function: #82aaff;
-  --syntax-number: #f78c6c;
-  --syntax-comment: #637089;
+  --line-red: #ff3b4e;
+  --line-blue: #3d9be9;
+  --line-yellow: #ffc23d;
+  --line-green: #2ccf6f;
+  --line-violet: #b57ed1;
+  --line-magenta: #e04fae;
+  --line-pink: #f59bbd;
+  --line-grey: #7d8492;
 
-  --glass-fill: rgb(255 255 255 / 0.045);
-  --glass-fill-strong: rgb(14 19 36 / 0.9);
-  --glass-border: rgb(255 255 255 / 0.1);
-  --glass-highlight: rgb(255 255 255 / 0.1);
-  --glass-shadow: 0 20px 60px -20px rgb(0 0 0 / 0.6);
-  --glass-text-tint: rgb(6 9 19 / 0.35);
+  --syntax-keyword: #b57ed1;
+  --syntax-string: #2ccf6f;
+  --syntax-function: #3d9be9;
+  --syntax-number: #ffc23d;
+  --syntax-comment: #8a91a0;
 
-  --aurora-1: #1e2a78;
-  --aurora-2: #5b21b6;
-  --aurora-3: #0f766e;
+  --glass-fill: #191d25;
+  --glass-fill-strong: #1c212a;
+  --glass-border: rgb(255 255 255 / 0.08);
+  --glass-highlight: transparent;
+  --glass-shadow: 0 1px 0 rgb(0 0 0 / 0.4), 0 14px 32px -18px rgb(0 0 0 / 0.8);
+  --glass-text-tint: transparent;
 }
 
 @theme inline {
@@ -91,14 +105,26 @@
   --color-function: var(--syntax-function);
   --color-number: var(--syntax-number);
   --color-comment: var(--syntax-comment);
+  --color-line-red: var(--line-red);
+  --color-line-blue: var(--line-blue);
+  --color-line-yellow: var(--line-yellow);
+  --color-line-green: var(--line-green);
+  --color-line-violet: var(--line-violet);
+  --color-line-magenta: var(--line-magenta);
+  --color-line-pink: var(--line-pink);
+  --color-line-grey: var(--line-grey);
+  --color-panel: var(--glass-fill);
 
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-ui), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display-face), var(--font-ui), sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, "JetBrains Mono", monospace;
 
   --radius-sm: calc(var(--radius) - 0.5rem);
   --radius-md: calc(var(--radius) - 0.25rem);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 0.25rem);
+  --radius-xl: calc(var(--radius) + 0.125rem);
+  --radius-2xl: 0.875rem;
+  --radius-3xl: 1rem;
 
   --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -144,7 +170,21 @@
     text-rendering: optimizeLegibility;
   }
   ::selection {
-    background: color-mix(in oklab, var(--primary) 35%, transparent);
+    background: color-mix(in oklab, var(--line-yellow) 55%, transparent);
+    color: var(--foreground);
+  }
+  html {
+    scrollbar-color: color-mix(in oklab, var(--foreground) 22%, transparent) transparent;
+    caret-color: var(--primary);
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  a {
+    text-underline-offset: 0.2em;
   }
   :focus-visible {
     outline: 2px solid var(--ring);
@@ -153,43 +193,44 @@
 }
 
 /* ============================================================
-   Glass recipe: translucent fill + backdrop blur + 1px border + top highlight.
-   Use on at most 2-3 layers per screen.
+   Panels: solid surface + hairline rule + soft offset shadow.
+   (Named "glass" for history; there is no blur.)
    ============================================================ */
 @utility glass {
   background: var(--glass-fill);
-  backdrop-filter: blur(20px) saturate(140%);
-  -webkit-backdrop-filter: blur(20px) saturate(140%);
   border: 1px solid var(--glass-border);
-  box-shadow:
-    inset 0 1px 0 0 var(--glass-highlight),
-    var(--glass-shadow);
+  box-shadow: var(--glass-shadow);
 }
 
 @utility glass-strong {
   background: var(--glass-fill-strong);
-  backdrop-filter: blur(28px) saturate(160%);
-  -webkit-backdrop-filter: blur(28px) saturate(160%);
   border: 1px solid var(--glass-border);
-  box-shadow:
-    inset 0 1px 0 0 var(--glass-highlight),
-    var(--glass-shadow);
+  box-shadow: var(--glass-shadow);
 }
 
+/* Emphasis by colour and weight, never a gradient. */
 @utility text-gradient {
-  background: linear-gradient(120deg, var(--syntax-function), var(--syntax-keyword) 55%, var(--syntax-string));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--primary);
+}
+
+@utility font-display {
+  font-family: var(--font-display-face), var(--font-ui), sans-serif;
+  letter-spacing: -0.02em;
+}
+
+/* Tabular figures for every number that sits in a column. */
+@utility figures {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
 }
 
 @utility skeleton {
   border-radius: var(--radius-sm);
   background: linear-gradient(
     90deg,
-    var(--glass-fill) 0%,
-    color-mix(in oklab, var(--foreground) 9%, transparent) 50%,
-    var(--glass-fill) 100%
+    var(--muted) 0%,
+    color-mix(in oklab, var(--foreground) 10%, var(--muted)) 50%,
+    var(--muted) 100%
   );
   background-size: 200% 100%;
   animation: var(--animate-shimmer);
@@ -225,13 +266,12 @@ html[data-motion="off"] *::after {
   font-size: 1.05rem; font-weight: 600; margin: 1.6rem 0 0.6rem;
   font-family: var(--font-mono); color: var(--syntax-function);
 }
-.prose-grind h2::before { content: "## "; color: var(--syntax-comment); }
 .prose-grind h3 { font-weight: 600; margin: 1.2rem 0 0.4rem; }
 .prose-grind ul { list-style: none; padding-left: 0; margin: 0.4rem 0; }
 .prose-grind li { position: relative; padding-left: 1.2rem; margin: 0.3rem 0; }
-.prose-grind li::before { content: "›"; position: absolute; left: 0.2rem; color: var(--syntax-keyword); }
+.prose-grind li::before { content: ""; position: absolute; left: 0.25rem; top: 0.62em; width: 0.45rem; height: 0.45rem; border-radius: 999px; border: 2px solid var(--syntax-function); }
 .prose-grind code { font-family: var(--font-mono); font-size: 0.85em; padding: 0.1em 0.35em; border-radius: 6px; background: color-mix(in oklab, var(--foreground) 8%, transparent); }
-.prose-grind pre { background: #0b1020; color: #e6e9f2; padding: 1rem; border-radius: 14px; overflow-x: auto; }
+.prose-grind pre { background: #12151b; color: #e6e9f2; padding: 1rem; border-radius: 14px; overflow-x: auto; }
 .prose-grind pre code { background: none; padding: 0; }
 .prose-grind strong { color: var(--foreground); }
 .prose-grind em { color: var(--muted-foreground); }

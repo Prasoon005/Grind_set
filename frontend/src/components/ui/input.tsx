@@ -7,8 +7,8 @@ export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttribute
       ref={ref}
       aria-invalid={invalid || undefined}
       className={cn(
-        "flex h-11 w-full rounded-xl border border-input bg-[var(--glass-fill)] px-4 text-sm transition-colors duration-200",
-        "placeholder:text-muted-foreground/70 focus-visible:border-primary/60 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/15",
+        "flex h-11 w-full rounded-lg border border-input bg-panel px-4 text-sm transition-colors duration-200",
+        "placeholder:text-muted-foreground focus-visible:border-primary/60 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/15",
         "disabled:cursor-not-allowed disabled:opacity-50",
         "aria-[invalid]:border-destructive/70 aria-[invalid]:ring-destructive/15",
         className,

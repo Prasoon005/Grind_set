@@ -73,7 +73,7 @@ export function OtpInput({
             else if (e.key === "ArrowRight") refs.current[i + 1]?.focus();
           }}
           className={cn(
-            "h-14 w-full min-w-0 rounded-xl border border-input bg-[var(--glass-fill)] text-center font-mono text-xl transition-all duration-200",
+            "h-14 w-full min-w-0 rounded-xl border border-input bg-[var(--glass-fill)] text-center figures text-xl transition-all duration-200",
             "focus-visible:border-primary/60 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/15",
             d && "border-primary/40",
             invalid && "border-destructive/70",

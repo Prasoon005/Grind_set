@@ -39,7 +39,7 @@ export function SplitPane({ storageKey, initial = 40, left, right, className }: 
         aria-valuemin={MIN}
         aria-valuemax={MAX}
         tabIndex={0}
-        title="Drag to resize · double-click to reset"
+        title="Drag to resize, double-click to reset"
         onPointerDown={(e) => {
           e.preventDefault();
           e.currentTarget.setPointerCapture(e.pointerId);
@@ -76,7 +76,7 @@ export function TextSizeControl() {
       <button type="button" className={button} disabled={size <= TEXT_SIZE.min} onClick={() => setSize(size - 1)} aria-label="Smaller text">
         <Minus className="size-3.5" />
       </button>
-      <span className="w-7 text-center font-mono text-[11px]" aria-live="polite">
+      <span className="w-7 text-center figures text-xs" aria-live="polite">
         {size}
       </span>
       <button type="button" className={button} disabled={size >= TEXT_SIZE.max} onClick={() => setSize(size + 1)} aria-label="Larger text">

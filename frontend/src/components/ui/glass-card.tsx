@@ -12,63 +12,52 @@ export const GlassCard = React.forwardRef<HTMLDivElement, React.HTMLAttributes<H
 GlassCard.displayName = "GlassCard";
 
 /**
- * Glass card with a radial light that follows the mouse and a subtle 3D tilt toward the cursor.
- * Both effects are skipped when motion is off (html[data-motion="off"]) or on touch devices.
+ * A solid panel with a light that follows the pointer: a soft wash inside and a brighter
+ * edge where the cursor is, tinted by `glow` (a topic's line colour, say). Touch screens and
+ * reduced motion simply skip it. `tilt` is still accepted so older callers keep compiling.
  */
 export function SpotlightCard({
   className,
   children,
-  tilt = true,
+  tilt: _tilt,
+  glow = "var(--primary)",
+  onPointerMove,
+  style,
   ...props
-}: React.HTMLAttributes<HTMLDivElement> & { tilt?: boolean }) {
-  const ref = React.useRef<HTMLDivElement>(null);
-  const frame = React.useRef<number>(0);
-
-  const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const el = ref.current;
-    if (!el || e.pointerType !== "mouse" || document.documentElement.dataset.motion === "off") return;
-    const r = el.getBoundingClientRect();
-    const x = e.clientX - r.left;
-    const y = e.clientY - r.top;
-    cancelAnimationFrame(frame.current);
-    frame.current = requestAnimationFrame(() => {
-      el.style.setProperty("--mx", `${x}px`);
-      el.style.setProperty("--my", `${y}px`);
-      if (tilt) {
-        const rx = ((y / r.height) - 0.5) * -5;
-        const ry = ((x / r.width) - 0.5) * 5;
-        el.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg)`;
-      }
-    });
+}: React.HTMLAttributes<HTMLDivElement> & { tilt?: boolean; glow?: string }) {
+  void _tilt;
+  const move = (e: React.PointerEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
+    e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+    onPointerMove?.(e);
   };
-
-  const onLeave = () => {
-    const el = ref.current;
-    if (!el) return;
-    cancelAnimationFrame(frame.current);
-    el.style.transform = "";
-  };
-
   return (
     <div
-      ref={ref}
-      onPointerMove={onMove}
-      onPointerLeave={onLeave}
+      onPointerMove={move}
+      style={{ ...style, ["--glow" as string]: glow }}
       className={cn(
-        "group/spot glass relative overflow-hidden rounded-3xl transition-transform duration-500 ease-apple will-change-transform",
+        "glass group/spot relative overflow-hidden rounded-3xl transition-[border-color,box-shadow,transform] duration-300 ease-apple hover:-translate-y-0.5 hover:border-[color-mix(in_oklab,var(--glow)_45%,transparent)] hover:shadow-[0_18px_40px_-24px_color-mix(in_oklab,var(--glow)_60%,transparent)] motion-reduce:hover:translate-y-0",
         className,
       )}
       {...props}
     >
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover/spot:opacity-100"
+        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover/spot:opacity-100 motion-reduce:hidden"
+        style={{ background: "radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--glow) 14%, transparent), transparent 65%)" }}
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 rounded-[inherit] p-px opacity-0 transition-opacity duration-300 group-hover/spot:opacity-100 motion-reduce:hidden"
         style={{
-          background:
-            "radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--primary) 16%, transparent), transparent 60%)",
+          background: "radial-gradient(180px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--glow) 85%, white 15%), transparent 70%)",
+          WebkitMask: "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)",
+          WebkitMaskComposite: "xor",
+          maskComposite: "exclude",
         }}
       />
-      <div className="relative">{children}</div>
+      <div className="relative h-full">{children}</div>
     </div>
   );
 }

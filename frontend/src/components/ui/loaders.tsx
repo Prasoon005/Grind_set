@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
+import GlassRobotLoader from "@/components/ui/glass-robot-loader";
 import { cn } from "@/lib/utils";
 
 /* ------------------------------------------------------------------
@@ -15,7 +16,7 @@ export function Skeleton({ className }: { className?: string }) {
 
 export function InlineLoader({ label = "loading" }: { label?: string }) {
   return (
-    <span className="inline-flex items-center gap-2 font-mono text-xs text-muted-foreground" role="status">
+    <span className="inline-flex items-center gap-2 figures text-xs text-muted-foreground" role="status">
       <span className="flex gap-1">
         {[0, 1, 2].map((i) => (
           <motion.span
@@ -31,61 +32,52 @@ export function InlineLoader({ label = "loading" }: { label?: string }) {
   );
 }
 
-const BOOT_LINES = [
-  "initializing workspace...",
-  "fetching your problems...",
-  "loading revision queue...",
-];
+const BOOT_LINES = ["Opening your workspace", "Fetching your problems", "Loading your revision queue"];
 
-/** First app load: terminal lines type out with green ticks. */
-export function TerminalBoot({ done = false, onFinished }: { done?: boolean; onFinished?: () => void }) {
+/** First app load: the glass robot forms while its rim fills step by step, then the shell fades in. */
+export function BootScreen({ done = false, onFinished }: { done?: boolean; onFinished?: () => void }) {
   const [step, setStep] = useState(0);
 
   useEffect(() => {
     if (step < BOOT_LINES.length) {
-      const t = setTimeout(() => setStep((s) => s + 1), 380);
+      const t = setTimeout(() => setStep((s) => s + 1), 420);
       return () => clearTimeout(t);
     }
     if (done) {
-      const t = setTimeout(() => onFinished?.(), 450);
+      const t = setTimeout(() => onFinished?.(), 650);
       return () => clearTimeout(t);
     }
   }, [step, done, onFinished]);
 
-  const allShown = step >= BOOT_LINES.length;
+  const finished = step >= BOOT_LINES.length && done;
+  const progress = finished ? 100 : Math.round((step / BOOT_LINES.length) * 90);
+  const line = finished ? "Ready. Let's grind." : BOOT_LINES[Math.min(step, BOOT_LINES.length - 1)];
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center px-6" role="status" aria-live="polite">
-      <motion.div
-        initial={{ opacity: 0, y: 8, scale: 0.98 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0 }}
-        className="glass-strong w-full max-w-md rounded-2xl p-5 font-mono text-sm"
-      >
-        <div className="mb-4 flex gap-1.5">
-          <span className="size-3 rounded-full bg-[#ff5f57]" />
-          <span className="size-3 rounded-full bg-[#febc2e]" />
-          <span className="size-3 rounded-full bg-[#28c840]" />
-        </div>
-        <div className="space-y-1.5">
-          {BOOT_LINES.slice(0, step).map((l) => (
-            <motion.p key={l} initial={{ opacity: 0, x: -4 }} animate={{ opacity: 1, x: 0 }} className="text-muted-foreground">
-              <span className="text-function">&gt;</span> {l} <span className="text-string">ok</span>
-            </motion.p>
-          ))}
-          {allShown && done && (
-            <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-              <span className="text-function">&gt;</span> ready. <span className="text-keyword">let&apos;s grind.</span>
-            </motion.p>
-          )}
-          {!(allShown && done) && (
-            <p>
-              <span className="text-function">&gt;</span> <span className="inline-block h-4 w-2 translate-y-0.5 animate-blink bg-foreground/80" />
-            </p>
-          )}
-        </div>
-      </motion.div>
-    </div>
+    <motion.div
+      className="fixed inset-0 z-50 grid place-items-center bg-background/70 px-6 backdrop-blur-xl"
+      role="status"
+      aria-live="polite"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0, transition: { duration: 0.45 } }}
+    >
+      <div className="flex flex-col items-center gap-5 text-foreground">
+        <GlassRobotLoader progress={progress} label="Loading Grindset" showLabel={false} />
+        <AnimatePresence mode="wait">
+          <motion.p
+            key={line}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.25 }}
+            className="figures text-sm text-muted-foreground"
+          >
+            {line}
+          </motion.p>
+        </AnimatePresence>
+      </div>
+    </motion.div>
   );
 }
 
@@ -109,7 +101,7 @@ export function TipCard({ className }: { className?: string }) {
   }, []);
   return (
     <div className={cn("glass rounded-2xl px-5 py-4", className)} role="status">
-      <p className="mb-1 font-mono text-[11px] uppercase tracking-widest text-comment">{"// tip"}</p>
+      <p className="mb-1 text-xs font-medium text-muted-foreground">{"Tip"}</p>
       <AnimatePresence mode="wait">
         <motion.p
           key={i}

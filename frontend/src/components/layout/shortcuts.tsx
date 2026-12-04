@@ -62,7 +62,7 @@ export function Shortcuts() {
         {SHORTCUTS.map(([key, label]) => (
           <li key={key} className="flex items-center justify-between rounded-xl bg-foreground/[0.04] px-3 py-1.5 text-sm">
             {label}
-            <span className="font-mono text-xs">
+            <span className="figures text-xs">
               <kbd className="rounded border px-1.5">g</kbd> <kbd className="rounded border px-1.5">{key}</kbd>
             </span>
           </li>

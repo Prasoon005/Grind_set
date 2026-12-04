@@ -19,3 +19,9 @@ Thumbs.db
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Impeccable design tool: local working state
+.impeccable/questions/
+.impeccable/review/
+.impeccable/mocks/
+.impeccable/hook.cache.json

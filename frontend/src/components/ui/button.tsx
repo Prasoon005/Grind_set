@@ -5,13 +5,13 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-medium transition-all duration-300 ease-apple disabled:pointer-events-none disabled:opacity-50 active:scale-[0.97] [&_svg]:size-4 [&_svg]:shrink-0",
+  "relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-semibold transition-[background-color,color,border-color,box-shadow,transform] duration-200 ease-apple disabled:pointer-events-none disabled:opacity-50 active:scale-[0.97] [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground shadow-[0_8px_30px_-8px_var(--primary)] hover:brightness-110 hover:shadow-[0_10px_40px_-6px_var(--primary)]",
-        glass: "glass text-foreground hover:bg-[var(--glass-fill-strong)]",
+          "bg-primary text-primary-foreground shadow-[0_1px_2px_rgb(0_0_0/0.18)] hover:bg-[color-mix(in_oklab,var(--primary)_88%,var(--foreground))]",
+        glass: "glass text-foreground hover:border-[color-mix(in_oklab,var(--foreground)_28%,transparent)]",
         outline: "border border-input bg-transparent hover:bg-muted/60",
         ghost: "hover:bg-foreground/[0.06]",
         destructive: "bg-destructive text-white hover:brightness-110",

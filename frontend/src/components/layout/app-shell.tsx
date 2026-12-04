@@ -15,7 +15,7 @@ import { Sidebar } from "@/components/layout/sidebar";
 import { TourProvider } from "@/components/onboarding/tour";
 import { GameWatcher } from "@/components/social/watcher";
 import { Topbar } from "@/components/layout/topbar";
-import { TerminalBoot } from "@/components/ui/loaders";
+import { BootScreen } from "@/components/ui/loaders";
 import { useAuth } from "@/lib/auth";
 import { useMounted, useStoredFlag } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
@@ -29,7 +29,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const mounted = useMounted();
   const [collapsed, setCollapsed] = useStoredFlag(COLLAPSE_KEY);
-  // Terminal boot plays once per browser session (first app load), not on every reload.
+  // The boot screen plays once per browser session (first app load), not on every reload.
   const [booted, setBooted] = useStoredFlag(BOOTED_KEY, "session");
 
   useEffect(() => {
@@ -39,13 +39,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const toggle = () => setCollapsed(!collapsed);
 
   // The shell always renders (instant navigation, no dropped segments); pages render nothing until
-  // `user` is loaded. On the first load of a browser session, the terminal boot overlays the shell.
+  // `user` is loaded. On the first load of a browser session, the boot screen overlays the shell.
   const showBoot = mounted && !booted && status !== "anonymous";
 
   return (
     <>
       <AnimatePresence>
-        {showBoot && <TerminalBoot key="boot" done={status === "authenticated"} onFinished={() => setBooted(true)} />}
+        {showBoot && <BootScreen key="boot" done={status === "authenticated"} onFinished={() => setBooted(true)} />}
       </AnimatePresence>
 
       <div
@@ -70,7 +70,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
                   transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                  className={cn("mx-auto w-full flex-1 px-4 md:px-6", pathname === "/editor" ? "max-w-none pb-2" : "max-w-[120rem] pb-10 xl:px-8")}
+                  className={cn("mx-auto w-full flex-1 px-4 md:px-6", pathname === "/editor" ? "max-w-none pb-2" : "max-w-[120rem] pb-10 pt-6 xl:px-8")}
                 >
                   {children}
                 </motion.main>
