@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useEffect } from "react";
@@ -23,24 +24,24 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
   }, [status, router]);
 
   return (
-    <main className="grid min-h-dvh grid-cols-1 lg:grid-cols-[1.05fr_1fr]">
+    <main className="grid min-h-dvh grid-cols-1 lg:grid-cols-[1.1fr_1fr]">
       <Suspense fallback={<div className="hidden lg:block" />}>
         <Panel />
       </Suspense>
       <section className="flex min-w-0 flex-col px-4 py-6 sm:px-8">
         <header className="flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2 font-mono font-semibold">
-            <span className="grid size-9 place-items-center rounded-xl bg-primary/15 text-primary">&gt;_</span>
-            grindset
+          <Link href="/" className="flex items-center gap-2.5">
+            <span className="grid size-9 place-items-center rounded-lg bg-foreground font-mono text-[13px] font-semibold text-background">&gt;_</span>
+            <span className="font-display text-lg font-extrabold">grindset</span>
           </Link>
           <ThemeToggle />
         </header>
         <div className="flex flex-1 flex-col items-center justify-center py-8">
           <div className="w-full max-w-[440px]">{children}</div>
         </div>
-        <p className="text-center font-mono text-[11px] text-muted-foreground">
-          <Link href="/" className="hover:text-foreground">
-            ← back to home
+        <p className="text-center text-sm text-muted-foreground">
+          <Link href="/" className="inline-flex items-center gap-1.5 hover:text-foreground">
+            <ArrowLeft className="size-4" /> Back to home
           </Link>
         </p>
       </section>

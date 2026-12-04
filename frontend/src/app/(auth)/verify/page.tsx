@@ -94,8 +94,8 @@ function VerifyForm() {
       >
         {emailMode === "console" && (
           <p className="rounded-xl border border-number/30 bg-number/10 px-3.5 py-2.5 text-sm">
-            <span className="font-mono text-number">dev mode:</span> email isn&apos;t set up yet, so the code is printed in the
-            API terminal. Add SMTP settings to <code className="font-mono">backend/.env</code> to send real emails.
+            <span className="figures text-number">dev mode:</span> email isn&apos;t set up yet, so the code is printed in the
+            API terminal. Add SMTP settings to <code className="figures">backend/.env</code> to send real emails.
           </p>
         )}
         <OtpInput value={code} onChange={setCode} onComplete={submit} invalid={!!error} disabled={loading} />
@@ -106,7 +106,7 @@ function VerifyForm() {
         <p className="text-center text-sm text-muted-foreground">
           Didn&apos;t get it?{" "}
           {cooldown > 0 ? (
-            <span className="font-mono">resend in {cooldown}s</span>
+            <span className="figures">resend in {cooldown}s</span>
           ) : (
             <button type="button" onClick={resend} className="text-primary hover:underline">
               Resend code

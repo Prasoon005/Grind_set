@@ -89,7 +89,7 @@ function LoginForm() {
 
   return (
     <AuthCard
-      title="Welcome back 👋"
+      title="Welcome back"
       subtitle="Log in to pick up your streak. Your revision queue is waiting."
       footer={
         <>
