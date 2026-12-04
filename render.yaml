@@ -5,6 +5,7 @@ services:
     name: grindset-api
     runtime: python
     plan: free
+    region: singapore  # same region as the Neon database (AWS Asia Pacific 1)
     rootDir: backend
     buildCommand: pip install -r requirements.txt
     # Migrations run on every start, so a deploy brings the schema up to date.
