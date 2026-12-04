@@ -2,9 +2,13 @@
 
 **Grind smart.** One place to practise data structures and algorithms, track what you solve, and keep revising it until you actually remember it.
 
+**Try it live: [grind-set-three.vercel.app](https://grind-set-three.vercel.app)**
+
+> Runs on free hosting. If nobody has visited for a while, the first page load can take about a minute while the server wakes up.
+
 Most practice sites count how many problems you have solved. Grindset cares about whether you still remember them three weeks later. It gathers problems from LeetCode, Codeforces, CSES, GeeksforGeeks and more, tracks your progress across all of them, and brings solved problems back for revision on a 1, 3, 7 and 21 day schedule, leaning towards the ones you found hard.
 
-![Grindset landing page: "300 solved. 30 recalled?"](docs/screenshots/landing.webp)
+[![Grindset landing page: "300 solved. 30 recalled?"](docs/screenshots/landing.webp)](https://grind-set-three.vercel.app)
 
 ---
 
@@ -279,6 +283,8 @@ Copy the example files and fill in what you need. **Never commit `.env` or `.env
 
 ## Deploy it for free
 
+The live site runs exactly this setup: the website on Vercel, the API on Render and the database on Neon, with the API and database in Singapore.
+
 | Part | Host | Free plan notes |
 |---|---|---|
 | Database | [Neon](https://neon.tech) | 0.5 GB, plenty for the question bank |
@@ -382,4 +388,4 @@ All motion respects the Motion setting and the device's reduced-motion preferenc
 - [x] Social features, gamification, analytics, Focus Rooms
 - [x] Metro Map redesign with living backgrounds
 - [ ] Browser extension that logs accepted submissions automatically
-- [ ] Deployment (Vercel, Render and Neon; config is ready in `render.yaml`)
+- [x] Deployment on Vercel, Render and Neon ([live site](https://grind-set-three.vercel.app))
