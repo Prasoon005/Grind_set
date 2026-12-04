@@ -30,7 +30,10 @@ services:
         value: "true"
       - key: COOKIE_SAMESITE
         value: lax
-      # Email for sign-up codes (Gmail app password). Leave empty and codes only appear in Render's logs.
+      # Email for sign-up codes. Render's free plan blocks SMTP ports, so use Brevo's HTTP API:
+      # BREVO_API_KEY from Brevo > SMTP & API > API keys; SMTP_USER is the sender address verified in Brevo.
+      - key: BREVO_API_KEY
+        sync: false
       - key: SMTP_HOST
         value: smtp.gmail.com
       - key: SMTP_USER

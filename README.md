@@ -268,6 +268,7 @@ Copy the example files and fill in what you need. **Never commit `.env` or `.env
 | `SECRET_KEY` | Yes | Signs login tokens. Generate one with `python -c "import secrets; print(secrets.token_urlsafe(48))"`. |
 | `FRONTEND_ORIGIN` | No | Where the frontend runs. Defaults to `http://localhost:3000`; set it to your real site address in production. |
 | `GEMINI_API_KEY` | No | Free key from [Google AI Studio](https://aistudio.google.com/apikey). Without it, AI features use the offline fallback. |
+| `BREVO_API_KEY` | No | Send real emails through [Brevo](https://www.brevo.com)'s HTTP API (300 a day free). Use this on hosts that block SMTP, such as Render's free plan. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | No | Send real emails through Gmail (app password) or Brevo. |
 | `RESEND_API_KEY`, `EMAIL_FROM` | No | Send real emails through Resend instead. |
 | `JUDGE0_URL` | No | Defaults to the free public Judge0 at https://ce.judge0.com. |
@@ -307,7 +308,7 @@ The live site runs exactly this setup: the website on Vercel, the API on Render 
 
 4. Put the Vercel address in Render's `FRONTEND_ORIGIN` and redeploy the API.
 
-For sign-up codes to reach people, set `SMTP_USER` and `SMTP_PASSWORD` in Render (a Gmail address and an [app password](https://myaccount.google.com/apppasswords)). Without them, codes only appear in Render's logs.
+For sign-up codes to reach people, set `BREVO_API_KEY` in Render (free key from Brevo, under SMTP & API) and set `SMTP_USER` or `EMAIL_FROM` to a sender address you verified in Brevo. Render's free plan blocks SMTP ports, so Gmail SMTP does not work there. Without email settings, codes only appear in Render's logs.
 
 Focus Rooms, live nudges and background jobs live in the API process, so they pause while the free Render service sleeps.
 

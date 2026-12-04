@@ -1,6 +1,7 @@
 """Transactional email.
 
 Backends (picked by config, see Settings.email_backend):
+- brevo: Brevo HTTP API (free, 300/day). Uses HTTPS, so it works where SMTP ports are blocked.
 - smtp: any SMTP server. Gmail (app password) or Brevo's free SMTP relay; can mail any address.
 - resend: Resend HTTP API.
 - console: development fallback, prints the email to the API terminal.
@@ -8,6 +9,7 @@ Backends (picked by config, see Settings.email_backend):
 
 import logging
 import smtplib
+from email.utils import parseaddr
 import ssl
 import threading
 from email.message import EmailMessage
@@ -49,9 +51,29 @@ def _send_resend(to: str, subject: str, html: str, text: str) -> None:
     r.raise_for_status()
 
 
+def _send_brevo(to: str, subject: str, html: str, text: str) -> None:
+    name, address = parseaddr(settings.email_sender)
+    r = httpx.post(
+        "https://api.brevo.com/v3/smtp/email",
+        headers={"api-key": settings.brevo_api_key or "", "accept": "application/json"},
+        json={
+            "sender": {"name": name or "Grindset", "email": address},
+            "to": [{"email": to}],
+            "subject": subject,
+            "htmlContent": html,
+            "textContent": text,
+        },
+        timeout=15,
+    )
+    if r.status_code >= 400:
+        raise RuntimeError(f"Brevo rejected the email ({r.status_code}): {r.text[:300]}")
+
+
 def _deliver(to: str, subject: str, html: str, text: str) -> None:
     try:
-        if settings.email_backend == "smtp":
+        if settings.email_backend == "brevo":
+            _send_brevo(to, subject, html, text)
+        elif settings.email_backend == "smtp":
             _send_smtp(to, subject, html, text)
         else:
             _send_resend(to, subject, html, text)

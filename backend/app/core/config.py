@@ -28,7 +28,9 @@ class Settings(BaseSettings):
     cookie_secure: bool = False
     cookie_samesite: str = "lax"  # "none" in production when frontend and API are on different sites
 
-    # Email. SMTP (Gmail app password / Brevo) wins, then Resend; with neither, codes print to the console.
+    # Email. Brevo's HTTP API wins (works on hosts that block SMTP ports, such as Render's free plan),
+    # then SMTP (Gmail app password / Brevo relay), then Resend; with none, codes print to the console.
+    brevo_api_key: str | None = None
     smtp_host: str | None = None
     smtp_port: int = 587
     smtp_user: str | None = None
@@ -38,6 +40,8 @@ class Settings(BaseSettings):
 
     @property
     def email_backend(self) -> str:
+        if self.brevo_api_key:
+            return "brevo"
         if self.smtp_host and self.smtp_user and self.smtp_password:
             return "smtp"
         if self.resend_api_key:
@@ -48,7 +52,7 @@ class Settings(BaseSettings):
     def email_sender(self) -> str:
         if self.email_from:
             return self.email_from
-        if self.email_backend == "smtp":
+        if self.email_backend in ("smtp", "brevo") and self.smtp_user:
             return f"Grindset <{self.smtp_user}>"
         return "Grindset <onboarding@resend.dev>"
 
