@@ -31,7 +31,7 @@ function Card({ title, children, className }: { title: string; children: React.R
   );
 }
 
-const empty = (text: string) => <p className="py-6 text-center font-mono text-xs text-muted-foreground">{`> ${text}`}</p>;
+const empty = (text: string) => <p className="py-6 text-center figures text-xs text-muted-foreground">{text}</p>;
 
 export default function AnalyticsPage() {
   const { user } = useAuth();
@@ -45,8 +45,7 @@ export default function AnalyticsPage() {
     <div className="space-y-5 pt-2">
       <section className="flex flex-wrap items-end gap-3">
         <div className="mr-auto">
-          <p className="font-mono text-xs text-comment">{"// numbers don't lie"}</p>
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">
+          <h1 className="font-display text-3xl font-extrabold sm:text-4xl">
             Analytics. <span className="text-gradient">Know where you stand.</span>
           </h1>
         </div>
@@ -84,7 +83,7 @@ export default function AnalyticsPage() {
               <Radar data={a.radar.map((t) => ({ label: t.name, short: SHORT[t.slug] ?? t.name, value: t.strength }))} />
               <p className="mt-2 text-xs text-muted-foreground">12 clean solves in a topic is full strength. Stuck, shaky or forgotten problems pull it down.</p>
             </Card>
-            <Card title={`Solved per week · ${a.total_solved} in total`}>
+            <Card title={`Solved per week, ${a.total_solved} in total`}>
               <Columns unit="solved" data={a.weekly.map((w) => ({ label: shortDate(w.week), full: `Week of ${shortDate(w.week)}`, value: w.solved }))} />
             </Card>
             <div className="grid min-w-0 content-stretch gap-4 lg:col-span-2 lg:grid-cols-2 2xl:col-span-1 2xl:grid-cols-1">
@@ -104,7 +103,7 @@ export default function AnalyticsPage() {
             <Card title="All topics">
               <div className="overflow-x-auto">
                 <table className="w-full min-w-96 text-left text-sm">
-                  <thead className="font-mono text-xs text-muted-foreground">
+                  <thead className="figures text-xs text-muted-foreground">
                     <tr>
                       <th className="py-1.5 font-normal">Topic</th>
                       <th className="text-right font-normal">Solved</th>
@@ -116,9 +115,9 @@ export default function AnalyticsPage() {
                     {a.topics.map((t) => (
                       <tr key={t.slug} className="border-t border-foreground/10">
                         <td className="py-1.5">{t.name}</td>
-                        <td className="text-right font-mono">{t.solved}</td>
-                        <td className="text-right font-mono">{t.strength}</td>
-                        <td className="text-right font-mono">{t.avg_minutes ?? "—"}</td>
+                        <td className="text-right figures">{t.solved}</td>
+                        <td className="text-right figures">{t.strength}</td>
+                        <td className="text-right figures">{t.avg_minutes ?? "—"}</td>
                       </tr>
                     ))}
                   </tbody>

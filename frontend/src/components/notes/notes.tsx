@@ -23,7 +23,7 @@ export function EngineBadge({ engine }: { engine: string | null }) {
   if (!engine) return null;
   const ai = engine.startsWith("gemini");
   return (
-    <span className={cn("inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-mono text-[10px]", ai ? "bg-keyword/15 text-keyword" : "bg-foreground/[0.06] text-muted-foreground")}>
+    <span className={cn("inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 figures text-xs", ai ? "bg-keyword/15 text-keyword" : "bg-foreground/[0.06] text-muted-foreground")}>
       {ai ? <Sparkles className="size-3" /> : <Bot className="size-3" />}
       {ai ? "AI" : engine === "edited" ? "edited" : "offline"}
     </span>
@@ -59,7 +59,7 @@ export function NoteComposer({ problemId, topicSlug, compact = false, onCreated 
       setUsedVoice(false);
       void refresh();
       onCreated?.(n);
-      toast.success(convert ? (n.engine?.startsWith("gemini") ? "Note converted by AI ✨" : "Note structured (offline mode)") : "Note saved");
+      toast.success(convert ? (n.engine?.startsWith("gemini") ? "Note converted by AI" : "Note structured (offline mode)") : "Note saved");
     } catch (e) {
       toast.error(e instanceof ApiError ? e.detail : "Couldn't save the note");
     } finally {
@@ -94,7 +94,7 @@ export function NoteComposer({ problemId, topicSlug, compact = false, onCreated 
             <Button type="button" variant={speech.listening ? "destructive" : "glass"} size="sm" onClick={() => (speech.listening ? speech.stop() : speech.start())}>
               {speech.listening ? <MicOff /> : <Mic />} {speech.listening ? "Stop" : "Speak"}
             </Button>
-            <select value={lang} onChange={(e) => setLang(e.target.value as SpeechLang)} className="h-8 rounded-full border border-input bg-transparent px-2 font-mono text-[11px] text-muted-foreground" aria-label="Voice language">
+            <select value={lang} onChange={(e) => setLang(e.target.value as SpeechLang)} className="h-8 rounded-full border border-input bg-transparent px-2 text-xs font-medium text-muted-foreground" aria-label="Voice language">
               <option value="en-IN">English (India)</option>
               <option value="en-US">English (US)</option>
             </select>
@@ -109,7 +109,7 @@ export function NoteComposer({ problemId, topicSlug, compact = false, onCreated 
         </Button>
       </div>
       {ai && !ai.enabled && !compact && (
-        <p className="font-mono text-[11px] text-comment">{"// offline mode: notes are structured from your own words. Add GEMINI_API_KEY for real AI."}</p>
+        <p className="text-xs font-medium text-muted-foreground">{"Offline mode: notes are structured from your own words. Add GEMINI_API_KEY for real AI."}</p>
       )}
     </div>
   );
@@ -147,7 +147,7 @@ export function StructuredView({ s }: { s: Structured }) {
             {(["brute", "better", "optimal"] as const).map((k) =>
               has(s.approach[k]) ? (
                 <p key={k}>
-                  <span className="mr-2 inline-block w-14 font-mono text-[11px] uppercase text-comment">{k}</span>
+                  <span className="mr-2 inline-block w-14 figures text-xs uppercase text-comment">{k}</span>
                   {s.approach[k]}
                 </p>
               ) : null,
@@ -216,7 +216,7 @@ export function NoteCard({ note, showProblem = true }: { note: Note; showProblem
         {showProblem && note.problem_title && <h3 className="font-semibold tracking-tight">{note.problem_title}</h3>}
         {showProblem && !note.problem_title && <h3 className="font-semibold tracking-tight text-muted-foreground">General note</h3>}
         {note.source === "voice" && (
-          <span className="inline-flex items-center gap-1 font-mono text-[10px] text-muted-foreground">
+          <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
             <Mic className="size-3" /> voice
           </span>
         )}
@@ -248,7 +248,7 @@ export function NoteCard({ note, showProblem = true }: { note: Note; showProblem
       </AnimatePresence>
 
       {note.code_snippet && <CodeBlock code={note.code_snippet} language={note.code_language} />}
-      <p className="mt-3 font-mono text-[10px] text-muted-foreground">{new Date(note.updated_at).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</p>
+      <p className="mt-3 text-xs font-medium text-muted-foreground">{new Date(note.updated_at).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</p>
     </motion.article>
   );
 }

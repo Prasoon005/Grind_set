@@ -120,7 +120,7 @@ function AccountRow({ platform, placeholder, note, account, onChanged }: (typeof
         <span className="size-2.5 rounded-full" style={{ background: p.color, boxShadow: `0 0 10px ${p.color}` }} />
         <span className="font-medium">{p.label}</span>
         {account && (
-          <span className="ml-auto flex items-center gap-1.5 font-mono text-[11px] text-muted-foreground">
+          <span className="ml-auto flex items-center gap-1.5 text-xs text-muted-foreground">
             {pending ? <Loader2 className="size-3 animate-spin" /> : account.sync_status === "error" ? <span className="size-1.5 rounded-full bg-destructive" /> : <Check className="size-3 text-string" />}
             {pending ? "importing..." : `synced ${ago(account.last_synced_at)}`}
           </span>
@@ -214,7 +214,7 @@ export function ConnectedAccounts({ compact = false }: { compact?: boolean }) {
       </div>
       {(accounts?.length ?? 0) > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="font-mono text-[11px] text-comment">{"// syncs when you come back to this tab, and every 4 hours"}</p>
+          <p className="text-xs text-muted-foreground">Syncs when you come back to this tab, and every 4 hours.</p>
           <Button variant="glass" size="sm" onClick={syncNow} loading={syncing}>
             {!syncing && <RefreshCw />} Sync now
           </Button>

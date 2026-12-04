@@ -59,8 +59,8 @@ function NotesTab() {
           ))}
         </div>
       ) : shown?.length === 0 ? (
-        <p className="py-10 text-center font-mono text-sm text-muted-foreground">
-          <span className="text-function">&gt;</span> no notes yet. Write one above, or open a problem in the editor → Notes.
+        <p className="py-10 text-center figures text-sm text-muted-foreground">
+          No notes yet. Write one above, or open a problem in the editor → Notes.
         </p>
       ) : (
         <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:grid-cols-3 print:block print:space-y-4">
@@ -86,11 +86,11 @@ function MistakesTab() {
       <div className="space-y-4">
         <GlassCard className="p-5">
           <p className="mb-1 text-sm text-muted-foreground">Mistakes logged</p>
-          <p className="font-mono text-4xl font-semibold">{stats?.total ?? 0}</p>
+          <p className="figures text-4xl font-semibold">{stats?.total ?? 0}</p>
           <div className="mt-4 space-y-2.5">
             {CATS.map((c) => (
               <button key={c.id} onClick={() => setCat(cat === c.id ? null : c.id)} className={cn("block w-full rounded-xl p-1.5 text-left transition-colors", cat === c.id ? "bg-foreground/[0.07]" : "hover:bg-foreground/[0.04]")}>
-                <div className="mb-1 flex justify-between font-mono text-xs">
+                <div className="mb-1 flex justify-between figures text-xs">
                   <span style={{ color: c.color }}>{c.label}</span>
                   <span className="text-muted-foreground">{stats?.by_category[c.id] ?? 0}</span>
                 </div>
@@ -108,7 +108,7 @@ function MistakesTab() {
                   <a href={`/editor?problem=${p.id}`} className="truncate hover:text-primary">
                     {p.title}
                   </a>
-                  <span className="font-mono text-xs text-number">{p.count}</span>
+                  <span className="figures text-xs text-number">{p.count}</span>
                 </li>
               ))}
             </ul>
@@ -116,8 +116,8 @@ function MistakesTab() {
         )}
       </div>
       <div className="space-y-2">
-        <p className="font-mono text-[11px] text-comment">{`// from the "mistakes to avoid" in your notes and failed runs in the editor${cat ? ` · ${cat.replaceAll("_", " ")}` : ""}`}</p>
-        {list?.length === 0 && <p className="py-10 text-center font-mono text-sm text-muted-foreground">{"> clean sheet. no mistakes here."}</p>}
+        <p className="text-xs font-medium text-muted-foreground">{`From the "mistakes to avoid" in your notes and failed runs in the editor${cat ? `, filtered to ${cat.replaceAll("_", " ")}` : ""}.`}</p>
+        {list?.length === 0 && <p className="py-10 text-center figures text-sm text-muted-foreground">{"Clean sheet. No mistakes here."}</p>}
         <AnimatePresence initial={false}>
           {list?.map((m, i) => {
             const c = CATS.find((x) => x.id === m.category)!;
@@ -126,9 +126,9 @@ function MistakesTab() {
                 <TriangleAlert className="mt-0.5 size-4 shrink-0" style={{ color: c.color }} />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm">{m.description}</p>
-                  <p className="mt-1 font-mono text-[11px] text-muted-foreground">
-                    <span style={{ color: c.color }}>{c.label}</span> · {m.source === "auto" ? "failed run" : m.source === "note" ? "from note" : "manual"}
-                    {m.problem_title ? ` · ${m.problem_title}` : ""}
+                  <p className="mt-1 text-xs font-medium text-muted-foreground">
+                    <span style={{ color: c.color }}>{c.label}</span>, {m.source === "auto" ? "failed run" : m.source === "note" ? "from note" : "manual"}
+                    {m.problem_title ? `, ${m.problem_title}` : ""}
                   </p>
                 </div>
               </motion.div>
@@ -174,15 +174,15 @@ function CheatSheetsTab() {
         )}
       </div>
       {!topic ? (
-        <p className="py-10 text-center font-mono text-sm text-muted-foreground">
-          <span className="text-function">&gt;</span> pick a topic: all your notes on its problems become one revision page.
+        <p className="py-10 text-center figures text-sm text-muted-foreground">
+          Pick a topic: all your notes on its problems become one revision page.
         </p>
       ) : isLoading ? (
         <Skeleton className="h-80 rounded-3xl" />
       ) : sheet ? (
         <GlassCard className="p-6 sm:p-8">
-          <div className="mb-4 flex items-center gap-2 font-mono text-[11px] text-muted-foreground">
-            <ScrollText className="size-3.5" /> {sheet.note_count} notes · {new Date(sheet.updated_at).toLocaleDateString()}
+          <div className="mb-4 flex items-center gap-2 text-xs font-medium text-muted-foreground">
+            <ScrollText className="size-3.5" /> {sheet.note_count} notes, {new Date(sheet.updated_at).toLocaleDateString()}
             <EngineBadge engine={sheet.engine} />
           </div>
           <article className="prose-grind">
@@ -190,7 +190,7 @@ function CheatSheetsTab() {
           </article>
         </GlassCard>
       ) : (
-        <p className="py-10 text-center font-mono text-sm text-muted-foreground">{"> no cheat sheet for this topic yet. hit generate."}</p>
+        <p className="py-10 text-center figures text-sm text-muted-foreground">{"No cheat sheet for this topic yet. Hit generate."}</p>
       )}
     </div>
   );
@@ -209,8 +209,7 @@ function NotesView() {
   return (
     <div className="space-y-6 pt-2">
       <section className="print:hidden">
-        <p className="font-mono text-xs text-comment">{"// notes that actually stick"}</p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">
+        <h1 className="font-display text-3xl font-extrabold sm:text-4xl">
           Notes. <span className="text-gradient">Make each mistake only once.</span>
         </h1>
       </section>

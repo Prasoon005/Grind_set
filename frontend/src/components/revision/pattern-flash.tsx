@@ -98,7 +98,7 @@ function Card({ card, onNext, last }: { card: FlashCard; onNext: (correct: boole
                   wrong && "border-destructive/60 bg-destructive/10",
                 )}
               >
-                <span className="font-mono text-xs text-muted-foreground">{i + 1}</span>
+                <span className="figures text-xs text-muted-foreground">{i + 1}</span>
                 {o.name}
               </motion.button>
             );
@@ -107,7 +107,7 @@ function Card({ card, onNext, last }: { card: FlashCard; onNext: (correct: boole
         {answer && (
           <div className="flex flex-wrap items-center gap-3">
             <p className="mr-auto text-sm" role="status">
-              {answer.correct ? "Correct. ⚡" : `${choice ? "Not quite." : "Time up."} Pattern: ${answer.patterns.map((p) => p.name).join(", ")}`}
+              {answer.correct ? "Correct." : `${choice ? "Not quite." : "Time up."} Pattern: ${answer.patterns.map((p) => p.name).join(", ")}`}
             </p>
             <Button onClick={next} autoFocus>
               {last ? "See score" : "Next"}
@@ -134,7 +134,7 @@ function Deck({ onAgain }: { onAgain: () => void }) {
 
   return (
     <div className="space-y-5 pt-2">
-      <SessionHeader title="pattern flash" right={finished ? "done" : `${index + 1} / ${cards.length} · score ${score}`} />
+      <SessionHeader title="pattern flash" right={finished ? "done" : `${index + 1} / ${cards.length}, score ${score}`} />
       <AnimatePresence mode="wait">
         {!finished ? (
           <Card
@@ -157,7 +157,7 @@ function Deck({ onAgain }: { onAgain: () => void }) {
           <motion.div key="score" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} className="mx-auto max-w-5xl">
             <GlassCard className="space-y-4 p-8 text-center">
               <Zap className="mx-auto size-8 text-number" />
-              <p className="font-mono text-5xl font-semibold">
+              <p className="figures text-5xl font-semibold">
                 {score}
                 <span className="text-xl text-muted-foreground">/{cards.length}</span>
               </p>

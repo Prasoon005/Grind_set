@@ -25,7 +25,7 @@ import { HowItWorks, ToolHeader } from "./shared";
 function Segmented<T extends number>({ label, options, value, onChange, suffix }: { label: string; options: T[]; value: T; onChange: (v: T) => void; suffix: string }) {
   return (
     <fieldset>
-      <legend className="mb-1.5 font-mono text-[11px] text-comment">{`// ${label}`}</legend>
+      <legend className="mb-1.5 text-xs font-medium text-muted-foreground first-letter:uppercase">{label}</legend>
       <div className="flex gap-1 rounded-full bg-foreground/[0.05] p-0.5">
         {options.map((o) => (
           <button key={o} type="button" aria-pressed={value === o} onClick={() => onChange(o)} className={cn("flex-1 rounded-full px-4 py-1.5 text-sm transition-colors", value === o ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}>
@@ -91,8 +91,8 @@ function Setup() {
             {history.map((h) => (
               <li key={h.id}>
                 <Link href={`/practice?tool=contest&id=${h.id}`} className="flex items-center justify-between rounded-xl px-3 py-2 text-sm hover:bg-foreground/[0.05]">
-                  <span>{new Date(h.started_at).toLocaleDateString(undefined, { day: "numeric", month: "short" })} · {h.duration_minutes} min</span>
-                  <span className="font-mono text-xs">{h.solved}/{h.total} solved</span>
+                  <span>{new Date(h.started_at).toLocaleDateString(undefined, { day: "numeric", month: "short" })}, {h.duration_minutes} min</span>
+                  <span className="figures text-xs">{h.solved}/{h.total} solved</span>
                 </Link>
               </li>
             ))}
@@ -153,13 +153,13 @@ function Running({ contest, onChange, refetch }: { contest: Contest; onChange: (
     <GlassCard className="space-y-5 p-5 sm:p-8">
       <div className="flex items-center gap-5">
         <ProgressRing value={left} total={contest.duration_minutes * 60} size={104} stroke={7} color={left < 300 ? "var(--destructive)" : "var(--primary)"}>
-          <span className="font-mono text-lg font-semibold tabular-nums" role="timer">
+          <span className="figures text-lg font-semibold tabular-nums" role="timer">
             {formatDuration(left, true)}
           </span>
         </ProgressRing>
         <div>
           <h2 className="text-2xl font-semibold tracking-tight">Contest on.</h2>
-          <p className="font-mono text-sm text-muted-foreground">
+          <p className="figures text-sm text-muted-foreground">
             solved: {solved}/{contest.problems.length}
           </p>
         </div>
@@ -168,7 +168,7 @@ function Running({ contest, onChange, refetch }: { contest: Contest; onChange: (
         {contest.problems.map((p, i) => (
           <li key={p.problem.id} className={cn("rounded-2xl border p-4 transition-colors", p.solved ? "border-string/40 bg-string/[0.08]" : "border-[var(--glass-border)] bg-foreground/[0.03]")}>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-xs text-muted-foreground">Q{i + 1}</span>
+              <span className="figures text-xs text-muted-foreground">Q{i + 1}</span>
               <h3 className="mr-auto font-semibold tracking-tight">{p.problem.title}</h3>
               <DifficultyBadge difficulty={p.problem.difficulty} />
             </div>
@@ -176,7 +176,7 @@ function Running({ contest, onChange, refetch }: { contest: Contest; onChange: (
               {p.problem.links.map((l) => (
                 <PlatformLink key={l.url} platform={l.platform} url={l.url} />
               ))}
-              <span className="ml-auto font-mono text-[11px] text-muted-foreground">{p.attempts} runs</span>
+              <span className="ml-auto text-xs font-medium text-muted-foreground">{p.attempts} runs</span>
               <Button asChild size="sm" variant="glass">
                 <Link href={`/editor?problem=${p.problem.id}`}>
                   <Code2 /> Editor
@@ -203,7 +203,7 @@ function Running({ contest, onChange, refetch }: { contest: Contest; onChange: (
 
 function Report({ id }: { id: string }) {
   const { data: c, error } = useApi<Contest>(`/practice/contests/${id}`, { revalidateOnMount: true, keepPreviousData: false });
-  if (error) return <GlassCard className="mx-auto max-w-3xl p-8 text-center font-mono text-sm">{"> contest not found."}</GlassCard>;
+  if (error) return <GlassCard className="mx-auto max-w-3xl p-8 text-center figures text-sm">{"Contest not found."}</GlassCard>;
   if (!c || !c.report) return <Skeleton className="mx-auto h-80 max-w-3xl rounded-3xl" />;
   const r = c.report;
   return (
@@ -213,8 +213,8 @@ function Report({ id }: { id: string }) {
           <Trophy className="size-9 shrink-0 text-number" />
           <div>
             <h2 className="text-2xl font-semibold tracking-tight">{r.headline}</h2>
-            <p className="font-mono text-sm text-muted-foreground">
-              {r.solved}/{r.total} solved · {formatDuration(r.seconds_used)} of {c.duration_minutes}m used
+            <p className="figures text-sm text-muted-foreground">
+              {r.solved}/{r.total} solved, {formatDuration(r.seconds_used)} of {c.duration_minutes}m used
             </p>
           </div>
         </div>
@@ -226,8 +226,8 @@ function Report({ id }: { id: string }) {
               <li key={row.problem_id} className="flex flex-wrap items-center gap-2 rounded-2xl bg-foreground/[0.04] px-4 py-3 text-sm">
                 <span className={row.solved ? "text-string" : "text-destructive"}>{row.solved ? "✓" : "✗"}</span>
                 <span className="mr-auto">{p.problem.title}</span>
-                <span className="font-mono text-[11px] text-muted-foreground">
-                  {row.solved ? `${formatDuration(row.took_seconds ?? 0, true)} taken` : "upsolve"} · {row.attempts} runs · {row.hints} hints
+                <span className="text-xs font-medium text-muted-foreground">
+                  {row.solved ? `${formatDuration(row.took_seconds ?? 0, true)} taken` : "upsolve"}, {row.attempts} runs, {row.hints} hints
                 </span>
                 {!row.solved && (
                   <Button asChild size="sm" variant="glass">

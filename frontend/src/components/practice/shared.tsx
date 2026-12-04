@@ -23,10 +23,10 @@ export function ToolHeader({ title, right }: { title: string; right?: React.Reac
       <Link href="/practice" className="grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground" aria-label="Back to practice">
         <ArrowLeft className="size-4" />
       </Link>
-      <h1 className="font-mono text-sm">
-        <span className="text-function">&gt;</span> {title}
+      <h1 className="font-display text-lg font-extrabold first-letter:uppercase">
+        {title}
       </h1>
-      <span className="ml-auto font-mono text-xs text-muted-foreground">{right}</span>
+      <span className="ml-auto figures text-xs text-muted-foreground">{right}</span>
     </div>
   );
 }
@@ -38,7 +38,7 @@ export function HowItWorks({ steps }: { steps: string[] }) {
       <ol className="space-y-3">
         {steps.map((step, i) => (
           <li key={step} className="flex gap-3 text-sm">
-            <span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary/15 font-mono text-xs text-primary">{i + 1}</span>
+            <span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary/15 figures text-xs text-primary">{i + 1}</span>
             <span className="text-muted-foreground">{step}</span>
           </li>
         ))}
@@ -73,7 +73,7 @@ export function ProblemPicker({ value, onChange, placeholder = "Search a problem
       </label>
       {query.length >= 2 && data && (
         <ul className="mt-1.5 max-h-64 overflow-y-auto rounded-2xl border border-[var(--glass-border)] p-1">
-          {data.items.length === 0 && <li className="px-3 py-3 text-center font-mono text-xs text-muted-foreground">no match</li>}
+          {data.items.length === 0 && <li className="px-3 py-3 text-center figures text-xs text-muted-foreground">no match</li>}
           {data.items.map((p) => (
             <li key={p.id}>
               <button
@@ -109,8 +109,8 @@ export function CodeBox({ label, value, onChange, problemId, rows = 9 }: { label
   return (
     <div>
       <div className="mb-1.5 flex flex-wrap items-center gap-2">
-        <span className="font-mono text-[11px] text-comment">{`// ${label}`}</span>
-        <select value={value.language} onChange={(e) => onChange({ ...value, language: e.target.value as EditorLang })} className="ml-auto h-7 rounded-full border border-input bg-[var(--background)] px-2 font-mono text-[11px]" aria-label={`${label} language`}>
+        <span className="inline-block text-xs font-medium text-muted-foreground first-letter:uppercase">{label}</span>
+        <select value={value.language} onChange={(e) => onChange({ ...value, language: e.target.value as EditorLang })} className="ml-auto h-7 rounded-full border border-input bg-[var(--background)] px-2 figures text-xs" aria-label={`${label} language`}>
           <option value="cpp">C++</option>
           <option value="java">Java</option>
           <option value="python">Python</option>
@@ -142,8 +142,8 @@ export function CodeBox({ label, value, onChange, problemId, rows = 9 }: { label
         createPortal(
           <div role="dialog" aria-label={label} className="fixed inset-0 z-50 flex flex-col gap-3 bg-background p-3 sm:p-5">
             <div className="flex items-center gap-2">
-              <span className="mr-auto font-mono text-sm">
-                <span className="text-function">&gt;</span> {label} <span className="text-muted-foreground">· {value.language}</span>
+              <span className="mr-auto figures text-sm">
+                {label} <span className="text-muted-foreground">· {value.language}</span>
               </span>
               <TextSizeControl />
               <Button type="button" size="sm" onClick={() => setFull(false)}>

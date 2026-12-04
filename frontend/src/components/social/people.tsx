@@ -25,7 +25,7 @@ export const useFriends = () => useApi<Friends>("/friends", { refreshInterval: 3
 
 export function Avatar({ user, size = 36 }: { user: PublicUser; size?: number }) {
   return (
-    <span className="grid shrink-0 place-items-center rounded-full bg-gradient-to-br from-keyword/80 to-function/80 font-mono text-xs font-semibold text-white" style={{ width: size, height: size }} aria-hidden>
+    <span className="grid shrink-0 place-items-center rounded-full bg-line-violet text-xs font-bold text-white" style={{ width: size, height: size }} aria-hidden>
       {initials(displayName(user))}
     </span>
   );
@@ -70,15 +70,15 @@ function Chat({ friend, onBack }: { friend: PublicUser; onBack: () => void }) {
         <Avatar user={friend} />
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold">{displayName(friend)}</p>
-          <p className="font-mono text-[11px] text-muted-foreground">@{friend.username} · Lv {friend.level}</p>
+          <p className="text-xs font-medium text-muted-foreground">@{friend.username}, Lv {friend.level}</p>
         </div>
       </div>
       <div ref={box} className="min-h-0 flex-1 space-y-2 overflow-y-auto p-4" aria-live="polite">
-        {messages?.length === 0 && <p className="py-8 text-center font-mono text-xs text-muted-foreground">{"> say hi."}</p>}
+        {messages?.length === 0 && <p className="py-8 text-center figures text-xs text-muted-foreground">{"Say hi."}</p>}
         {messages?.map((m) => (
           <div key={m.id} className={cn("w-fit max-w-[80%] rounded-2xl px-3.5 py-2 text-sm", m.sender_id === user?.id ? "ml-auto bg-primary/20" : "bg-foreground/[0.07]")}>
             <p className="whitespace-pre-wrap break-words">{m.body}</p>
-            <p className="mt-0.5 text-right font-mono text-[10px] text-muted-foreground">{new Date(m.created_at).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}</p>
+            <p className="mt-0.5 text-right text-xs font-medium text-muted-foreground">{new Date(m.created_at).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}</p>
           </div>
         ))}
       </div>
@@ -103,7 +103,7 @@ function SharedWithMe() {
           <li key={s.id} className="flex flex-wrap items-center gap-2 rounded-2xl bg-foreground/[0.04] px-3 py-2.5">
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm">
-                {s.title} {s.unread && <span className="ml-1 rounded-full bg-primary/20 px-1.5 font-mono text-[10px] text-primary">new</span>}
+                {s.title} {s.unread && <span className="ml-1 rounded-full bg-primary/20 px-1.5 figures text-xs text-primary">new</span>}
               </p>
               <p className="truncate text-xs text-muted-foreground">
                 from {displayName(s.from_user)}
@@ -158,7 +158,7 @@ export function FriendsTab({ chatWith }: { chatWith: string | null }) {
               {!busy && <UserPlus />} Add
             </Button>
           </form>
-          <p className="font-mono text-[11px] text-comment">{`// your username: @${user?.username}`}</p>
+          <p className="text-xs font-medium text-muted-foreground">{`Your username: @${user?.username}`}</p>
 
           {data.incoming.map((r) => (
             <div key={r.request_id} className="flex items-center gap-2 rounded-2xl bg-primary/10 p-2.5">
@@ -173,7 +173,7 @@ export function FriendsTab({ chatWith }: { chatWith: string | null }) {
             </div>
           ))}
 
-          {data.friends.length === 0 && data.incoming.length === 0 && <p className="py-4 text-center font-mono text-xs text-muted-foreground">{"> no friends yet. share your username."}</p>}
+          {data.friends.length === 0 && data.incoming.length === 0 && <p className="py-4 text-center figures text-xs text-muted-foreground">{"No friends yet. Share your username."}</p>}
           <ul className="space-y-1">
             {data.friends.map((f) => (
               <li key={f.user.id} className={cn("flex items-center gap-2 rounded-2xl p-2", f.user.id === chatWith ? "bg-foreground/[0.08]" : "hover:bg-foreground/[0.04]")}>
@@ -181,12 +181,12 @@ export function FriendsTab({ chatWith }: { chatWith: string | null }) {
                   <Avatar user={f.user} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium">{displayName(f.user)}</span>
-                    <span className="flex items-center gap-1.5 font-mono text-[11px] text-muted-foreground">
+                    <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
                       <span className={cn("size-2 shrink-0 rounded-full", f.online ? "bg-string shadow-[0_0_6px_var(--syntax-string)]" : "bg-foreground/20")} />
-                      <span className="truncate">{f.online ? (f.activity ?? "online") : "offline"} · Lv {f.user.level} · {f.user.streak}🔥</span>
+                      <span className="truncate">{f.online ? (f.activity ?? "Online") : "Offline"}, level {f.user.level}, {f.user.streak}-day streak</span>
                     </span>
                   </span>
-                  {f.unread > 0 && <span className="rounded-full bg-primary px-2 py-0.5 font-mono text-[10px] text-primary-foreground">{f.unread}</span>}
+                  {f.unread > 0 && <span className="rounded-full bg-primary px-2 py-0.5 figures text-xs text-primary-foreground">{f.unread}</span>}
                 </button>
                 <Button asChild size="sm" variant="ghost" title="Challenge to a duel">
                   <Link href={`/leagues?tab=duels&with=${f.user.id}`} aria-label={`Duel ${displayName(f.user)}`}>
@@ -217,7 +217,7 @@ export function FriendsTab({ chatWith }: { chatWith: string | null }) {
       {active ? (
         <Chat key={active.user.id} friend={active.user} onBack={() => open(null)} />
       ) : (
-        <GlassCard className="hidden h-64 place-items-center font-mono text-sm text-muted-foreground lg:grid">{"> pick a friend to chat."}</GlassCard>
+        <GlassCard className="hidden h-64 place-items-center figures text-sm text-muted-foreground lg:grid">{"Pick a friend to chat."}</GlassCard>
       )}
     </div>
   );
@@ -253,18 +253,18 @@ function Board({ id, onLeft }: { id: string; onLeft: () => void }) {
           <LogOut /> Leave
         </Button>
       </div>
-      <p className="mt-1 font-mono text-[11px] text-muted-foreground">
-        this week&apos;s XP · resets {new Date(l.week_ends).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "short" })}
+      <p className="mt-1 text-xs font-medium text-muted-foreground">
+        this week&apos;s XP, resets {new Date(l.week_ends).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "short" })}
       </p>
       <ol className="mt-3 space-y-1.5">
         {l.rows.map((r, i) => (
           <motion.li key={r.user.id} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.04 }} className={cn("flex items-center gap-3 rounded-2xl px-3 py-2.5", r.me ? "bg-primary/15" : "bg-foreground/[0.04]")}>
-            <span className="w-6 text-center font-mono text-sm">{r.rank === 1 && r.week_xp > 0 ? <Crown className="mx-auto size-4 text-number" aria-label="1" /> : r.rank}</span>
+            <span className="w-6 text-center figures text-sm">{r.rank === 1 && r.week_xp > 0 ? <Crown className="mx-auto size-4 text-number" aria-label="1" /> : r.rank}</span>
             <Avatar user={r.user} size={32} />
             <span className="min-w-0 flex-1 truncate text-sm">
-              {displayName(r.user)} <span className="font-mono text-[11px] text-muted-foreground">Lv {r.user.level} · {r.user.streak}🔥</span>
+              {displayName(r.user)} <span className="text-xs font-medium text-muted-foreground">level {r.user.level}, {r.user.streak}-day streak</span>
             </span>
-            <span className="font-mono text-sm font-semibold">{r.week_xp} XP</span>
+            <span className="figures text-sm font-semibold">{r.week_xp} XP</span>
           </motion.li>
         ))}
       </ol>
@@ -337,7 +337,7 @@ export function LeagueTab() {
           }}
         />
       ) : (
-        <p className="py-10 text-center font-mono text-sm text-muted-foreground">{"> make a league and send friends the invite code."}</p>
+        <p className="py-10 text-center figures text-sm text-muted-foreground">{"Make a league and send friends the invite code."}</p>
       )}
     </div>
   );

@@ -35,7 +35,7 @@ function Boss({ badge, index }: { badge: Badge; index: number }) {
         <h3 className="mr-auto truncate text-sm font-semibold">{badge.name}</h3>
         {won ? <Trophy className="size-4 text-number" aria-label="Unlocked" /> : <Lock className="size-3.5 text-muted-foreground" aria-label="Locked" />}
       </div>
-      <p className="mt-2 truncate font-mono text-[11px] text-muted-foreground" title={badge.boss_title ?? ""}>
+      <p className="mt-2 truncate text-xs font-medium text-muted-foreground" title={badge.boss_title ?? ""}>
         boss: {badge.boss_title}
       </p>
       <div className="mt-2">
@@ -66,24 +66,24 @@ export function ProgressTab() {
       <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
         <GlassCard className="flex flex-col items-center gap-6 p-6 sm:flex-row">
           <ProgressRing value={inLevel} total={span} size={128} stroke={9} color="var(--syntax-number)">
-            <div className="text-center font-mono">
+            <div className="text-center figures">
               <p className="text-[10px] text-muted-foreground">LEVEL</p>
               <p className="text-3xl font-semibold">{p.level}</p>
             </div>
           </ProgressRing>
           <div className="w-full flex-1">
-            <p className="font-mono text-4xl font-semibold">
+            <p className="figures text-4xl font-semibold">
               <AnimatedNumber value={p.xp} /> <span className="text-base text-muted-foreground">XP</span>
             </p>
-            <p className="mt-1 font-mono text-xs text-muted-foreground">
-              {p.next_level_at - p.xp} XP to level {p.level + 1} · {p.week_xp} this week
+            <p className="mt-1 figures text-xs text-muted-foreground">
+              {p.next_level_at - p.xp} XP to level {p.level + 1}, {p.week_xp} this week
             </p>
             <ProgressBar value={inLevel} total={span} color="var(--syntax-number)" className="mt-3" />
-            <p className="mt-3 text-xs text-muted-foreground">Easy 10 · Medium 20 · Hard 40 · +25% without hints · revision 5 · streak days 5 · boss 100 · duel win 30</p>
+            <p className="mt-3 text-xs text-muted-foreground">Easy 10, Medium 20, Hard 40, +25% without hints, revision 5, streak days 5, boss 100, duel win 30</p>
           </div>
         </GlassCard>
         <GlassCard className="space-y-3 p-6">
-          <p className="flex items-center gap-2 font-mono text-2xl font-semibold">
+          <p className="flex items-center gap-2 figures text-2xl font-semibold">
             <Flame className="size-6 text-number" /> {p.streak} <span className="text-sm text-muted-foreground">day streak</span>
           </p>
           <div className="flex items-center gap-2">
@@ -92,7 +92,7 @@ export function ProgressTab() {
                 <Snowflake className="size-5" />
               </span>
             ))}
-            <span className="font-mono text-xs text-muted-foreground">
+            <span className="figures text-xs text-muted-foreground">
               {p.freezes}/{p.max_freezes} freezes
             </span>
           </div>
@@ -104,7 +104,7 @@ export function ProgressTab() {
         <h2 className="mb-1 font-semibold tracking-tight">Boss battles</h2>
         <p className="mb-4 text-sm text-muted-foreground">One hard problem per topic. Solve it without looking at the solution to unlock the badge.</p>
         {bosses.length === 0 ? (
-          <p className="font-mono text-xs text-muted-foreground">{"> import the question bank to see bosses."}</p>
+          <p className="figures text-xs text-muted-foreground">{"Import the question bank to see bosses."}</p>
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
             {bosses.map((b, i) => (
@@ -129,8 +129,8 @@ export function ProgressTab() {
         <GlassCard className="p-5">
           <h2 className="mb-3 font-semibold tracking-tight">Recent XP</h2>
           {p.recent.length === 0 ? (
-            <p className="font-mono text-xs text-muted-foreground">
-              {"> nothing yet. "}
+            <p className="figures text-xs text-muted-foreground">
+              {"Nothing yet. "}
               <Link href="/topics" className="inline-flex items-center gap-1 text-primary hover:underline">
                 <Code2 className="size-3" /> solve something
               </Link>
@@ -139,12 +139,12 @@ export function ProgressTab() {
             <ul className="space-y-1.5 text-sm">
               {p.recent.map((e, i) => (
                 <li key={i} className="flex items-center gap-2">
-                  <span className="w-12 font-mono text-number">+{e.amount}</span>
+                  <span className="w-12 figures text-number">+{e.amount}</span>
                   <span className="min-w-0 flex-1 truncate">
                     {REASONS[e.reason] ?? e.reason}
-                    {e.title ? <span className="text-muted-foreground"> · {e.title}</span> : null}
+                    {e.title ? <span className="text-muted-foreground">, {e.title}</span> : null}
                   </span>
-                  <span className="font-mono text-[11px] text-muted-foreground">{day(e.at)}</span>
+                  <span className="text-xs font-medium text-muted-foreground">{day(e.at)}</span>
                 </li>
               ))}
             </ul>

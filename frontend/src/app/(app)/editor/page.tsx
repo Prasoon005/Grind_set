@@ -246,8 +246,8 @@ function Workspace() {
       ) : (
         <div>
           <h1 className="text-lg font-semibold tracking-tight">Scratchpad</h1>
-          <p className="font-mono text-[11px] text-muted-foreground">
-            {"// open a problem's drawer → \"Open in editor\" to track runs, notes and replay"}
+          <p className="text-xs font-medium text-muted-foreground">
+            {"Open a problem's drawer and choose \"Open in editor\" to track runs, notes and replay."}
           </p>
         </div>
       )}
@@ -257,7 +257,7 @@ function Workspace() {
         {problemId &&
           (running ? (
             <Button size="sm" variant="glass" onClick={() => stop()} title="Stop solve timer">
-              <Square /> <span className="font-mono tabular-nums">{formatDuration(elapsed, true)}</span>
+              <Square /> <span className="figures tabular-nums">{formatDuration(elapsed, true)}</span>
             </Button>
           ) : (
             <Button size="sm" variant="glass" onClick={() => start(problemId)} title="Start solve timer">
@@ -322,8 +322,8 @@ function Workspace() {
             {tab === id && <motion.span layoutId="side-tab" className="absolute inset-0 rounded-xl bg-foreground/[0.07]" transition={{ type: "spring", stiffness: 450, damping: 34 }} />}
             <Icon className="relative size-3.5" />
             <span className="relative">{label}</span>
-            {id === "notes" && notes?.length ? <span className="relative font-mono text-[10px] opacity-60">{notes.length}</span> : null}
-            {id === "history" && mistakes?.length ? <span className="relative font-mono text-[10px] text-number">{mistakes.length}</span> : null}
+            {id === "notes" && notes?.length ? <span className="relative figures text-xs opacity-60">{notes.length}</span> : null}
+            {id === "history" && mistakes?.length ? <span className="relative figures text-xs text-number">{mistakes.length}</span> : null}
           </button>
         ))}
       </div>
@@ -361,11 +361,11 @@ function Workspace() {
             )}
             {tab === "history" && problemId && (
               <div className="space-y-2">
-                {mistakes?.length === 0 && <p className="py-6 text-center font-mono text-xs text-muted-foreground">{"// no mistakes logged for this problem. nice."}</p>}
+                {mistakes?.length === 0 && <p className="py-6 text-center figures text-xs text-muted-foreground">{"No mistakes logged for this problem. Nice."}</p>}
                 {mistakes?.map((m) => (
                   <div key={m.id} className="rounded-2xl bg-foreground/[0.04] p-3 text-sm">
-                    <p className="mb-1 font-mono text-[11px] text-number">
-                      {m.category.replaceAll("_", " ")} · {m.source}
+                    <p className="mb-1 figures text-xs text-number">
+                      {m.category.replaceAll("_", " ")}, {m.source}
                     </p>
                     {m.description}
                   </div>

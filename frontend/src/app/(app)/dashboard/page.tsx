@@ -1,6 +1,6 @@
 "use client";
 
-import { Brain, CalendarClock, CalendarDays, Clock, Flame, History, Link2, Shuffle, Target, Trophy } from "lucide-react";
+import { ArrowRight, Brain, CalendarClock, CalendarDays, Clock, Flame, History, Link2, Shuffle, Target, TrainTrack, Trophy } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { DayTasks, usePlan } from "@/components/company/plan";
@@ -13,12 +13,14 @@ import { ConnectedAccounts } from "@/components/tracking/connected-accounts";
 import { Heatmap } from "@/components/tracking/heatmap";
 import { useProblemDrawer } from "@/components/tracking/problem-drawer";
 import { Button } from "@/components/ui/button";
+import { LiquidMetalButton } from "@/components/ui/liquid-metal-button";
 import { SpotlightCard } from "@/components/ui/glass-card";
 import { Skeleton } from "@/components/ui/loaders";
+import { lineOf, lineVar, MetroLine, RevisionRoute } from "@/components/ui/metro";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { CONFIDENCE, formatDuration } from "@/lib/tracking";
-import type { HeatDay, PlatformAccount, Problem, Summary } from "@/lib/types";
+import type { HeatDay, PlatformAccount, Problem, Summary, TopicNode } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
 
@@ -58,8 +60,58 @@ function StreakFlame({ streak }: { streak: number }) {
       animate={streak > 0 ? { scale: [scale, scale * 1.06, scale], rotate: [0, -2, 2, 0] } : { scale: 0.85 }}
       transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
     >
-      {streak > 0 && <span className="absolute inset-2 rounded-full bg-number/30 blur-xl" />}
       <Flame className={cn("relative size-12", streak > 0 ? "fill-number/40 text-number" : "text-muted-foreground/40")} strokeWidth={1.5} />
+    </motion.div>
+  );
+}
+
+/** Each topic as a metro line: how far along it you have travelled. */
+function YourLines({ topics }: { topics: TopicNode[] | undefined }) {
+  const rows = (topics ?? [])
+    .filter((t) => t.total > 0)
+    .sort((a, b) => (b.solved > 0 ? 1 : 0) - (a.solved > 0 ? 1 : 0) || b.solved / b.total - a.solved / a.total)
+    .slice(0, 7);
+  const started = rows.some((t) => t.solved > 0);
+  return (
+    <motion.div variants={item} className="md:col-span-2 xl:col-span-3">
+      <SpotlightCard className="h-full p-5 sm:p-6">
+        <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="flex items-center gap-2 text-lg font-bold">
+            <TrainTrack className="size-5 text-muted-foreground" /> Your lines
+          </h2>
+          <Link href="/topics" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+            All topics <ArrowRight className="size-3.5" />
+          </Link>
+        </div>
+        {!topics ? (
+          <div className="space-y-4">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <Skeleton key={i} className="h-6 w-full" />
+            ))}
+          </div>
+        ) : (
+          <ul className="space-y-3.5">
+            {rows.map((t) => {
+              const line = lineOf(t.slug);
+              return (
+                <li key={t.slug}>
+                  <Link href={`/topics/${t.slug}`} className="group grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 rounded-lg px-1 py-0.5 sm:grid-cols-[minmax(7rem,14rem)_1fr_4.5rem] sm:gap-6">
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <span className="h-3 w-3 shrink-0 rounded-[4px]" style={{ background: lineVar(line) }} />
+                      <span className="truncate font-semibold group-hover:underline">{t.name}</span>
+                    </span>
+                    <MetroLine line={line} solved={t.solved} total={t.total} stations={9} className="col-span-2 row-start-2 sm:col-span-1 sm:row-start-auto" />
+                    <span className="figures text-right text-sm text-muted-foreground">
+                      <span className="font-semibold text-foreground">{t.solved}</span>/{t.total}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {topics && !started && <p className="mt-5 text-sm text-muted-foreground">Pick any line and solve its first problem: your station appears here.</p>}
+      </SpotlightCard>
     </motion.div>
   );
 }
@@ -78,6 +130,7 @@ export default function DashboardPage() {
   const { open } = useProblemDrawer();
   const { data: plan } = usePlan();
   const { data: friends } = useFriends();
+  const { data: topics } = useApi<TopicNode[]>("/topics");
   const recent = useRecent(user?.id);
   if (!user) return null;
   const planToday = plan?.days.find((d) => d.date === plan.today);
@@ -101,18 +154,31 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6 pt-2">
-      <section>
-        <p className="font-mono text-xs text-comment">
-          {"// "}
-          {new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}
-        </p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">
-          {greeting()}, <span className="text-gradient">{name}</span>.
-        </h1>
-        <p className="mt-2 font-mono text-sm text-muted-foreground">
-          <span className="text-function">streak</span>: {s?.streak.current ?? 0} days · <span className="text-function">solved</span>: {solvedTotal} ·{" "}
-          <span className="text-function">today</span>: {today}/{goal}
-        </p>
+      <section className="flex flex-wrap items-end justify-between gap-5">
+        <div className="min-w-0">
+          <h1 className="font-display text-4xl font-extrabold sm:text-5xl">
+            {greeting()}, {name}.
+          </h1>
+          <p className="mt-2 max-w-2xl text-base text-muted-foreground">
+            {new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}.{" "}
+            {s ? (
+              <>
+                You&apos;re on a <span className="figures font-semibold text-foreground">{s.streak.current}</span>-day streak and have solved{" "}
+                <span className="figures font-semibold text-foreground">{today}</span> of <span className="figures">{goal}</span> today.
+              </>
+            ) : null}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <LiquidMetalButton asChild size="lg">
+            <Link href="/revise?mode=revise2">
+              <Shuffle /> Revise 2
+            </Link>
+          </LiquidMetalButton>
+          <Button asChild size="lg" variant="glass">
+            <Link href="/problems">Find a problem</Link>
+          </Button>
+        </div>
       </section>
 
       {/* where you were, and who's around */}
@@ -120,9 +186,9 @@ export default function DashboardPage() {
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           {recent.length > 0 && (
             <div className="flex min-w-0 flex-wrap items-center gap-2">
-              <span className="font-mono text-xs text-comment">{"// continue"}</span>
+              <span className="text-sm text-muted-foreground">Continue</span>
               {recent.slice(0, 3).map((r) => (
-                <Link key={r.id} href={`/editor?problem=${r.id}`} className="glass max-w-56 truncate rounded-full px-3 py-1 text-xs hover:text-primary">
+                <Link key={r.id} href={`/editor?problem=${r.id}`} className="glass max-w-56 truncate rounded-lg px-3 py-1 text-sm hover:border-foreground/30">
                   {r.title}
                 </Link>
               ))}
@@ -130,9 +196,9 @@ export default function DashboardPage() {
           )}
           {online.length > 0 && (
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-xs text-comment">{"// online"}</span>
+              <span className="text-sm text-muted-foreground">Online</span>
               {online.slice(0, 5).map((f) => (
-                <Link key={f.user.id} href={`/leagues?tab=friends&chat=${f.user.id}`} className="glass flex items-center gap-2 rounded-full py-0.5 pl-0.5 pr-3 text-xs" title={f.activity ?? "online"}>
+                <Link key={f.user.id} href={`/leagues?tab=friends&chat=${f.user.id}`} className="glass flex items-center gap-2 rounded-lg py-0.5 pl-0.5 pr-3 text-sm" title={f.activity ?? "online"}>
                   <Avatar user={f.user} size={22} />
                   {displayName(f.user)}
                   <span className="size-1.5 rounded-full bg-string" />
@@ -146,6 +212,8 @@ export default function DashboardPage() {
       {show("quests") && s && <DailyQuests summary={s} />}
 
       <motion.div variants={container} initial="hidden" animate="show" className="grid grid-flow-row-dense grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <YourLines topics={topics} />
+
         {noAccounts && (
           <Widget title="Auto-track your solves" icon={Link2} className="md:col-span-2 xl:col-span-4">
             <p className="mb-4 text-sm text-muted-foreground">
@@ -159,14 +227,14 @@ export default function DashboardPage() {
           <Widget title="Daily goal" icon={Target}>
             <div className="flex items-center gap-5">
               <ProgressRing value={today} total={goal} size={96} stroke={8} color={goalDone ? "var(--syntax-string)" : "var(--primary)"}>
-                <div className="text-center font-mono">
-                  <AnimatedNumber value={today} className="text-2xl font-semibold" />
+                <div className="figures text-center">
+                  <AnimatedNumber value={today} className="font-display text-3xl font-extrabold" />
                   <span className="text-xs text-muted-foreground">/{goal}</span>
                 </div>
               </ProgressRing>
               <div className="text-sm">
-                <p className="font-medium">{goalDone ? "Goal done. Legend. 🎯" : `${goal - today} more to go`}</p>
-                <p className="mt-1 font-mono text-xs text-muted-foreground">{s ? `${s.today.minutes} min today` : " "}</p>
+                <p className="font-semibold">{goalDone ? "Goal done for today." : `${goal - today} more to go`}</p>
+                <p className="mt-1 figures text-xs text-muted-foreground">{s ? `${s.today.minutes} min today` : " "}</p>
               </div>
             </div>
           </Widget>
@@ -177,11 +245,11 @@ export default function DashboardPage() {
             <div className="flex items-center gap-4">
               <StreakFlame streak={s?.streak.current ?? 0} />
               <div>
-                <p className="font-mono text-4xl font-semibold">
+                <p className="figures font-display text-5xl font-extrabold">
                   <AnimatedNumber value={s?.streak.current ?? 0} />
                   <span className="ml-1 text-base text-muted-foreground">days</span>
                 </p>
-                <p className="mt-1 font-mono text-xs text-muted-foreground">longest: {s?.streak.longest ?? 0}</p>
+                <p className="mt-1 figures text-xs text-muted-foreground">Longest streak: {s?.streak.longest ?? 0} days</p>
               </div>
             </div>
           </Widget>
@@ -189,10 +257,10 @@ export default function DashboardPage() {
 
         {show("due") && (
           <Widget title="Due for revision" icon={Brain}>
-            <p className="font-mono text-4xl font-semibold">
+            <p className="figures font-display text-5xl font-extrabold">
               <AnimatedNumber value={s?.due_for_revision ?? 0} />
             </p>
-            <p className="mt-1 text-xs text-muted-foreground">Solved problems come back after 1, 3, 7 and 21 days.</p>
+            <RevisionRoute stage={6} className="mt-4" />
             <div className="mt-4 flex flex-wrap gap-2">
               <Button asChild size="sm">
                 <Link href="/revise?mode=revise2">
@@ -214,12 +282,48 @@ export default function DashboardPage() {
             icon={CalendarClock}
             className="md:col-span-2 xl:col-span-4"
             action={
-              <Link href="/companies?view=plan" className="font-mono text-xs text-muted-foreground hover:text-foreground">
-                full plan →
+              <Link href="/companies?view=plan" className="figures text-xs text-muted-foreground hover:text-foreground">
+                Full plan
               </Link>
             }
           >
             <DayTasks day={planToday} />
+          </Widget>
+        )}
+
+        {show("recent") && (
+          <Widget
+            title="Recent solves"
+            icon={History}
+            className="md:col-span-2"
+            action={
+              <Link href="/problems?status=solved&sort=newest" className="figures text-xs text-muted-foreground hover:text-foreground">
+                All
+              </Link>
+            }
+          >
+            {s && s.recent.length === 0 ? (
+              <div className="py-6 text-center text-sm text-muted-foreground">
+                Nothing solved yet. <Link href="/topics" className="text-primary underline">Pick a topic</Link> to start your first line.
+              </div>
+            ) : (
+              <ul className="space-y-1">
+                {(s?.recent ?? []).map((r, i) => (
+                  <motion.li key={r.id} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.04 }}>
+                    <button onClick={() => openProblem(r.id)} className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition-colors hover:bg-foreground/[0.05]">
+                      <span className="size-2.5 shrink-0 rounded-full border-[2.5px] border-line-green" />
+                      <span className="flex-1 truncate text-sm">{r.title}</span>
+                      {r.confidence && <span className="hidden figures text-xs text-muted-foreground sm:inline">{CONFIDENCE.find((c) => c.value === r.confidence)?.label}</span>}
+                      <DifficultyBadge difficulty={r.difficulty} />
+                      <span className="w-16 text-right figures text-xs text-muted-foreground">
+                        {r.solved_at ? new Date(r.solved_at).toLocaleDateString(undefined, { day: "numeric", month: "short" }) : ""}
+                      </span>
+                    </button>
+                  </motion.li>
+                ))}
+                {!s && Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-9 w-full" />)}
+              </ul>
+            )}
           </Widget>
         )}
 
@@ -236,7 +340,7 @@ export default function DashboardPage() {
                 const n = s?.solved_by_difficulty[d.key] ?? 0;
                 return (
                   <div key={d.key}>
-                    <div className="mb-1 flex justify-between font-mono text-xs">
+                    <div className="mb-1 flex justify-between figures text-xs">
                       <span style={{ color: d.color }}>{d.label}</span>
                       <span className="text-muted-foreground">{n}</span>
                     </div>
@@ -245,7 +349,7 @@ export default function DashboardPage() {
                 );
               })}
             </div>
-            <div className="mt-4 grid grid-cols-3 gap-2 font-mono text-xs">
+            <div className="mt-4 grid grid-cols-3 gap-2 figures text-xs">
               {[
                 ["attempted", "text-number"],
                 ["stuck", "text-destructive"],
@@ -257,45 +361,9 @@ export default function DashboardPage() {
                 </div>
               ))}
             </div>
-            <p className="mt-3 flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
+            <p className="mt-3 flex items-center gap-1.5 figures text-xs text-muted-foreground">
               <Clock className="size-3.5" /> {formatDuration((s?.total_minutes ?? 0) * 60)} tracked
             </p>
-          </Widget>
-        )}
-
-        {show("recent") && (
-          <Widget
-            title="Recent solves"
-            icon={History}
-            className="md:col-span-2 xl:col-span-1"
-            action={
-              <Link href="/problems?status=solved&sort=newest" className="font-mono text-xs text-muted-foreground hover:text-foreground">
-                all →
-              </Link>
-            }
-          >
-            {s && s.recent.length === 0 ? (
-              <div className="py-6 text-center font-mono text-sm text-muted-foreground">
-                <span className="text-function">&gt;</span> nothing solved yet. <Link href="/topics" className="text-primary hover:underline">pick a topic</Link>
-              </div>
-            ) : (
-              <ul className="space-y-1">
-                {(s?.recent ?? []).map((r, i) => (
-                  <motion.li key={r.id} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.04 }}>
-                    <button onClick={() => openProblem(r.id)} className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition-colors hover:bg-foreground/[0.05]">
-                      <span className="size-2 shrink-0 rounded-full bg-string shadow-[0_0_8px_var(--syntax-string)]" />
-                      <span className="flex-1 truncate text-sm">{r.title}</span>
-                      {r.confidence && <span className="hidden font-mono text-[11px] text-muted-foreground sm:inline xl:hidden">{CONFIDENCE.find((c) => c.value === r.confidence)?.label}</span>}
-                      <DifficultyBadge difficulty={r.difficulty} />
-                      <span className="w-16 text-right font-mono text-[11px] text-muted-foreground">
-                        {r.solved_at ? new Date(r.solved_at).toLocaleDateString(undefined, { day: "numeric", month: "short" }) : ""}
-                      </span>
-                    </button>
-                  </motion.li>
-                ))}
-                {!s && Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-9 w-full" />)}
-              </ul>
-            )}
           </Widget>
         )}
 

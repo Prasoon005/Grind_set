@@ -65,22 +65,22 @@ export function Heatmap({ days, todayIso }: { days: HeatDay[]; todayIso?: string
 
   return (
     <div ref={rootRef} className="relative">
-      <div className="mb-3 flex items-baseline justify-between font-mono text-xs text-muted-foreground">
+      <div className="mb-3 flex items-baseline justify-between text-sm text-muted-foreground">
         <span>
-          <span className="text-string">{total}</span> solved in the last year · <span className="text-foreground">{activeDays}</span> active days
+          <span className="figures font-semibold text-foreground">{total}</span> solved in the last year, on <span className="figures font-semibold text-foreground">{activeDays}</span> active days
         </span>
         <span className="hidden items-center gap-1 sm:flex">
-          less
+          Less
           {LEVEL_BG.map((c, i) => (
             <span key={i} className={cn("size-2.5 rounded-[3px]", c)} />
           ))}
-          more
+          More
         </span>
       </div>
 
       <div className="overflow-x-auto pb-1 [scrollbar-width:thin]">
         <div className="inline-flex gap-2">
-          <div className="grid grid-rows-[12px_repeat(7,minmax(0,1fr))] gap-[3px] pt-0 font-mono text-[9px] text-muted-foreground">
+          <div className="grid grid-rows-[12px_repeat(7,minmax(0,1fr))] gap-[3px] pt-0 text-[10px] text-muted-foreground">
             <span />
             {DAY_LABELS.map((l, i) => (
               <span key={i} className="flex items-center leading-none" style={{ height: box }}>
@@ -89,7 +89,7 @@ export function Heatmap({ days, todayIso }: { days: HeatDay[]; todayIso?: string
             ))}
           </div>
           <div>
-            <div className="relative mb-[3px] h-[12px] font-mono text-[9px] text-muted-foreground">
+            <div className="relative mb-[3px] h-[12px] text-[10px] text-muted-foreground">
               {months.map((m) => (
                 <span key={`${m.col}-${m.label}`} className="absolute" style={{ left: m.col * (box + 3) }}>
                   {m.label}
@@ -136,13 +136,13 @@ export function Heatmap({ days, todayIso }: { days: HeatDay[]; todayIso?: string
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.12 }}
-              className="glass-strong absolute z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-xl px-3 py-1.5 font-mono text-[11px]"
+              className="glass-strong absolute z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-lg px-3 py-1.5 figures text-xs"
               style={{ left: hover.x, top: hover.y - 6 }}
             >
               <span className="text-string">{hover.data?.solved ?? 0} solved</span>
-              {hover.data?.revised ? <span> · {hover.data.revised} revised</span> : null}
-              {hover.data?.minutes ? <span className="text-muted-foreground"> · {hover.data.minutes}m</span> : null}
-              <span className="text-muted-foreground"> · {new Date(`${hover.d}T00:00:00`).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}</span>
+              {hover.data?.revised ? <span>, {hover.data.revised} revised</span> : null}
+              {hover.data?.minutes ? <span className="text-muted-foreground">, {hover.data.minutes}m</span> : null}
+              <span className="text-muted-foreground">, {new Date(`${hover.d}T00:00:00`).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}</span>
             </motion.div>
           )}
         </AnimatePresence>

@@ -32,12 +32,12 @@ export function Pomodoro({ onPomodoro }: { onPomodoro?: (count: number) => void 
           const n = done + 1;
           setDone(n);
           onPomodoro?.(n);
-          toast.success(`Pomodoro ${n} done. 5 min break 🍵`);
+          toast.success(`Pomodoro ${n} done. Take a 5 minute break.`);
           setPhase("break");
           setLeft(BREAK);
           endAt.current = Date.now() + BREAK * 1000;
         } else {
-          toast("Break over. Back to the grind ⚡");
+          toast("Break over. Back to the grind.");
           setPhase("work");
           setLeft(WORK);
           endAt.current = Date.now() + WORK * 1000;
@@ -62,10 +62,10 @@ export function Pomodoro({ onPomodoro }: { onPomodoro?: (count: number) => void 
         </svg>
         {phase === "work" ? <Zap className="size-3.5 text-primary" /> : <Coffee className="size-3.5 text-string" />}
       </div>
-      <span className={cn("font-mono text-sm tabular-nums", phase === "break" && "text-string")}>
+      <span className={cn("figures text-sm tabular-nums", phase === "break" && "text-string")}>
         {mm}:{ss}
       </span>
-      <span className="font-mono text-[10px] text-muted-foreground">🍅 {done}</span>
+      <span className="text-xs font-medium text-muted-foreground">{done} done</span>
       <button onClick={() => setRunning((r) => !r)} className="rounded-full p-1.5 hover:bg-foreground/[0.08]" aria-label={running ? "Pause pomodoro" : "Resume pomodoro"}>
         {running ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}
       </button>

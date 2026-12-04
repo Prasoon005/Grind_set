@@ -1,7 +1,7 @@
 "use client";
 
 /** Today's quests, and the rank you're working towards. */
-import { Check, Swords } from "lucide-react";
+import { ArrowRight, Check, Swords } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { useEffect } from "react";
@@ -41,13 +41,17 @@ export function DailyQuests({ summary }: { summary: Summary }) {
         <h2 className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
           <Swords className="size-4" /> Daily quests
         </h2>
-        <span className={cn("rounded-full px-2 py-0.5 font-mono text-[11px]", all ? "bg-string/20 text-string" : "bg-foreground/[0.06] text-muted-foreground")}>
+        <span className={cn("figures rounded-full px-2 py-0.5 text-xs font-semibold", all ? "bg-string/20 text-string" : "bg-foreground/[0.06] text-muted-foreground")}>
           {done}/{quests.length}
         </span>
         {game && (
-          <Link href="/leagues" className="ml-auto font-mono text-xs text-muted-foreground hover:text-foreground">
-            <span className="text-number">{rankFor(game.level)}</span> · Lv {game.level}
-            {upcoming ? ` · ${upcoming.name} at Lv ${upcoming.level}` : ""}
+          <Link href="/leagues" className="ml-auto text-sm text-muted-foreground hover:text-foreground">
+            <span className="font-semibold text-foreground">{rankFor(game.level)}</span>, level <span className="figures">{game.level}</span>
+            {upcoming && (
+              <span className="hidden sm:inline">
+                . Next rank: {upcoming.name} at level <span className="figures">{upcoming.level}</span>
+              </span>
+            )}
           </Link>
         )}
       </div>
@@ -55,7 +59,7 @@ export function DailyQuests({ summary }: { summary: Summary }) {
         {quests.map((q) => {
           const complete = q.value >= q.target;
           return (
-            <motion.li key={q.id} layout className={cn("rounded-2xl border p-3.5", complete ? "border-string/40 bg-string/[0.08]" : "border-[var(--glass-border)] bg-foreground/[0.03]")}>
+            <motion.li key={q.id} layout className={cn("rounded-xl border p-3.5", complete ? "border-string/40 bg-string/[0.08]" : "border-[var(--glass-border)] bg-foreground/[0.03]")}>
               <p className="flex items-center gap-2 text-sm font-medium">
                 {complete && <Check className="size-4 text-string" aria-label="Complete" />}
                 {q.title}
@@ -64,12 +68,14 @@ export function DailyQuests({ summary }: { summary: Summary }) {
                 <motion.div className={cn("h-full rounded-full", complete ? "bg-string" : "bg-primary")} initial={{ width: 0 }} animate={{ width: `${Math.min(100, (q.value / q.target) * 100)}%` }} />
               </div>
               <div className="mt-2 flex items-center justify-between">
-                <span className="font-mono text-[11px] text-muted-foreground">
+                <span className="figures text-xs text-muted-foreground">
                   {Math.min(q.value, q.target)}/{q.target}
                 </span>
                 {!complete && (
                   <Button asChild size="sm" variant="ghost">
-                    <Link href={q.href}>{q.action} →</Link>
+                    <Link href={q.href}>
+                      {q.action} <ArrowRight className="size-3.5" />
+                    </Link>
                   </Button>
                 )}
               </div>

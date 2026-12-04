@@ -150,7 +150,7 @@ export function FilterBar({
           <Chip key={p} active={filters.platform.includes(p)} onClick={() => set({ platform: toggle(filters.platform, p) })} color={PLATFORMS[p].color}>
             <span className="size-1.5 rounded-full" style={{ background: PLATFORMS[p].color }} />
             {PLATFORMS[p].label}
-            {platformCounts?.[p] ? <span className="font-mono text-[10px] opacity-60">{fmt.format(platformCounts[p])}</span> : null}
+            {platformCounts?.[p] ? <span className="figures text-xs opacity-60">{fmt.format(platformCounts[p])}</span> : null}
           </Chip>
         ))}
       </div>
@@ -190,7 +190,7 @@ export function FilterBar({
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -6 }}
               onClick={clear}
-              className="ml-auto inline-flex h-8 items-center gap-1 rounded-full px-3 font-mono text-xs text-muted-foreground hover:text-foreground"
+              className="ml-auto inline-flex h-8 items-center gap-1 rounded-full px-3 figures text-xs text-muted-foreground hover:text-foreground"
             >
               <X className="size-3.5" /> clear {activeCount}
             </motion.button>

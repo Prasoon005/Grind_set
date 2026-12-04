@@ -62,8 +62,8 @@ export function Videos({ problemId, topicSlug }: { problemId?: string; topicSlug
   return (
     <section className="space-y-2">
       <div className="flex items-center gap-2">
-        <p className="mr-auto flex items-center gap-1.5 font-mono text-[11px] text-comment">
-          <Video className="size-3.5" /> {"// videos"}
+        <p className="mr-auto flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+          <Video className="size-3.5" /> {"Videos"}
         </p>
         <Button size="sm" variant="ghost" onClick={() => setAdding((a) => !a)}>
           <Plus /> {adding ? "Cancel" : "Add video"}
@@ -95,7 +95,7 @@ export function Videos({ problemId, topicSlug }: { problemId?: string; topicSlug
               {v.timestamps.map((t, i) => (
                 <li key={i}>
                   <a href={jumpTo(v.url, t.t)} target="_blank" rel="noopener noreferrer" className="hover:underline">
-                    <span className="mr-2 font-mono text-function">{clock(t.t)}</span>
+                    <span className="mr-2 figures text-function">{clock(t.t)}</span>
                     {t.label}
                   </a>
                 </li>

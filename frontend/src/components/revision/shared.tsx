@@ -79,8 +79,8 @@ export function Waiting({ label }: { label: string }) {
 export function Problemo({ message }: { message: React.ReactNode }) {
   return (
     <GlassCard className="mx-auto max-w-5xl p-8 text-center">
-      <p className="font-mono text-sm text-muted-foreground">
-        <span className="text-function">&gt;</span> {message}
+      <p className="figures text-sm text-muted-foreground">
+        {message}
       </p>
       <Button asChild variant="glass" className="mt-5">
         <Link href="/revise">
@@ -97,10 +97,10 @@ export function SessionHeader({ title, right }: { title: string; right?: React.R
       <Link href="/revise" className="grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground" aria-label="Back to revision">
         <ArrowLeft className="size-4" />
       </Link>
-      <h1 className="font-mono text-sm">
-        <span className="text-function">&gt;</span> {title}
+      <h1 className="font-display text-lg font-extrabold first-letter:uppercase">
+        {title}
       </h1>
-      <span className="ml-auto font-mono text-xs text-muted-foreground">{right}</span>
+      <span className="ml-auto figures text-xs text-muted-foreground">{right}</span>
     </div>
   );
 }
@@ -141,7 +141,7 @@ export function RateButtons({ onRate, disabled, suggested }: { onRate: (r: Revis
         >
           <r.icon className="size-5" />
           {r.label}
-          <span className="font-mono text-[10px] opacity-60">key {r.key}</span>
+          <span className="figures text-xs opacity-60">key {r.key}</span>
         </button>
       ))}
     </div>

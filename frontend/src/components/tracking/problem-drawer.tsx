@@ -30,7 +30,7 @@ function Stat({ icon: Icon, label, value }: { icon: React.ElementType; label: st
       <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
         <Icon className="size-3.5" /> {label}
       </p>
-      <p className="mt-1 font-mono text-sm">{value}</p>
+      <p className="mt-1 figures text-sm">{value}</p>
     </div>
   );
 }
@@ -80,7 +80,7 @@ function DrawerBody({ problem, onClose }: { problem: Problem; onClose: () => voi
         <div className="flex flex-wrap items-center gap-2">
           <DifficultyBadge difficulty={problem.difficulty} rating={problem.rating} />
           {problem.paid && (
-            <span className="inline-flex items-center gap-1 font-mono text-[11px] text-number">
+            <span className="inline-flex items-center gap-1 figures text-xs text-number">
               <Lock className="size-3" /> premium
             </span>
           )}
@@ -116,7 +116,7 @@ function DrawerBody({ problem, onClose }: { problem: Problem; onClose: () => voi
       <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
         {/* status */}
         <section>
-          <p className="mb-2 font-mono text-[11px] text-comment">{"// status"}</p>
+          <p className="mb-2 text-xs font-medium text-muted-foreground">{"Status"}</p>
           <div className="grid grid-cols-5 gap-1 rounded-2xl bg-foreground/[0.04] p-1">
             {STATUSES.map((s) => (
               <button
@@ -139,7 +139,7 @@ function DrawerBody({ problem, onClose }: { problem: Problem; onClose: () => voi
         <AnimatePresence initial={false}>
           {status === "solved" && (
             <motion.section initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
-              <p className="mb-2 font-mono text-[11px] text-comment">{"// how did it go?"}</p>
+              <p className="mb-2 text-xs font-medium text-muted-foreground">{"How did it go?"}</p>
               <div className="flex flex-wrap gap-1.5">
                 {CONFIDENCE.map((c) => (
                   <motion.button
@@ -152,7 +152,7 @@ function DrawerBody({ problem, onClose }: { problem: Problem; onClose: () => voi
                       confidence === c.value ? "border-string/50 bg-string/15 text-foreground" : "border-[var(--glass-border)] text-muted-foreground hover:text-foreground",
                     )}
                   >
-                    <span className="font-mono text-string">{c.value}</span> {c.label}
+                    <span className="figures text-string">{c.value}</span> {c.label}
                   </motion.button>
                 ))}
               </div>
@@ -163,8 +163,8 @@ function DrawerBody({ problem, onClose }: { problem: Problem; onClose: () => voi
         {/* timer */}
         <section className="flex items-center justify-between gap-4 rounded-3xl bg-foreground/[0.04] p-4">
           <div>
-            <p className="font-mono text-[11px] text-comment">{running ? "// timer running" : "// solve timer"}</p>
-            <p className={cn("font-mono text-3xl font-semibold tabular-nums", running && "text-function")}>{formatDuration(running ? elapsed : 0, true)}</p>
+            <p className="text-xs font-medium text-muted-foreground">{running ? "Timer running" : "Solve timer"}</p>
+            <p className={cn("figures text-3xl font-semibold tabular-nums", running && "text-function")}>{formatDuration(running ? elapsed : 0, true)}</p>
           </div>
           {running ? (
             <div className="flex gap-2">
@@ -195,11 +195,11 @@ function DrawerBody({ problem, onClose }: { problem: Problem; onClose: () => voi
             Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-16 rounded-2xl" />)
           )}
         </section>
-        {detail?.synced_from && <p className="font-mono text-[11px] text-muted-foreground">{`// synced from ${detail.synced_from}`}</p>}
+        {detail?.synced_from && <p className="text-xs font-medium text-muted-foreground">{`Synced from ${detail.synced_from}`}</p>}
 
         {/* own answer */}
         <section>
-          <p className="mb-2 font-mono text-[11px] text-comment">{"// your answer"}</p>
+          <p className="mb-2 text-xs font-medium text-muted-foreground">{"Your answer"}</p>
           <textarea
             value={answerValue}
             onChange={(e) => setAnswer(e.target.value)}
@@ -227,7 +227,7 @@ function DrawerBody({ problem, onClose }: { problem: Problem; onClose: () => voi
         {problem.topics.length > 0 && (
           <section className="flex flex-wrap gap-1.5">
             {problem.topics.map((t) => (
-              <Link key={t.slug} href={`/topics/${t.slug}`} className="rounded-full bg-foreground/[0.05] px-2.5 py-1 font-mono text-[11px] text-muted-foreground hover:text-foreground">
+              <Link key={t.slug} href={`/topics/${t.slug}`} className="rounded-full bg-foreground/[0.05] px-2.5 py-1 text-xs font-medium text-muted-foreground hover:text-foreground">
                 #{t.slug}
               </Link>
             ))}

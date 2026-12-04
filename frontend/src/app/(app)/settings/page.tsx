@@ -100,7 +100,7 @@ function PreferencesSection({ user }: { user: User }) {
                 update({ theme: t });
               }}
               className={cn(
-                "rounded-full px-3 py-1 font-mono text-xs capitalize transition-colors",
+                "rounded-full px-3 py-1 figures text-xs capitalize transition-colors",
                 s.theme === t ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
               )}
             >
@@ -130,7 +130,7 @@ function PreferencesSection({ user }: { user: User }) {
         />
       </Row>
       <Row label="Daily goal" description="Problems per day.">
-        <div className="flex items-center gap-2 font-mono">
+        <div className="flex items-center gap-2 figures">
           <Button variant="glass" size="icon" onClick={() => update({ daily_goal: Math.max(1, s.daily_goal - 1) })} aria-label="Decrease goal">
             −
           </Button>
@@ -236,7 +236,7 @@ function TotpSection({ user }: { user: User }) {
               <div className="text-sm">
                 <p>1. Scan this QR code with your authenticator app.</p>
                 <p className="mt-2 text-muted-foreground">Can&apos;t scan? Enter this key:</p>
-                <code className="mt-1 block break-all rounded-lg bg-foreground/[0.06] px-2 py-1 font-mono text-xs">{setup.secret}</code>
+                <code className="mt-1 block break-all rounded-lg bg-foreground/[0.06] px-2 py-1 figures text-xs">{setup.secret}</code>
                 <p className="mt-3">2. Enter the 6-digit code it shows.</p>
               </div>
             </div>
@@ -310,7 +310,7 @@ export default function SettingsPage() {
   if (!user) return null;
   return (
     <div className="space-y-4 pt-2">
-      <h1 className="text-3xl font-semibold tracking-tight">Settings</h1>
+      <h1 className="font-display text-3xl font-extrabold">Settings</h1>
       {/* Cards flow into two columns on wide screens, so neither side is left empty. */}
       <div className="gap-4 xl:columns-2 [&>*]:mb-4 [&>*]:break-inside-avoid">
       <ProfileSection user={user} />

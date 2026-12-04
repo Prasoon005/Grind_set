@@ -49,7 +49,7 @@ function Welcome({ onStart, onSkip }: { onStart: () => void; onSkip: () => void 
             <div className="grid grid-cols-3 gap-2">
               {goals.map((g) => (
                 <button key={g} aria-pressed={s.daily_goal === g} onClick={() => set({ daily_goal: g })} className={cn("rounded-2xl border px-3 py-2.5 text-sm transition-all", s.daily_goal === g ? "border-primary bg-primary/15" : "border-[var(--glass-border)] text-muted-foreground hover:text-foreground")}>
-                  <span className="block font-mono text-xl font-semibold">{g}</span>
+                  <span className="block figures text-xl font-semibold">{g}</span>
                   {g === 1 ? "Steady" : g === 3 ? "Serious" : "Intense"}
                 </button>
               ))}
@@ -174,7 +174,7 @@ function Step({ index, single, onBack, onNext, onClose }: { index: number; singl
           style={style}
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-[11px] text-muted-foreground">{single ? "page guide" : `step ${index + 1} of ${GUIDE.length}`}</span>
+            <span className="text-xs font-medium text-muted-foreground">{single ? "page guide" : `step ${index + 1} of ${GUIDE.length}`}</span>
             <span className="flex items-center gap-1">
               <button
                 onClick={() => {

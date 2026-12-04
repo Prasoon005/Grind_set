@@ -66,8 +66,8 @@ export function useTrack() {
       const goalHit = res.today_solved === res.daily_goal;
       chime(user?.settings);
       void confetti(origin, goalHit);
-      if (goalHit) toast.success(`Daily goal done: ${res.daily_goal}/${res.daily_goal}. Streak ${res.streak.current} 🔥`);
-      else if (res.today_solved === 1 && res.streak.current > 1) toast.success(`Streak alive: ${res.streak.current} days 🔥`);
+      if (goalHit) toast.success(`Daily goal done: ${res.daily_goal}/${res.daily_goal}. Streak: ${res.streak.current} days.`);
+      else if (res.today_solved === 1 && res.streak.current > 1) toast.success(`Streak alive: ${res.streak.current} days`);
     },
     [user?.settings],
   );

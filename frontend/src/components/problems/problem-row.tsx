@@ -4,6 +4,7 @@ import { Building2, Lock, Sparkles, Timer, User } from "lucide-react";
 import { motion } from "motion/react";
 import { useProblemDrawer } from "@/components/tracking/problem-drawer";
 import { StatusControl } from "@/components/tracking/status-control";
+import { lineOf, lineVar } from "@/components/ui/metro";
 import { useProblemState, useTimer } from "@/lib/tracking";
 import type { Problem } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -23,6 +24,8 @@ export function ProblemRow({ problem, index, showTopics = false }: { problem: Pr
   const { timer } = useTimer();
   const running = timer?.problem_id === problem.id;
   const subTopics = problem.topics.slice(0, 3);
+  // each problem rides its first topic's line colour
+  const line = lineVar(lineOf(problem.topics[0]?.slug ?? "arrays"));
 
   return (
     <motion.li
@@ -32,15 +35,22 @@ export function ProblemRow({ problem, index, showTopics = false }: { problem: Pr
       exit={{ opacity: 0, scale: 0.98 }}
       transition={{ duration: 0.3, delay: Math.min(index % 30, 12) * 0.025, ease: [0.22, 1, 0.36, 1] }}
       onClick={() => open(problem)}
-      className="group relative flex cursor-pointer flex-col gap-2 min-w-0 rounded-2xl border border-transparent bg-foreground/[0.02] px-3 py-2.5 transition-colors duration-200 hover:border-[var(--glass-border)] hover:bg-foreground/[0.035] sm:flex-row sm:items-center sm:gap-4"
+      style={{ ["--line" as string]: line }}
+      className="group relative flex min-w-0 cursor-pointer flex-col gap-2 overflow-hidden rounded-xl border border-transparent bg-foreground/[0.025] px-3 py-2.5 transition-[border-color,background-color,transform] duration-200 ease-out hover:border-[color-mix(in_oklab,var(--line)_35%,transparent)] hover:bg-[color-mix(in_oklab,var(--line)_6%,transparent)] active:scale-[0.995] sm:flex-row sm:items-center sm:gap-4"
     >
+      {/* a lit segment of the problem's line sweeps in along the bottom edge on hover */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute bottom-0 left-0 h-[2px] w-full origin-left scale-x-0 transition-transform duration-500 ease-out group-hover:scale-x-100 motion-reduce:transition-none"
+        style={{ background: "linear-gradient(90deg, var(--line), transparent 80%)" }}
+      />
       <div className="flex min-w-0 flex-1 items-center gap-3">
         <StatusControl problemId={problem.id} server={problem} />
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <span
               className={cn(
-                "truncate font-medium transition-colors duration-300 group-hover:text-primary",
+                "truncate font-medium transition-colors duration-300 group-hover:text-[color-mix(in_oklab,var(--line)_70%,var(--foreground))]",
                 status === "solved" && "text-muted-foreground line-through decoration-string/60",
               )}
             >
@@ -52,7 +62,7 @@ export function ProblemRow({ problem, index, showTopics = false }: { problem: Pr
           </div>
           <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
             {problem.lists.filter((l) => LIST_LABELS[l]).map((l) => (
-              <span key={l} className="inline-flex items-center gap-1 font-mono text-keyword">
+              <span key={l} className="inline-flex items-center gap-1 text-keyword">
                 <Sparkles className="size-3" /> {LIST_LABELS[l]}
               </span>
             ))}
@@ -65,8 +75,9 @@ export function ProblemRow({ problem, index, showTopics = false }: { problem: Pr
             )}
             {showTopics &&
               subTopics.map((t) => (
-                <span key={t.slug} className="font-mono text-comment">
-                  #{t.slug}
+                <span key={t.slug} className="inline-flex items-center gap-1 text-muted-foreground">
+                  <span className="size-1.5 rounded-full" style={{ background: lineVar(lineOf(t.slug)) }} />
+                  {t.name ?? t.slug}
                 </span>
               ))}
           </div>

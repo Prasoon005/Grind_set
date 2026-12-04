@@ -32,8 +32,7 @@ function Hub() {
   return (
     <div className="space-y-6 pt-2">
       <section>
-        <p className="font-mono text-xs text-comment">{"// practise like it's the real thing"}</p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">
+        <h1 className="font-display text-3xl font-extrabold sm:text-4xl">
           Practice. <span className="text-gradient">Train under pressure.</span>
         </h1>
       </section>
@@ -44,7 +43,7 @@ function Hub() {
               <SpotlightCard className="h-full p-6">
                 <div className="flex items-start justify-between">
                   <t.icon className="size-7" style={{ color: t.color }} />
-                  {t.id === "contest" && active && <span className="rounded-full bg-number/15 px-2.5 py-0.5 font-mono text-xs text-number">running · {formatDuration(active.seconds_left)} left</span>}
+                  {t.id === "contest" && active && <span className="rounded-full bg-number/15 px-2.5 py-0.5 figures text-xs text-number">running, {formatDuration(active.seconds_left)} left</span>}
                 </div>
                 <h2 className="mt-3 text-lg font-semibold tracking-tight">{t.title}</h2>
                 <p className="mt-1 text-sm text-muted-foreground">{t.text}</p>

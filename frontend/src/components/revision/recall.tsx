@@ -45,7 +45,7 @@ function Revealed({ problemId }: { problemId: string }) {
       {data.topics.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
           {data.topics.map((t) => (
-            <span key={t.slug} className="rounded-full bg-keyword/10 px-2.5 py-1 font-mono text-[11px] text-keyword">
+            <span key={t.slug} className="rounded-full bg-keyword/10 px-2.5 py-1 figures text-xs text-keyword">
               #{t.slug}
             </span>
           ))}
@@ -58,13 +58,13 @@ function Revealed({ problemId }: { problemId: string }) {
       ))}
       {data.own_answer && data.code?.source !== "answer" && (
         <div>
-          <p className="mb-1 font-mono text-[11px] text-comment">{"// your answer"}</p>
+          <p className="mb-1 text-xs font-medium text-muted-foreground">{"Your answer"}</p>
           <p className="whitespace-pre-wrap font-mono text-sm">{data.own_answer}</p>
         </div>
       )}
       {data.code && (
         <div>
-          <p className="font-mono text-[11px] text-comment">{"// your code"}</p>
+          <p className="text-xs font-medium text-muted-foreground">{"Your code"}</p>
           <CodeBlock code={data.code.code} language={data.code.language} />
         </div>
       )}
@@ -149,18 +149,18 @@ function RecallCard({ item, mode, onDone }: { item: QueueItem; mode: RevisionMod
           </div>
           {!revealed && (
             <ProgressRing value={left} total={RECALL_SECONDS} size={72} stroke={5} color={left === 0 ? "var(--destructive)" : "var(--primary)"}>
-              <span className="font-mono text-sm tabular-nums">{formatDuration(left, true)}</span>
+              <span className="figures text-sm tabular-nums">{formatDuration(left, true)}</span>
             </ProgressRing>
           )}
         </div>
 
-        {item.reasons.length > 0 && <p className="font-mono text-[11px] text-comment">{`// why this one: ${item.reasons.join(" · ")}`}</p>}
+        {item.reasons.length > 0 && <p className="text-xs font-medium text-muted-foreground">{`Why this one: ${item.reasons.join(", ")}`}</p>}
 
         {!revealed ? (
           <div className="space-y-4 text-center">
             <p className="text-muted-foreground">{left > 0 ? "Recall the pattern, key idea and complexity without peeking." : "Time's up. Now check what you remembered."}</p>
             <Button size="lg" onClick={reveal}>
-              <Eye /> Reveal <span className="font-mono text-[10px] opacity-60">space</span>
+              <Eye /> Reveal <span className="figures text-xs opacity-60">space</span>
             </Button>
           </div>
         ) : (
@@ -224,13 +224,13 @@ export function RecallSession({ mode, topic, problemId, onAgain }: { mode: Revis
                     <li key={d.title} className="flex flex-wrap items-center gap-2 rounded-xl bg-foreground/[0.04] px-3 py-2 text-sm">
                       <r.icon className={`size-4 ${r.className.split(" ")[1]}`} />
                       <span className="min-w-0 flex-1 truncate">{d.title}</span>
-                      <span className="font-mono text-[11px] text-muted-foreground">{nextReviewText(d.next.next_review_at, d.next.mastered)}</span>
+                      <span className="text-xs font-medium text-muted-foreground">{nextReviewText(d.next.next_review_at, d.next.mastered)}</span>
                     </li>
                   );
                 })}
               </ul>
-              <p className="font-mono text-xs text-muted-foreground">
-                revised today: {done.at(-1)?.next.revised_today ?? 0} · streak: {done.at(-1)?.next.streak ?? 0} days
+              <p className="figures text-xs text-muted-foreground">
+                revised today: {done.at(-1)?.next.revised_today ?? 0}, streak: {done.at(-1)?.next.streak ?? 0} days
               </p>
               <div className="flex flex-wrap gap-2">
                 {mode !== "revise_only" && (

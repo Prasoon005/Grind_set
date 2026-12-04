@@ -48,8 +48,8 @@ function Picker({ drill }: { drill: Drill }) {
               <Link href={`/revise?mode=${drill}&problem=${c.problem.id}`} className="flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-foreground/[0.05]">
                 <Code2 className="size-4 shrink-0 text-function" />
                 <span className="min-w-0 flex-1 truncate text-sm">{c.problem.title}</span>
-                <span className="hidden font-mono text-[11px] text-muted-foreground sm:inline">
-                  {c.language} · {c.lines} lines
+                <span className="hidden text-xs font-medium text-muted-foreground sm:inline">
+                  {c.language}, {c.lines} lines
                 </span>
                 <DifficultyBadge difficulty={c.problem.difficulty} />
               </Link>
@@ -280,7 +280,7 @@ function Hunt({ problemId, onAgain }: { problemId: string; onAgain: () => void }
             <Bug /> Squash {picked.length}/{data.bug_count}
           </Button>
         ) : (
-          <Finished text={check.found === check.total ? "You caught every bug. 🐛✓" : `Found ${check.found} of ${check.total}.`} onAgain={onAgain} drill="bug_hunt" />
+          <Finished text={check.found === check.total ? "You caught every bug." : `Found ${check.found} of ${check.total}.`} onAgain={onAgain} drill="bug_hunt" />
         )}
       </GlassCard>
     </div>

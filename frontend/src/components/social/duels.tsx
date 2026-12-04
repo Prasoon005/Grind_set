@@ -27,7 +27,7 @@ function Countdown({ seconds }: { seconds: number }) {
     return () => clearInterval(t);
   }, [seconds]);
   return (
-    <span className={cn("font-mono text-3xl font-semibold tabular-nums", left < 300 && "text-destructive")} role="timer">
+    <span className={cn("figures text-3xl font-semibold tabular-nums", left < 300 && "text-destructive")} role="timer">
       {formatDuration(left, true)}
     </span>
   );
@@ -73,7 +73,7 @@ function Card({ duel, act }: { duel: Duel; act: (path: string, solved?: boolean)
       </motion.div>
     );
 
-  const result = duel.status === "finished" ? (duel.won ? "You won 🏆" : "They won") : duel.status === "pending" && duel.incoming ? "challenge!" : OUTCOME[duel.status];
+  const result = duel.status === "finished" ? (duel.won ? "You won" : "They won") : duel.status === "pending" && duel.incoming ? "challenge!" : OUTCOME[duel.status];
   return (
     <GlassCard className="flex flex-wrap items-center gap-3 p-4">
       <Avatar user={duel.opponent} size={32} />
@@ -81,8 +81,8 @@ function Card({ duel, act }: { duel: Duel; act: (path: string, solved?: boolean)
         <p className="truncate text-sm">
           {duel.incoming ? `${name} challenged you` : `You challenged ${name}`}
         </p>
-        <p className="truncate font-mono text-[11px] text-muted-foreground">
-          {duel.difficulty} · {duel.problem?.title ?? "problem hidden until it starts"}
+        <p className="truncate text-xs font-medium text-muted-foreground">
+          {duel.difficulty}, {duel.problem?.title ?? "problem hidden until it starts"}
         </p>
       </div>
       {duel.status === "pending" ? (
@@ -97,7 +97,7 @@ function Card({ duel, act }: { duel: Duel; act: (path: string, solved?: boolean)
           </Button>
         </>
       ) : (
-        <span className={cn("font-mono text-xs", duel.won ? "text-string" : "text-muted-foreground")}>{result}</span>
+        <span className={cn("figures text-xs", duel.won ? "text-string" : "text-muted-foreground")}>{result}</span>
       )}
     </GlassCard>
   );
@@ -157,7 +157,7 @@ export function DuelsTab({ withFriend }: { withFriend: string | null }) {
       {!duels ? (
         <Skeleton className="h-40 rounded-3xl" />
       ) : duels.length === 0 ? (
-        <p className="py-8 text-center font-mono text-sm text-muted-foreground">{"> no duels yet."}</p>
+        <p className="py-8 text-center figures text-sm text-muted-foreground">{"No duels yet."}</p>
       ) : (
         duels.map((d) => <Card key={d.id} duel={d} act={act} />)
       )}

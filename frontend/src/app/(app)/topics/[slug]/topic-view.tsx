@@ -34,7 +34,7 @@ function SubTabs({ items, active, onPick }: { items: { slug: string | null; name
             {on && <motion.span layoutId="sub-tab" className="absolute inset-0 rounded-full bg-primary shadow-[0_6px_24px_-6px_var(--primary)]" transition={{ type: "spring", stiffness: 450, damping: 36 }} />}
             <span className="relative flex items-center gap-1.5">
               {it.name}
-              <span className={cn("font-mono text-[10px]", on ? "opacity-80" : "opacity-50")}>{fmt.format(it.total)}</span>
+              <span className={cn("figures text-xs", on ? "opacity-80" : "opacity-50")}>{fmt.format(it.total)}</span>
             </span>
           </button>
         );
@@ -57,8 +57,8 @@ function TopicView() {
   if (!user) return null;
   if (error)
     return (
-      <div className="glass mt-10 rounded-3xl p-10 text-center font-mono text-sm">
-        <span className="text-function">&gt;</span> topic not found. <Link href="/topics" className="text-primary hover:underline">back to topics</Link>
+      <div className="glass mt-10 rounded-3xl p-10 text-center figures text-sm">
+        Topic not found. <Link href="/topics" className="text-primary hover:underline">back to topics</Link>
       </div>
     );
 
@@ -71,7 +71,7 @@ function TopicView() {
 
   return (
     <div className="space-y-6 pt-2">
-      <nav className="flex items-center gap-1 font-mono text-xs text-muted-foreground" aria-label="Breadcrumb">
+      <nav className="flex items-center gap-1 figures text-xs text-muted-foreground" aria-label="Breadcrumb">
         <Link href="/topics" className="hover:text-foreground">topics</Link>
         {topic?.parent && (
           <>
@@ -87,15 +87,15 @@ function TopicView() {
         <div className="flex flex-col gap-6 md:flex-row md:items-center">
           <ProgressRing value={shown?.solved ?? 0} total={shown?.total ?? 0} size={112} stroke={8}>
             <div className="text-center">
-              <AnimatedNumber value={shown?.solved ?? 0} className="block font-mono text-2xl font-semibold" />
-              <span className="font-mono text-[10px] text-muted-foreground">/ {fmt.format(shown?.total ?? 0)}</span>
+              <AnimatedNumber value={shown?.solved ?? 0} className="block figures text-2xl font-semibold" />
+              <span className="text-xs font-medium text-muted-foreground">/ {fmt.format(shown?.total ?? 0)}</span>
             </div>
           </ProgressRing>
 
           <div className="min-w-0 flex-1">
             {topic ? (
               <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
-                <h1 className="flex items-center gap-3 text-3xl font-semibold tracking-tight">
+                <h1 className="flex items-center gap-3 font-display text-3xl font-extrabold">
                   <TopicIcon name={topic.icon ?? parent?.icon} className="size-7 text-primary" />
                   {topic.name}
                 </h1>
@@ -112,7 +112,7 @@ function TopicView() {
                 const s = shown?.tiers.find((x) => x.tier === t);
                 return (
                   <div key={t}>
-                    <div className="mb-1.5 flex items-center justify-between font-mono text-xs">
+                    <div className="mb-1.5 flex items-center justify-between figures text-xs">
                       <span style={{ color: TIERS[t].color }}>{TIERS[t].label}</span>
                       <span className="text-muted-foreground">
                         {s?.solved ?? 0}/{fmt.format(s?.total ?? 0)}
@@ -148,7 +148,7 @@ function TopicView() {
                 href={`/topics/${t.slug}`}
                 className={cn("shrink-0 rounded-full px-3.5 py-1.5 text-sm transition-colors", t.slug === slug ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}
               >
-                {t.name} <span className="font-mono text-[10px] opacity-60">{fmt.format(t.total)}</span>
+                {t.name} <span className="figures text-xs opacity-60">{fmt.format(t.total)}</span>
               </Link>
             ))}
           </div>

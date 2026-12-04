@@ -74,7 +74,7 @@ export function TemplatesDialog({ open, onClose, language, onInsert }: { open: b
             <div key={t.id} className="group flex items-center gap-3 rounded-2xl bg-foreground/[0.04] px-4 py-3">
               <div className="min-w-0 flex-1">
                 <p className="flex items-center gap-2 text-sm font-medium">
-                  {t.name} <code className="rounded bg-keyword/15 px-1.5 py-0.5 font-mono text-[11px] text-keyword">{t.shortcut}</code>
+                  {t.name} <code className="rounded bg-keyword/15 px-1.5 py-0.5 figures text-xs text-keyword">{t.shortcut}</code>
                 </p>
                 {t.description && <p className="truncate text-xs text-muted-foreground">{t.description}</p>}
               </div>
@@ -96,7 +96,7 @@ export function TemplatesDialog({ open, onClose, language, onInsert }: { open: b
               </button>
             </div>
           ))}
-          {data && list.length === 0 && <p className="py-4 text-center font-mono text-xs text-muted-foreground">no {LANG_LABEL[language]} templates yet</p>}
+          {data && list.length === 0 && <p className="py-4 text-center figures text-xs text-muted-foreground">no {LANG_LABEL[language]} templates yet</p>}
           <Button variant="outline" size="sm" className="mt-2" onClick={() => setEditing({ code: "", name: "", shortcut: "" })}>
             <Plus /> New template
           </Button>
@@ -129,8 +129,8 @@ export function ReplayDialog({ open, onClose, problemId }: { open: boolean; onCl
       {!data ? (
         <div className="h-72 skeleton rounded-2xl" />
       ) : snaps.length === 0 ? (
-        <p className="py-10 text-center font-mono text-sm text-muted-foreground">
-          <span className="text-function">&gt;</span> no snapshots yet. Code a bit in the editor and they get saved automatically.
+        <p className="py-10 text-center figures text-sm text-muted-foreground">
+          No snapshots yet. Code a bit in the editor and they get saved automatically.
         </p>
       ) : (
         <div className="space-y-3">
@@ -154,8 +154,8 @@ export function ReplayDialog({ open, onClose, problemId }: { open: boolean; onCl
               {isPlaying ? <Pause /> : <Play />}
             </Button>
             <input type="range" min={0} max={snaps.length - 1} value={idx} onChange={(e) => setI(Number(e.target.value))} className="flex-1 accent-[var(--primary)]" aria-label="Snapshot" />
-            <span className={cn("w-40 text-right font-mono text-[11px] text-muted-foreground")}>
-              {idx + 1}/{snaps.length} · {new Date(cur.created_at).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+            <span className={cn("w-40 text-right text-xs font-medium text-muted-foreground")}>
+              {idx + 1}/{snaps.length}, {new Date(cur.created_at).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
             </span>
           </div>
         </div>

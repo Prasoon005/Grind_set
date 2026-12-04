@@ -86,8 +86,7 @@ function Lobby() {
   return (
     <div className="space-y-5 pt-2">
       <section>
-        <p className="font-mono text-xs text-comment">{"// better together"}</p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">
+        <h1 className="font-display text-3xl font-extrabold sm:text-4xl">
           Focus Rooms. <span className="text-gradient">Solve side by side.</span>
         </h1>
       </section>
@@ -118,15 +117,15 @@ function Lobby() {
             {!rooms ? (
               <Skeleton className="h-20 rounded-2xl" />
             ) : rooms.length === 0 ? (
-              <p className="py-4 text-center font-mono text-xs text-muted-foreground">{"> no open rooms. start one."}</p>
+              <p className="py-4 text-center figures text-xs text-muted-foreground">{"No open rooms. Start one."}</p>
             ) : (
               <ul className="space-y-2">
                 {rooms.map((r) => (
                   <li key={r.id} className="flex items-center gap-3 rounded-2xl bg-foreground/[0.04] px-4 py-3">
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium">{r.name}</p>
-                      <p className="truncate font-mono text-[11px] text-muted-foreground">
-                        host {r.host} · {r.members} inside{r.problem ? ` · ${r.problem}` : ""}
+                      <p className="truncate text-xs font-medium text-muted-foreground">
+                        host {r.host}, {r.members} inside{r.problem ? `, ${r.problem}` : ""}
                       </p>
                     </div>
                     <Button asChild size="sm">
@@ -154,7 +153,7 @@ function Lobby() {
   );
 }
 
-function Countdown({ seconds, label, onDone }: { seconds: number; label: string | null; onDone: () => void }) {
+function Countdown({ seconds, label, onDone, riders = [] }: { seconds: number; label: string | null; onDone: () => void; riders?: { id: string; away: boolean }[] }) {
   const [left, setLeft] = useState(seconds);
   const done = useRef(onDone);
   useEffect(() => {
@@ -173,11 +172,49 @@ function Countdown({ seconds, label, onDone }: { seconds: number; label: string 
     }, 500);
     return () => clearInterval(t);
   }, [seconds]);
+  // The timer is a circle line: the lit arc is the time left, the train is "now",
+  // and everyone in the room is a station on the loop.
+  const total = label === "break" ? 300 : seconds > 1500 ? 3000 : 1500;
+  const frac = seconds ? Math.min(1, left / total) : 0;
+  const color = label === "break" ? "var(--line-yellow)" : "var(--line-green)";
+  const R = 78;
+  const C = 2 * Math.PI * R;
+  const angle = -Math.PI / 2 + frac * 2 * Math.PI;
   return (
-    <p className="text-center font-mono text-4xl font-semibold tabular-nums" role="timer">
-      {formatDuration(seconds ? left : 0, true)}
-      <span className="block text-[11px] font-normal text-muted-foreground">{label ? `${label} time` : "no timer running"}</span>
-    </p>
+    <div className="relative mx-auto grid size-52 place-items-center" role="timer">
+      <svg viewBox="0 0 200 200" className="absolute inset-0 size-full -rotate-0" aria-hidden>
+        <circle cx={100} cy={100} r={R} fill="none" stroke="currentColor" strokeOpacity={0.1} strokeWidth={9} />
+        <circle
+          cx={100}
+          cy={100}
+          r={R}
+          fill="none"
+          stroke={color}
+          strokeWidth={9}
+          strokeLinecap="round"
+          strokeDasharray={C}
+          strokeDashoffset={C * (1 - frac)}
+          transform="rotate(-90 100 100)"
+          style={{ transition: "stroke-dashoffset 0.6s linear, stroke 0.4s" }}
+        />
+        {riders.map((r, i) => {
+          const a = -Math.PI / 2 + ((i + 0.5) / riders.length) * 2 * Math.PI;
+          return (
+            <circle key={r.id} cx={100 + R * Math.cos(a)} cy={100 + R * Math.sin(a)} r={6} fill="var(--background)" stroke={r.away ? "currentColor" : color} strokeOpacity={r.away ? 0.3 : 1} strokeWidth={3} />
+          );
+        })}
+        {seconds > 0 && left > 0 && (
+          <g>
+            <circle cx={100 + R * Math.cos(angle)} cy={100 + R * Math.sin(angle)} r={9} fill={color} opacity={0.25} className="motion-safe:animate-ping" style={{ transformOrigin: `${100 + R * Math.cos(angle)}px ${100 + R * Math.sin(angle)}px` }} />
+            <circle cx={100 + R * Math.cos(angle)} cy={100 + R * Math.sin(angle)} r={5.5} fill={color} />
+          </g>
+        )}
+      </svg>
+      <p className="relative text-center">
+        <span className="figures block font-display text-4xl font-extrabold">{formatDuration(seconds ? left : 0, true)}</span>
+        <span className="block text-xs text-muted-foreground">{label ? `${label[0].toUpperCase()}${label.slice(1)} time` : "No timer running"}</span>
+      </p>
+    </div>
   );
 }
 
@@ -203,7 +240,7 @@ function Inside({ id }: { id: string }) {
   if (error)
     return (
       <GlassCard className="mx-auto mt-8 max-w-lg p-8 text-center">
-        <p className="font-mono text-sm text-muted-foreground">{`> ${error.detail ?? "room not found."}`}</p>
+        <p className="figures text-sm text-muted-foreground">{error.detail ?? "Room not found."}</p>
         <Button asChild variant="glass" className="mt-4">
           <Link href="/rooms">All rooms</Link>
         </Button>
@@ -234,9 +271,9 @@ function Inside({ id }: { id: string }) {
     return (
       <GlassCard className="mx-auto mt-8 max-w-lg space-y-4 p-8 text-center">
         <Users className="mx-auto size-10 text-primary" />
-        <h1 className="text-2xl font-semibold tracking-tight">{room.name}</h1>
+        <h1 className="font-display text-2xl font-extrabold">{room.name}</h1>
         <p className="text-sm text-muted-foreground">
-          {room.members.length} inside{room.problem ? ` · solving ${room.problem.title}` : ""}
+          {room.members.length} inside{room.problem ? `, solving ${room.problem.title}` : ""}
         </p>
         <Button size="lg" onClick={() => act("/join", "POST")}>
           <DoorOpen /> Join room
@@ -253,7 +290,7 @@ function Inside({ id }: { id: string }) {
         <Link href="/rooms" className="rounded-full p-2 text-muted-foreground hover:bg-foreground/[0.06]" aria-label="All rooms">
           <ArrowLeft className="size-4" />
         </Link>
-        <h1 className="mr-auto truncate text-2xl font-semibold tracking-tight">{room.name}</h1>
+        <h1 className="mr-auto truncate font-display text-2xl font-extrabold">{room.name}</h1>
         {room.owner && (
           <Button size="sm" variant="glass" onClick={() => setInviting((v) => !v)} aria-expanded={inviting}>
             <UserPlus /> Invite
@@ -289,9 +326,9 @@ function Inside({ id }: { id: string }) {
                     </span>
                     <span className="min-w-0 flex-1 truncate text-sm">
                       {m.user_id === user?.id ? "You" : m.name}
-                      {m.owner && <span className="ml-1 font-mono text-[10px] text-muted-foreground">host</span>}
+                      {m.owner && <span className="ml-1 text-xs font-medium text-muted-foreground">host</span>}
                     </span>
-                    <span className={cn("font-mono text-[11px]", STATUS[m.status]?.className)}>{m.away ? "away" : m.sharing ? "sharing code" : STATUS[m.status]?.label}</span>
+                    <span className={cn("figures text-xs", STATUS[m.status]?.className)}>{m.away ? "away" : m.sharing ? "sharing code" : STATUS[m.status]?.label}</span>
                   </motion.li>
                 ))}
               </AnimatePresence>
@@ -315,6 +352,7 @@ function Inside({ id }: { id: string }) {
               key={`${room.timer_label}-${room.seconds_left > 0}`}
               seconds={room.seconds_left}
               label={room.timer_label}
+              riders={room.members.map((m) => ({ id: m.user_id, away: m.away }))}
               onDone={() => {
                 timerTone(settings);
                 toast(room.timer_label === "break" ? "Break over. Back to it!" : "Time! Take a short break.");
@@ -369,9 +407,9 @@ function Inside({ id }: { id: string }) {
           <GlassCard className="space-y-3 p-5">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="mr-auto flex items-center gap-2 font-semibold tracking-tight">
-                {room.revealed ? <Eye className="size-4 text-string" /> : <Lock className="size-4 text-primary" />} Sealed approaches · round {room.round}
+                {room.revealed ? <Eye className="size-4 text-string" /> : <Lock className="size-4 text-primary" />} Sealed approaches, round {room.round}
               </h2>
-              <span className="font-mono text-[11px] text-muted-foreground">{sealedCount}/{room.members.length} sealed</span>
+              <span className="text-xs font-medium text-muted-foreground">{sealedCount}/{room.members.length} sealed</span>
             </div>
             {!room.revealed ? (
               <>
@@ -386,7 +424,7 @@ function Inside({ id }: { id: string }) {
                       <Eye /> Reveal now
                     </Button>
                   )}
-                  {me?.sealed && <span className="self-center font-mono text-[11px] text-string">✓ yours is sealed</span>}
+                  {me?.sealed && <span className="self-center figures text-xs text-string">✓ yours is sealed</span>}
                 </div>
               </>
             ) : (
@@ -412,11 +450,11 @@ function Inside({ id }: { id: string }) {
         </div>
 
         <GlassCard className="flex h-[70dvh] min-h-96 flex-col overflow-hidden lg:col-span-2 2xl:col-span-1">
-          <p className="border-b px-4 py-3 text-sm font-semibold">Discussion <span className="font-mono text-[10px] font-normal text-muted-foreground">not saved</span></p>
+          <p className="border-b px-4 py-3 text-sm font-semibold">Discussion <span className="figures text-xs font-normal text-muted-foreground">not saved</span></p>
           <div ref={box} className="min-h-0 flex-1 space-y-2 overflow-y-auto p-3" aria-live="polite">
             {room.messages.map((m) =>
               m.user_id === null ? (
-                <p key={m.id} className="text-center font-mono text-[11px] text-muted-foreground">{m.body}</p>
+                <p key={m.id} className="text-center text-xs font-medium text-muted-foreground">{m.body}</p>
               ) : (
                 <div key={m.id} className={cn("w-fit max-w-[90%] rounded-2xl px-3 py-2 text-sm", m.user_id === user?.id ? "ml-auto bg-primary/20" : "bg-foreground/[0.07]")}>
                   {m.user_id !== user?.id && <p className="text-[10px] font-semibold text-primary">{m.name}</p>}

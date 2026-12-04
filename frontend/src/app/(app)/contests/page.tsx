@@ -30,8 +30,8 @@ function Event({ c, past, onRemind, onUpsolve }: { c: ContestEvent; past?: boole
         <a href={c.url ?? "#"} target="_blank" rel="noopener noreferrer" className="inline-flex max-w-full items-center gap-1.5 text-sm font-medium hover:text-primary">
           <span className="truncate">{c.name}</span> <ExternalLink className="size-3 shrink-0 opacity-60" />
         </a>
-        <p className="font-mono text-[11px] text-muted-foreground">
-          {PLATFORMS[c.platform].label} · {c.running ? "live now" : when(c.start_time)} · {formatDuration(c.duration_seconds)}
+        <p className="text-xs font-medium text-muted-foreground">
+          {PLATFORMS[c.platform].label}, {c.running ? "live now" : when(c.start_time)}, {formatDuration(c.duration_seconds)}
         </p>
       </div>
       {past ? (
@@ -88,7 +88,7 @@ function Upsolve() {
         <p className="text-xs text-muted-foreground">What you couldn&apos;t solve in time. Solving one ticks it off.</p>
       </div>
       <ProblemPicker value={null} placeholder="Add a problem..." onChange={(p) => p && void run(async () => toast.success((await api<Message>("/upsolve", { method: "POST", body: { problem_id: p.id } })).message))} />
-      {items?.length === 0 && <p className="py-4 text-center font-mono text-xs text-muted-foreground">{"> nothing to upsolve. nice."}</p>}
+      {items?.length === 0 && <p className="py-4 text-center figures text-xs text-muted-foreground">{"Nothing to upsolve. Nice."}</p>}
       <ul className="space-y-1">
         {items?.map((i) => (
           <motion.li layout key={i.id} className="flex items-center gap-2 rounded-xl px-1 py-1.5 hover:bg-foreground/[0.04]">
@@ -101,7 +101,7 @@ function Upsolve() {
             </button>
             <Link href={`/editor?problem=${i.problem_id}`} className="min-w-0 flex-1 hover:text-primary">
               <span className={cn("block truncate text-sm", i.done && "text-muted-foreground line-through")}>{i.title}</span>
-              {i.contest && <span className="block truncate font-mono text-[10px] text-muted-foreground">{i.contest}</span>}
+              {i.contest && <span className="block truncate text-xs font-medium text-muted-foreground">{i.contest}</span>}
             </Link>
             <DifficultyBadge difficulty={i.difficulty} />
             <button onClick={() => run(() => api(`/upsolve/${i.id}`, { method: "DELETE" }))} className="rounded-full p-1 text-muted-foreground hover:text-destructive" aria-label={`Remove ${i.title}`}>
@@ -145,15 +145,14 @@ export default function ContestsPage() {
   return (
     <div className="space-y-5 pt-2">
       <section>
-        <p className="font-mono text-xs text-comment">{"// never miss a round"}</p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">
+        <h1 className="font-display text-3xl font-extrabold sm:text-4xl">
           Contests. <span className="text-gradient">Compete, then upsolve.</span>
         </h1>
       </section>
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1fr_360px]">
         <div className="min-w-0 space-y-4">
           {error ? (
-            <GlassCard className="p-8 text-center font-mono text-sm">{"> couldn't load the calendar."}</GlassCard>
+            <GlassCard className="p-8 text-center figures text-sm">{"Couldn't load the calendar."}</GlassCard>
           ) : !cal ? (
             <Skeleton className="h-80 rounded-3xl" />
           ) : (
@@ -161,7 +160,7 @@ export default function ContestsPage() {
               {cal.unavailable.length > 0 && <p role="note" className="rounded-2xl border border-number/30 bg-number/10 px-4 py-2 text-sm">Couldn&apos;t reach {cal.unavailable.join(", ")} just now, so their list may be out of date.</p>}
               <GlassCard className="p-5">
                 <h2 className="mb-3 font-semibold tracking-tight">Upcoming</h2>
-                {cal.upcoming.length === 0 && <p className="font-mono text-xs text-muted-foreground">{"> nothing announced."}</p>}
+                {cal.upcoming.length === 0 && <p className="figures text-xs text-muted-foreground">{"Nothing announced."}</p>}
                 <ul className="space-y-2">
                   {cal.upcoming.map((c) => (
                     <Event key={c.id} c={c} onRemind={remind} onUpsolve={upsolve} />

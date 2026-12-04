@@ -130,7 +130,7 @@ export function StatusControl({
                 </motion.div>
               ) : (
                 <motion.div key="c" initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 8 }}>
-                  <p className="px-3 pb-1 pt-1.5 font-mono text-[11px] text-comment">{"// how did it go?"}</p>
+                  <p className="px-3 pb-1 pt-1.5 text-xs font-medium text-muted-foreground">{"How did it go?"}</p>
                   {CONFIDENCE.map((c) => (
                     <button
                       key={c.value}
@@ -140,12 +140,12 @@ export function StatusControl({
                         confidence === c.value && "bg-primary/10",
                       )}
                     >
-                      <span className="font-mono text-xs text-string">{c.value}</span>
+                      <span className="figures text-xs text-string">{c.value}</span>
                       <span className="flex-1">{c.label}</span>
                       <span className="text-[10px] text-muted-foreground">{c.hint}</span>
                     </button>
                   ))}
-                  <button onClick={() => solveWith(null)} className="w-full rounded-xl px-3 py-1.5 text-left font-mono text-[11px] text-muted-foreground hover:text-foreground">
+                  <button onClick={() => solveWith(null)} className="w-full rounded-xl px-3 py-1.5 text-left text-xs font-medium text-muted-foreground hover:text-foreground">
                     skip →
                   </button>
                 </motion.div>

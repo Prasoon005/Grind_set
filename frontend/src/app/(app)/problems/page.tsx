@@ -34,8 +34,7 @@ function BankView() {
     <div className="space-y-4 pt-2">
       <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="font-mono text-xs text-comment">{"// every problem, every platform"}</p>
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">{listName ?? "Problem bank"}</h1>
+          <h1 className="font-display text-3xl font-extrabold sm:text-4xl">{listName ?? "Problem bank"}</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             {listName ? "Curated list, in its original order when sorted by ladder." : "Duplicates across platforms are merged: one problem, all its links."}
           </p>

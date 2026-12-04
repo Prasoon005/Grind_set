@@ -38,7 +38,7 @@ function CardFan() {
           <span className="block h-1.5 w-8 rounded-full bg-keyword/60" />
           <span className="mt-2 block h-1.5 w-12 rounded-full bg-foreground/15" />
           <span className="mt-1.5 block h-1.5 w-10 rounded-full bg-foreground/15" />
-          <span className="mt-6 block text-center font-mono text-lg text-function">?</span>
+          <span className="mt-6 block text-center figures text-lg text-function">?</span>
         </motion.div>
       ))}
     </div>
@@ -91,11 +91,10 @@ function Hub() {
   return (
     <div className="space-y-6 pt-2">
       <section>
-        <p className="font-mono text-xs text-comment">{"// solved once is not learnt"}</p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">
+        <h1 className="font-display text-3xl font-extrabold sm:text-4xl">
           Revise smarter. <span className="text-gradient">Not harder.</span>
         </h1>
-        <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-sm text-muted-foreground">
+        <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 figures text-sm text-muted-foreground">
           <Stat label="due" value={o?.due} />
           <Stat label="revised today" value={o?.revised_today} />
           <Stat label="mastered" value={o?.mastered} />
@@ -114,7 +113,7 @@ function Hub() {
               <Shuffle /> Deal 2 problems
             </MagneticButton>
             {o && (
-              <span className="font-mono text-xs text-muted-foreground">
+              <span className="figures text-xs text-muted-foreground">
                 {o.pool === 0 ? (
                   <>
                     solve something first. <Link href="/topics" className="text-primary hover:underline">pick a topic</Link>
@@ -136,7 +135,7 @@ function Hub() {
           color="var(--syntax-string)"
           title="Due today"
           text="Spaced repetition: back after 1, 3, 7 and 21 days."
-          badge={o && o.due > 0 ? <span className="rounded-full bg-string/15 px-2 py-0.5 font-mono text-xs text-string">{o.due}</span> : null}
+          badge={o && o.due > 0 ? <span className="rounded-full bg-string/15 px-2 py-0.5 figures text-xs text-string">{o.due}</span> : null}
         />
         <Tile href="/revise?mode=fill_blanks" icon={PencilLine} color="var(--syntax-function)" title="Fill in the blanks" text="Your own code with the key lines hidden." />
         <Tile href="/revise?mode=bug_hunt" icon={Bug} color="var(--destructive)" title="Bug Hunt" text="Find the bugs planted in your solution." />
@@ -163,13 +162,13 @@ function Hub() {
             <div className="mt-4 flex h-32 items-end gap-2">
               {o.upcoming.map((u) => (
                 <div key={u.day} className="flex h-full flex-1 flex-col items-center justify-end gap-1" title={`${u.count} due`}>
-                  <span className="font-mono text-[10px] text-muted-foreground">{u.count || ""}</span>
+                  <span className="text-xs font-medium text-muted-foreground">{u.count || ""}</span>
                   <motion.span
                     className="w-full rounded-md bg-primary/60"
                     initial={{ height: 2 }}
                     animate={{ height: u.count ? `${Math.max(8, (u.count / maxUpcoming) * 70)}%` : 2 }}
                   />
-                  <span className="font-mono text-[10px] text-muted-foreground">
+                  <span className="text-xs font-medium text-muted-foreground">
                     {new Date(`${u.day}T00:00:00`).toLocaleDateString(undefined, { weekday: "narrow" })}
                   </span>
                 </div>
@@ -184,7 +183,7 @@ function Hub() {
           <h2 className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
             <Brain className="size-4" /> Recent revisions
           </h2>
-          {o?.recent.length === 0 && <p className="mt-4 font-mono text-xs text-muted-foreground">{"> nothing yet."}</p>}
+          {o?.recent.length === 0 && <p className="mt-4 figures text-xs text-muted-foreground">{"Nothing yet."}</p>}
           <ul className="mt-3 space-y-1.5">
             {o?.recent.map((r, i) => {
               const res = RESULTS.find((x) => x.id === r.result)!;
@@ -192,7 +191,7 @@ function Hub() {
                 <li key={i} className="flex items-center gap-2 text-sm">
                   <res.icon className={cn("size-3.5 shrink-0", res.className.split(" ")[1])} aria-label={res.label} />
                   <span className="min-w-0 flex-1 truncate">{r.title}</span>
-                  <span className="font-mono text-[10px] text-muted-foreground">{r.mode.replace("_", " ")}</span>
+                  <span className="text-xs font-medium text-muted-foreground">{r.mode.replace("_", " ")}</span>
                 </li>
               );
             })}

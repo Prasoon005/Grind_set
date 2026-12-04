@@ -45,16 +45,16 @@ function Watching({ roomId, memberId, textSize, onClose }: { roomId: string; mem
       <header className="flex items-center gap-2 border-b border-white/10 px-3 py-1.5 text-xs text-[#e6e9f2]">
         <Eye className="size-3.5 text-primary" />
         <span className="mr-auto truncate">
-          {error ? "Sharing ended" : data ? `${data.name}'s code · ${data.language} · line ${data.line}` : "Connecting..."}
+          {error ? "Sharing ended" : data ? `${data.name}'s code, ${data.language}, line ${data.line}` : "Connecting..."}
         </span>
-        <span className="font-mono text-[10px] text-[#8b93a7]">view only</span>
+        <span className="figures text-xs text-[#8b93a7]">view only</span>
         <button onClick={onClose} className="rounded-full p-1 hover:bg-white/10" aria-label="Stop watching">
           <X className="size-3.5" />
         </button>
       </header>
       <div className="min-h-0 flex-1">
         {error ? (
-          <p className="p-6 text-center font-mono text-xs text-[#8b93a7]">{"> they stopped sharing."}</p>
+          <p className="p-6 text-center figures text-xs text-[#8b93a7]">{"They stopped sharing."}</p>
         ) : data ? (
           <CodeEditor
             language={data.language}
@@ -168,7 +168,7 @@ export function RoomWorkspace({ room, onRoom }: { room: Room; onRoom: (r: Room) 
       <header className="flex items-center gap-2 border-b border-white/10 px-3 py-1.5 text-xs text-[#e6e9f2]">
         <span className="mr-auto">Your code</span>
         {sharing && (
-          <span className="flex items-center gap-1 rounded-full bg-destructive/20 px-2 py-0.5 font-mono text-[10px] text-[#ff8a8f]">
+          <span className="flex items-center gap-1 rounded-full bg-destructive/20 px-2 py-0.5 figures text-xs text-[#ff8a8f]">
             <Radio className="size-3 animate-pulse" /> LIVE: the room can see this
           </span>
         )}
@@ -231,7 +231,7 @@ export function RoomWorkspace({ room, onRoom }: { room: Room; onRoom: (r: Room) 
 
       {others.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-mono text-[11px] text-comment">{"// see a friend's code"}</span>
+          <span className="text-xs font-medium text-muted-foreground">{"See a friend's code"}</span>
           {others.map((m) =>
             m.sharing ? (
               <Button key={m.user_id} size="sm" variant={watching === m.user_id ? "default" : "glass"} onClick={() => setWatching(watching === m.user_id ? null : m.user_id)}>
@@ -265,7 +265,7 @@ export function RoomWorkspace({ room, onRoom }: { room: Room; onRoom: (r: Room) 
         <summary className="cursor-pointer text-muted-foreground">Input and output</summary>
         <textarea value={stdin} onChange={(e) => setStdin(e.target.value)} rows={2} aria-label="Program input" placeholder="input (stdin)" className="mt-2 w-full rounded-xl border border-input bg-transparent px-3 py-2 font-mono outline-none" />
         {result && (
-          <div className="mt-2 font-mono">
+          <div className="mt-2 figures">
             <p className={result.accepted ? "text-string" : "text-destructive"}>{result.accepted ? "✓ ran" : `✗ ${result.status}`}</p>
             <pre className="mt-1 max-h-32 overflow-auto whitespace-pre-wrap rounded-xl bg-foreground/[0.05] p-2">{result.stdout || result.compile_output || result.stderr || " "}</pre>
           </div>
@@ -281,9 +281,9 @@ export function RoomWorkspace({ room, onRoom }: { room: Room; onRoom: (r: Room) 
         <GlassCard className="p-5 text-center text-sm text-muted-foreground">The workspace is open in full screen.</GlassCard>
         {createPortal(
           <div className="fixed inset-0 z-50 flex flex-col gap-3 overflow-y-auto bg-background p-3 sm:p-5">
-            <p className="font-mono text-sm">
-              <span className="text-function">&gt;</span> {room.name}
-              {room.problem ? ` · ${room.problem.title}` : ""}
+            <p className="figures text-sm">
+              {room.name}
+              {room.problem ? `, ${room.problem.title}` : ""}
             </p>
             {body}
           </div>,

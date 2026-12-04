@@ -27,7 +27,7 @@ const TESTS = 20;
 function Output({ label, text, bad }: { label: string; text: string; bad?: boolean }) {
   return (
     <div className="min-w-0">
-      <p className="mb-1 font-mono text-[11px] text-comment">{`// ${label}`}</p>
+      <p className="mb-1 text-xs font-medium text-muted-foreground first-letter:uppercase">{label}</p>
       <pre className={cn("max-h-40 overflow-auto whitespace-pre-wrap rounded-xl p-3 font-mono text-xs", bad ? "bg-destructive/10" : "bg-foreground/[0.05]")}>{text || " "}</pre>
     </div>
   );
@@ -37,7 +37,7 @@ function CaseResult({ r, title }: { r: StressCase; title: string }) {
   const bad = r.match === false || !!r.failed;
   return (
     <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={cn("space-y-2 rounded-2xl border p-4", bad ? "border-destructive/40" : "border-string/40")} role="status">
-      <p className={cn("font-mono text-sm font-semibold", bad ? "text-destructive" : "text-string")}>{title}</p>
+      <p className={cn("figures text-sm font-semibold", bad ? "text-destructive" : "text-string")}>{title}</p>
       <Output label="input" text={r.input} />
       {r.failed ? (
         <Output label={`${r.failed.program}: ${r.failed.verdict}`} text={r.failed.detail} bad />
@@ -149,7 +149,7 @@ export function StressTool() {
                   <li key={i} className="flex items-start gap-2 rounded-xl bg-foreground/[0.04] p-2.5">
                     <div className="min-w-0 flex-1">
                       <p className="text-xs">{c.why}</p>
-                      <pre className="mt-1 max-h-20 overflow-auto font-mono text-[11px] text-muted-foreground">{c.input}</pre>
+                      <pre className="mt-1 max-h-20 overflow-auto text-xs font-medium text-muted-foreground">{c.input}</pre>
                     </div>
                     <Button size="sm" variant="ghost" loading={busy === i} disabled={running || !solution.code.trim()} onClick={() => runEdge(i, c.input)}>
                       Run
@@ -160,7 +160,7 @@ export function StressTool() {
             </>
           )}
           <label className="block">
-            <span className="mb-1 block font-mono text-[11px] text-comment">{"// generator (Python): reads a seed, prints one input"}</span>
+            <span className="mb-1 block text-xs font-medium text-muted-foreground">{"Generator (Python): reads a seed, prints one input"}</span>
             <textarea value={generator} onChange={(e) => setGenerator(e.target.value)} rows={7} spellCheck={false} className={`${fieldClass} font-mono !text-xs`} />
           </label>
         </div>
@@ -177,7 +177,7 @@ export function StressTool() {
         </div>
         {busy === "stress" && (
           <div role="status">
-            <p className="mb-1 font-mono text-xs text-muted-foreground">
+            <p className="mb-1 figures text-xs text-muted-foreground">
               passed {progress} / {TESTS}
             </p>
             <ProgressBar value={progress} total={TESTS} />

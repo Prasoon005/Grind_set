@@ -18,7 +18,7 @@ const MISTAKE_LABEL: Record<string, string> = {
 function Area({ label, value, onChange, placeholder, rows = 4 }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string; rows?: number }) {
   return (
     <label className="block">
-      <span className="mb-1 block font-mono text-[11px] text-comment">{`// ${label}`}</span>
+      <span className="mb-1 block text-xs font-medium text-muted-foreground first-letter:uppercase">{label}</span>
       <textarea
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -36,7 +36,7 @@ function Compiling() {
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="rounded-2xl bg-foreground/[0.04] p-4 font-mono text-xs">
       <p>
-        <span className="text-function">&gt;</span> compiling... <span className="inline-block h-3 w-1.5 translate-y-0.5 animate-blink bg-foreground/70" />
+        Compiling... <span className="inline-block h-3 w-1.5 translate-y-0.5 animate-blink bg-foreground/70" />
       </p>
       <div className="mt-3 h-1 overflow-hidden rounded-full bg-foreground/[0.06]">
         <motion.div className="h-full w-1/3 rounded-full bg-primary" animate={{ x: ["-100%", "300%"] }} transition={{ duration: 1.1, repeat: Infinity, ease: "easeInOut" }} />
@@ -61,8 +61,8 @@ export function Verdict({ result }: { result: RunResult }) {
       )}
     >
       <div className="flex items-center justify-between gap-2">
-        <p className={cn("font-mono text-sm font-semibold", ok ? "text-string" : "text-destructive")}>{ok ? (result.matched_expected ? "✓ Accepted · output matches" : "✓ Ran successfully") : `✗ ${result.status}`}</p>
-        <span className="flex items-center gap-3 font-mono text-[11px] text-muted-foreground">
+        <p className={cn("font-mono text-sm font-semibold", ok ? "text-string" : "text-destructive")}>{ok ? (result.matched_expected ? "✓ Accepted, output matches" : "✓ Ran successfully") : `✗ ${result.status}`}</p>
+        <span className="flex items-center gap-3 text-xs font-medium text-muted-foreground">
           {result.time_ms != null && (
             <span className="flex items-center gap-1">
               <Cpu className="size-3" /> {result.time_ms} ms
@@ -77,13 +77,13 @@ export function Verdict({ result }: { result: RunResult }) {
       </div>
       {result.stdout != null && (
         <>
-          <p className="mb-1 mt-3 font-mono text-[11px] text-comment">{"// stdout"}</p>
+          <p className="mb-1 mt-3 text-xs font-medium text-muted-foreground">{"Output"}</p>
           <pre className="max-h-48 overflow-auto whitespace-pre-wrap rounded-xl bg-foreground/[0.05] p-3 font-mono text-xs">{result.stdout || " "}</pre>
         </>
       )}
       {out && (
         <>
-          <p className="mb-1 mt-3 font-mono text-[11px] text-comment">{result.compile_output ? "// compiler" : "// stderr"}</p>
+          <p className="mb-1 mt-3 text-xs font-medium text-muted-foreground">{result.compile_output ? "Compiler output" : "Errors"}</p>
           <pre className="max-h-48 overflow-auto whitespace-pre-wrap rounded-xl bg-destructive/[0.06] p-3 font-mono text-xs text-destructive">{out}</pre>
         </>
       )}
@@ -91,13 +91,13 @@ export function Verdict({ result }: { result: RunResult }) {
         <div className="mt-3 flex gap-2 rounded-xl bg-number/10 p-3 text-xs">
           <TriangleAlert className="mt-0.5 size-3.5 shrink-0 text-number" />
           <p>
-            <span className="font-mono text-number">mistake journal · {MISTAKE_LABEL[result.mistake.category]}</span>
+            <span className="font-mono text-number">mistake journal, {MISTAKE_LABEL[result.mistake.category]}</span>
             <br />
             {result.mistake.description}
           </p>
         </div>
       )}
-      <p className="mt-2 font-mono text-[10px] text-muted-foreground">{result.language_name}</p>
+      <p className="mt-2 text-xs font-medium text-muted-foreground">{result.language_name}</p>
     </motion.div>
   );
 }
@@ -116,7 +116,7 @@ export function TestResults({ run, examples, running }: { run: TestRun; examples
       {run.results.map((r, i) => (
         <details key={r.submission_id} open={!r.accepted} className={cn("rounded-xl border px-3 py-2", r.accepted ? "border-string/40 bg-string/[0.07]" : "border-destructive/40 bg-destructive/[0.07]")}>
           <summary className={cn("cursor-pointer font-mono text-xs font-semibold", r.accepted ? "text-string" : "text-destructive")}>
-            {r.accepted ? "✓" : "✗"} test {i + 1} · {r.status}
+            {r.accepted ? "✓" : "✗"} test {i + 1}, {r.status}
             {r.time_ms != null && <span className="ml-2 font-normal text-muted-foreground">{r.time_ms} ms</span>}
           </summary>
           {(
@@ -129,7 +129,7 @@ export function TestResults({ run, examples, running }: { run: TestRun; examples
           ).map(([label, text]) =>
             text ? (
               <div key={label}>
-                <p className="mb-1 mt-2 font-mono text-[11px] text-comment">{`// ${label}`}</p>
+                <p className="mb-1 mt-2 text-xs font-medium text-muted-foreground first-letter:uppercase">{label}</p>
                 <pre className="max-h-32 overflow-auto whitespace-pre-wrap rounded-lg bg-foreground/[0.05] p-2 font-mono text-xs">{text}</pre>
               </div>
             ) : null,
@@ -138,7 +138,7 @@ export function TestResults({ run, examples, running }: { run: TestRun; examples
       ))}
       {mistake && (
         <p className="rounded-xl bg-number/10 p-3 text-xs">
-          <span className="font-mono text-number">mistake journal · {MISTAKE_LABEL[mistake.category]}</span>
+          <span className="font-mono text-number">mistake journal, {MISTAKE_LABEL[mistake.category]}</span>
           <br />
           {mistake.description}
         </p>
@@ -170,7 +170,7 @@ export function RunPanel({
       <Area label="custom input (stdin)" value={stdin} onChange={setStdin} placeholder="5&#10;1 2 3 4 5" />
       <Area label="expected output (optional: compares)" value={expected} onChange={setExpected} rows={2} placeholder="15" />
       <Button onClick={onRun} loading={running} className="w-full">
-        {!running && <Play />} Run <kbd className="ml-1 rounded border border-white/30 px-1 font-mono text-[10px] opacity-80">Ctrl ↵</kbd>
+        {!running && <Play />} Run <kbd className="ml-1 rounded border border-white/30 px-1 figures text-xs opacity-80">Ctrl ↵</kbd>
       </Button>
       <AnimatePresence mode="wait">{running ? <Compiling key="c" /> : result ? <Verdict key={result.submission_id} result={result} /> : null}</AnimatePresence>
     </div>

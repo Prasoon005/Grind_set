@@ -95,7 +95,7 @@ export function DayTasks({ day }: { day: PlanDay }) {
       )}
       {day.revise.length > 0 && (
         <div>
-          <p className="px-2 font-mono text-[11px] text-comment">{"// revise"}</p>
+          <p className="px-2 text-xs font-medium text-muted-foreground">{"Revise"}</p>
           <ul>
             {day.revise.map((p) => (
               <Task key={p.id} item={p} revise />
@@ -103,7 +103,7 @@ export function DayTasks({ day }: { day: PlanDay }) {
           </ul>
         </div>
       )}
-      {day.problems.length + day.revise.length === 0 && <p className="px-2 font-mono text-xs text-muted-foreground">{"// rest day"}</p>}
+      {day.problems.length + day.revise.length === 0 && <p className="px-2 figures text-xs text-muted-foreground">{"Rest day"}</p>}
     </div>
   );
 }
@@ -116,11 +116,11 @@ function DayCard({ day, today }: { day: PlanDay; today: string }) {
   return (
     <li className={cn("glass rounded-2xl", isToday && "ring-2 ring-primary/50")}>
       <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center gap-3 px-4 py-3 text-left">
-        <span className="font-mono text-xs text-muted-foreground">Day {day.day}</span>
+        <span className="figures text-xs text-muted-foreground">Day {day.day}</span>
         <span className="text-sm font-medium">{fmtDay(day.date)}</span>
-        {isToday && <span className="rounded-full bg-primary/20 px-2 py-0.5 font-mono text-[10px] text-primary">today</span>}
+        {isToday && <span className="rounded-full bg-primary/20 px-2 py-0.5 figures text-xs text-primary">today</span>}
         <span className="hidden truncate text-sm text-muted-foreground sm:inline">{day.topic_name ?? (day.problems.length ? "Mixed" : "Revision day")}</span>
-        <span className={cn("ml-auto font-mono text-xs", done === items.length && items.length ? "text-string" : "text-muted-foreground")}>
+        <span className={cn("ml-auto figures text-xs", done === items.length && items.length ? "text-string" : "text-muted-foreground")}>
           {done}/{items.length}
         </span>
         <ChevronDown className={cn("size-4 transition-transform", open && "rotate-180")} />
@@ -181,8 +181,8 @@ export function PlanView({ initialCompany }: { initialCompany: string | null }) 
           </Button>
         </div>
         <ProgressBar value={plan.completed} total={plan.total} />
-        <p className="font-mono text-xs text-muted-foreground">
-          {plan.completed}/{plan.total} done · interview on {fmtDay(plan.interview_date)}
+        <p className="figures text-xs text-muted-foreground">
+          {plan.completed}/{plan.total} done, interview on {fmtDay(plan.interview_date)}
         </p>
       </GlassCard>
       <ol className="grid grid-cols-1 items-start gap-2 lg:grid-cols-2 2xl:grid-cols-3">

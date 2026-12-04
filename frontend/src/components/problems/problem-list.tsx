@@ -33,11 +33,11 @@ function TierHeader({ tier, count }: { tier: Tier; count?: number }) {
         className="absolute left-[11px] top-1/2 size-3 -translate-y-1/2 rounded-full ring-4 ring-background"
         style={{ background: t.color, boxShadow: `0 0 14px ${t.color}` }}
       />
-      <span className="font-mono text-sm font-semibold" style={{ color: t.color }}>
+      <span className="figures text-sm font-semibold" style={{ color: t.color }}>
         {t.label}
       </span>
-      <span className="font-mono text-xs text-comment">{`// ${t.hint}`}</span>
-      {count !== undefined && <span className="ml-auto font-mono text-xs text-muted-foreground">{fmt.format(count)}</span>}
+      <span className="figures text-xs text-comment">{`${t.hint}`}</span>
+      {count !== undefined && <span className="ml-auto figures text-xs text-muted-foreground">{fmt.format(count)}</span>}
     </motion.div>
   );
 }
@@ -85,11 +85,11 @@ export function ProblemList({
 
   if (!items.length)
     return (
-      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="glass rounded-3xl px-6 py-14 text-center font-mono text-sm">
+      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="glass rounded-3xl px-6 py-14 text-center figures text-sm">
         <p>
-          <span className="text-function">&gt;</span> no problems match.
+          No problems match.
         </p>
-        <p className="mt-1 text-comment">{"// "}{emptyHint ?? "try removing a filter"}</p>
+        <p className="mt-1 text-muted-foreground first-letter:uppercase">{emptyHint ?? "try removing a filter"}</p>
       </motion.div>
     );
 
@@ -97,7 +97,7 @@ export function ProblemList({
 
   return (
     <div className="relative">
-      <div className="mb-2 flex items-center justify-between px-1 font-mono text-xs text-muted-foreground">
+      <div className="mb-2 flex items-center justify-between px-1 figures text-xs text-muted-foreground">
         <span>
           <span className="text-function">{fmt.format(total)}</span> problems
         </span>
@@ -131,7 +131,7 @@ export function ProblemList({
 
       <div ref={sentinel} className="flex h-16 items-center justify-center">
         {loadingMore && <InlineLoader label="loading more" />}
-        {!hasMore && items.length > 30 && <span className="font-mono text-xs text-comment">{"// end of list. go solve something."}</span>}
+        {!hasMore && items.length > 30 && <span className="figures text-xs text-comment">{"End of list. Go solve something."}</span>}
       </div>
     </div>
   );

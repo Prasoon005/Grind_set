@@ -150,7 +150,7 @@ function Gate() {
       <GlassCard className="min-w-0 p-5">
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <h2 className="mr-auto font-semibold tracking-tight">
-            Your questions {data && <span className="font-mono text-xs text-muted-foreground">{data.filter((q) => q.status === "solved").length}/{data.length} solved</span>}
+            Your questions {data && <span className="figures text-xs text-muted-foreground">{data.filter((q) => q.status === "solved").length}/{data.length} solved</span>}
           </h2>
           <select value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Filter by topic" className={cn(field, "w-52")}>
             <option value="">All topics</option>
@@ -162,7 +162,7 @@ function Gate() {
         {!shown ? (
           <Skeleton className="h-40 rounded-2xl" />
         ) : shown.length === 0 ? (
-          <p className="py-8 text-center font-mono text-sm text-muted-foreground">{"> nothing logged yet."}</p>
+          <p className="py-8 text-center figures text-sm text-muted-foreground">{"Nothing logged yet."}</p>
         ) : (
           <ul className="space-y-1.5">
             {shown.map((q) => (
@@ -170,7 +170,7 @@ function Gate() {
                 <StatusControl problemId={q.id} server={{ status: q.status, confidence: null }} />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm">
-                    {q.year} {q.paper} · Q{q.number} <span className="text-muted-foreground">· {q.topic} · {q.marks} mark{q.marks > 1 ? "s" : ""}</span>
+                    {q.year} {q.paper}, Q{q.number} <span className="text-muted-foreground">· {q.topic}, {q.marks} mark{q.marks > 1 ? "s" : ""}</span>
                   </p>
                   {q.note && <p className="mt-0.5 whitespace-pre-wrap text-xs text-muted-foreground">{q.note}</p>}
                 </div>
@@ -197,8 +197,7 @@ function LibraryView() {
   return (
     <div className="space-y-5 pt-2">
       <section>
-        <p className="font-mono text-xs text-comment">{"// beyond DSA"}</p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">
+        <h1 className="font-display text-3xl font-extrabold sm:text-4xl">
           SQL &amp; GATE. <span className="text-gradient">Cover every round.</span>
         </h1>
       </section>

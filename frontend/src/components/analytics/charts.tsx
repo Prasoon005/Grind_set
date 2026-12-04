@@ -35,7 +35,7 @@ export function Radar({ data }: { data: { label: string; short: string; value: n
           return (
             <g key={d.label}>
               <line x1={cx} y1={cy} x2={x} y2={y} stroke="currentColor" strokeOpacity={0.1} />
-              <text x={lx} y={ly} textAnchor={Math.abs(lx - cx) < 10 ? "middle" : lx > cx ? "start" : "end"} dominantBaseline="middle" className="fill-muted-foreground font-mono text-[11px]">
+              <text x={lx} y={ly} textAnchor={Math.abs(lx - cx) < 10 ? "middle" : lx > cx ? "start" : "end"} dominantBaseline="middle" className="fill-muted-foreground figures text-xs">
                 {d.short}
               </text>
             </g>
@@ -52,7 +52,7 @@ export function Radar({ data }: { data: { label: string; short: string; value: n
           );
         })}
       </svg>
-      <figcaption className="h-5 text-center font-mono text-xs text-muted-foreground">{active ? `${active.label}: ${active.value} / 100` : "hover a point"}</figcaption>
+      <figcaption className="h-5 text-center figures text-xs text-muted-foreground">{active ? `${active.label}: ${active.value} / 100` : "hover a point"}</figcaption>
     </figure>
   );
 }
@@ -64,7 +64,7 @@ export function Columns({ data, unit }: { data: { label: string; full: string; v
   const shown = hover ?? data.length - 1;
   return (
     <figure>
-      <figcaption className="mb-2 h-5 font-mono text-xs text-muted-foreground">
+      <figcaption className="mb-2 h-5 figures text-xs text-muted-foreground">
         {data[shown] ? `${data[shown].full}: ${data[shown].value} ${unit}` : ""}
       </figcaption>
       <div className="flex h-40 items-end gap-0.5 border-b border-foreground/15" onPointerLeave={() => setHover(null)}>
@@ -79,7 +79,7 @@ export function Columns({ data, unit }: { data: { label: string; full: string; v
           </button>
         ))}
       </div>
-      <div className="mt-1 flex gap-0.5 font-mono text-[10px] text-muted-foreground">
+      <div className="mt-1 flex gap-0.5 text-xs font-medium text-muted-foreground">
         {data.map((d, i) => (
           <span key={d.full} className="flex-1 text-center">
             {i % 3 === (data.length - 1) % 3 ? d.label : ""}
@@ -101,7 +101,7 @@ export function Bars({ data }: { data: { label: string; value: number; text?: st
           <span className="h-3">
             <motion.span className="block h-full rounded-r bg-primary" style={{ background: d.color }} initial={{ width: 0 }} animate={{ width: `${(d.value / max) * 100}%` }} transition={{ delay: i * 0.03 }} />
           </span>
-          <span className="w-14 text-right font-mono text-xs text-muted-foreground">{d.text ?? d.value}</span>
+          <span className="w-14 text-right figures text-xs text-muted-foreground">{d.text ?? d.value}</span>
         </li>
       ))}
     </ul>

@@ -31,8 +31,7 @@ function SocialView() {
   return (
     <div className="space-y-5 pt-2">
       <section>
-        <p className="font-mono text-xs text-comment">{"// grind together"}</p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">
+        <h1 className="font-display text-3xl font-extrabold sm:text-4xl">
           Leagues. <span className="text-gradient">Better together.</span>
         </h1>
       </section>
@@ -42,7 +41,7 @@ function SocialView() {
             {tab === id && <motion.span layoutId="social-tab" className="absolute inset-0 rounded-full bg-primary shadow-[0_6px_24px_-6px_var(--primary)]" transition={{ type: "spring", stiffness: 450, damping: 36 }} />}
             <Icon className="relative size-4" />
             <span className="relative">{label}</span>
-            {!!counts[id] && <span className="relative rounded-full bg-destructive px-1.5 font-mono text-[10px] text-white">{counts[id]}</span>}
+            {!!counts[id] && <span className="relative rounded-full bg-destructive px-1.5 figures text-xs text-white">{counts[id]}</span>}
           </Link>
         ))}
       </nav>

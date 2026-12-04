@@ -72,7 +72,7 @@ export function ExplainTool({ initial }: { initial: Picked }) {
       </GlassCard>
       <GlassCard className="min-h-64 p-6 sm:p-8">
         {busy && <InlineLoader label="reading your approach" />}
-        {!busy && !result && <p className="py-16 text-center font-mono text-sm text-muted-foreground">{"> the verdict shows up here."}</p>}
+        {!busy && !result && <p className="py-16 text-center figures text-sm text-muted-foreground">{"The verdict shows up here."}</p>}
         {result && (
           <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={cn("space-y-2 rounded-2xl border p-4", VERDICT[result.verdict].className)} role="status">
             <p className="flex items-center gap-2 font-semibold">
@@ -86,7 +86,7 @@ export function ExplainTool({ initial }: { initial: Picked }) {
                 ))}
               </ul>
             )}
-            {result.complexity && <p className="font-mono text-xs text-muted-foreground">complexity: {result.complexity}</p>}
+            {result.complexity && <p className="figures text-xs text-muted-foreground">complexity: {result.complexity}</p>}
           </motion.div>
         )}
       </GlassCard>
@@ -106,7 +106,7 @@ export function TleTool() {
       <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
       <GlassCard className="space-y-4 p-6 sm:p-8">
         <label className="block">
-          <span className="mb-1.5 block font-mono text-[11px] text-comment">{"// constraints"}</span>
+          <span className="mb-1.5 block text-xs font-medium text-muted-foreground">{"Constraints"}</span>
           <textarea value={constraints} onChange={(e) => setConstraints(e.target.value)} rows={3} maxLength={2000} placeholder={"1 <= n <= 2*10^5\n1 <= a_i <= 10^9"} className={`${fieldClass} font-mono`} />
         </label>
         <CodeBox label="your code (optional)" value={code} onChange={setCode} />
@@ -120,17 +120,17 @@ export function TleTool() {
       </GlassCard>
       <GlassCard className="min-h-64 p-6 sm:p-8">
         {busy && <InlineLoader label="estimating" />}
-        {!busy && !result && <p className="py-16 text-center font-mono text-sm text-muted-foreground">{"> the prediction shows up here."}</p>}
+        {!busy && !result && <p className="py-16 text-center figures text-sm text-muted-foreground">{"The prediction shows up here."}</p>}
         {result && (
           <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-3" role="status">
             <div className="grid grid-cols-2 gap-2">
               <div className="rounded-2xl bg-foreground/[0.04] p-4">
                 <p className="text-[11px] text-muted-foreground">Target</p>
-                <p className="font-mono text-xl font-semibold text-function">{result.target_complexity || "—"}</p>
+                <p className="figures text-xl font-semibold text-function">{result.target_complexity || "—"}</p>
               </div>
               <div className={cn("rounded-2xl p-4", result.will_tle ? "animate-shake bg-destructive/10" : result.will_tle === false ? "bg-string/10" : "bg-foreground/[0.04]")}>
                 <p className="text-[11px] text-muted-foreground">Your code</p>
-                <p className="font-mono text-xl font-semibold">{result.code_complexity || "—"}</p>
+                <p className="figures text-xl font-semibold">{result.code_complexity || "—"}</p>
                 {result.will_tle !== null && <p className={cn("text-xs font-medium", result.will_tle ? "text-destructive" : "text-string")}>{result.will_tle ? "Likely TLE" : "Should pass"}</p>}
               </div>
             </div>

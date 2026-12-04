@@ -34,11 +34,11 @@ export function HintLadder({ problemId }: { problemId: string }) {
     <section className="space-y-2 rounded-2xl bg-foreground/[0.04] p-3">
       <p className="flex items-center gap-1.5 text-xs font-semibold text-number">
         <Lightbulb className="size-3.5" /> Hints
-        <span className="ml-auto font-mono font-normal text-muted-foreground">{taken} / 3</span>
+        <span className="ml-auto figures font-normal text-muted-foreground">{taken} / 3</span>
       </p>
       {hints?.map((h) => (
         <motion.div key={h.level} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="text-sm">
-          <span className="mr-2 font-mono text-[11px] uppercase text-comment">{LEVELS[h.level - 1]}</span>
+          <span className="mr-2 figures text-xs uppercase text-comment">{LEVELS[h.level - 1]}</span>
           <span className="whitespace-pre-wrap">{h.content}</span>
         </motion.div>
       ))}

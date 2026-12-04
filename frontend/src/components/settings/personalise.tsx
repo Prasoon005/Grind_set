@@ -76,7 +76,7 @@ export function PersonaliseSections() {
                   {locked && <Lock className="size-4 text-black/70" />}
                 </span>
                 {a.name}
-                <span className="font-mono text-[10px] text-muted-foreground">{locked ? `Lv ${a.level}` : on ? "active" : "unlocked"}</span>
+                <span className="text-xs font-medium text-muted-foreground">{locked ? `Lv ${a.level}` : on ? "active" : "unlocked"}</span>
               </button>
             );
           })}
@@ -106,7 +106,7 @@ export function PersonaliseSections() {
         <p className="mt-1 text-xs text-muted-foreground">Voices come from your browser. Microsoft Edge has the clearest ones, named &quot;Natural&quot;.</p>
         <label className="mt-4 block max-w-md text-sm">
           <span className="mb-1 flex justify-between font-medium">
-            Speed <span className="font-mono text-xs text-muted-foreground">{(s.speech_rate ?? 0.95).toFixed(2)}×</span>
+            Speed <span className="figures text-xs text-muted-foreground">{(s.speech_rate ?? 0.95).toFixed(2)}×</span>
           </span>
           <input type="range" min={0.7} max={1.3} step={0.05} defaultValue={s.speech_rate ?? 0.95} onPointerUp={(e) => void update({ speech_rate: Number((e.target as HTMLInputElement).value) })} onKeyUp={(e) => void update({ speech_rate: Number((e.target as HTMLInputElement).value) })} className="w-full accent-[var(--primary)]" />
         </label>

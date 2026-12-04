@@ -48,16 +48,16 @@ function PasteForm({ problemId, initial, onSaved, onClose }: { problemId: string
   return (
     <form onSubmit={save} className="space-y-4">
       <label className="block">
-        <span className="mb-1 block font-mono text-[11px] text-comment">{"// statement (Markdown works)"}</span>
+        <span className="mb-1 block text-xs font-medium text-muted-foreground">{"Statement (Markdown works)"}</span>
         <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={9} required maxLength={50_000} className={field} placeholder="Paste the full question: description, input, output, constraints..." />
       </label>
       <p className="text-xs text-muted-foreground">
-        Test input is sent to your program as stdin. If the site shows function arguments like <code className="font-mono">nums = [2,7], target = 9</code>, rewrite them the way your code reads them, e.g. <code className="font-mono">2 9</code> then <code className="font-mono">2 7</code>.
+        Test input is sent to your program as stdin. If the site shows function arguments like <code className="figures">nums = [2,7], target = 9</code>, rewrite them the way your code reads them, e.g. <code className="figures">2 9</code> then <code className="figures">2 7</code>.
       </p>
       {examples.map((ex, i) => (
         <fieldset key={i} className="rounded-2xl bg-foreground/[0.04] p-3">
           <div className="mb-2 flex items-center justify-between">
-            <legend className="float-left font-mono text-[11px] text-comment">{`// test case ${i + 1}`}</legend>
+            <legend className="float-left text-xs font-medium text-muted-foreground">{`Test case ${i + 1}`}</legend>
             <button type="button" onClick={() => setExamples((all) => all.filter((_, j) => j !== i))} className="rounded-full p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive" aria-label={`Remove test case ${i + 1}`}>
               <Trash2 className="size-3.5" />
             </button>
@@ -124,9 +124,9 @@ export function QuestionPanel({
           {mine &&
             statement.examples.map((ex, i) => (
               <div key={i} className="rounded-2xl bg-foreground/[0.04] p-3 font-mono text-xs">
-                <p className="mb-1 text-comment">{`// test case ${i + 1}`}</p>
+                <p className="mb-1 text-comment">{`Test case ${i + 1}`}</p>
                 <pre className="overflow-x-auto whitespace-pre-wrap">{ex.input}</pre>
-                <p className="mb-1 mt-2 text-comment">{"// expected"}</p>
+                <p className="mb-1 mt-2 text-comment">{"Expected"}</p>
                 <pre className="overflow-x-auto whitespace-pre-wrap">{ex.output}</pre>
               </div>
             ))}
@@ -173,7 +173,7 @@ export function QuestionPanel({
         </div>
       )}
       <HintLadder key={problem.id} problemId={problem.id} />
-      <p className="font-mono text-[10px] text-comment">{"// samples only: submit on the platform to run its hidden tests"}</p>
+      <p className="text-xs font-medium text-muted-foreground">{"Samples only: submit on the platform to run its hidden tests"}</p>
 
       <Dialog open={editing} onClose={() => setEditing(false)} title="Paste the question" description={problem.title} className="max-w-2xl">
         {/* Start from the user's own text only: an auto-loaded statement isn't copied into private storage. */}

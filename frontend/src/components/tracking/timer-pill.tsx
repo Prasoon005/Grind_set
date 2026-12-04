@@ -38,7 +38,7 @@ export function TimerPill() {
             <span className="relative inline-flex size-2.5 rounded-full bg-string" />
           </span>
           <span className="max-w-[10rem] truncate text-sm sm:max-w-[14rem]">{timer.problem_title}</span>
-          <span className="font-mono text-sm tabular-nums text-function">{formatDuration(elapsed, true)}</span>
+          <span className="figures text-sm tabular-nums text-function">{formatDuration(elapsed, true)}</span>
           <div className="flex items-center gap-1">
             <button onClick={() => stop("solved")} title="Stop and mark solved" className="grid size-8 place-items-center rounded-full bg-string/15 text-string transition-colors hover:bg-string/25">
               <Check className="size-4" />

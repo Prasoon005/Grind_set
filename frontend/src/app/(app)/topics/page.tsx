@@ -5,57 +5,56 @@ import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { AddProblemButton } from "@/components/problems/add-problem";
-import { AnimatedNumber, ProgressBar, ProgressRing } from "@/components/problems/progress-ring";
+import { AnimatedNumber, ProgressBar } from "@/components/problems/progress-ring";
 import { SpotlightCard } from "@/components/ui/glass-card";
+import { lineOf, lineVar, MetroLine } from "@/components/ui/metro";
 import { Skeleton } from "@/components/ui/loaders";
 import { useAuth } from "@/lib/auth";
 import { useLoadingPhase } from "@/lib/hooks";
-import { fmt, topicAccent, TopicIcon } from "@/lib/problem-meta";
+import { fmt, topicAccent } from "@/lib/problem-meta";
 import type { SeedList, TopicNode } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 
 const container = { hidden: {}, show: { transition: { staggerChildren: 0.04 } } };
 const item = { hidden: { opacity: 0, y: 14, scale: 0.98 }, show: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] as const } } };
 
-function TopicCard({ topic, index }: { topic: TopicNode; index: number }) {
-  const accent = topicAccent(index);
-  const pct = topic.total ? Math.round((topic.solved / topic.total) * 100) : 0;
+function TopicCard({ topic }: { topic: TopicNode; index: number }) {
+  const line = lineOf(topic.slug);
+  const color = lineVar(line);
 
   return (
     <motion.div variants={item} layout exit={{ opacity: 0, scale: 0.96 }}>
       <Link href={`/topics/${topic.slug}`} className="block h-full">
-        <SpotlightCard className="group h-full p-5">
-          <div className="flex items-start gap-4">
-            <div className="grid size-11 shrink-0 place-items-center rounded-2xl" style={{ background: `color-mix(in oklab, ${accent} 16%, transparent)`, color: accent }}>
-              <TopicIcon name={topic.icon} className="size-5" />
-            </div>
+        <SpotlightCard glow={color} className="group h-full">
+          <div className="flex h-full flex-col p-5">
+          <div className="flex items-start gap-3">
+            <span className="mt-1 h-3.5 w-3.5 shrink-0 rounded-[4px]" style={{ background: color }} aria-hidden />
             <div className="min-w-0 flex-1">
-              <h3 className="flex items-center gap-1 font-semibold tracking-tight">
+              <h3 className="flex items-center gap-1 font-display text-lg font-extrabold leading-tight">
                 {topic.name}
                 <ArrowUpRight className="size-4 -translate-x-1 opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-60" />
               </h3>
-              <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{topic.description}</p>
+              <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{topic.description}</p>
             </div>
-            <ProgressRing value={topic.solved} total={topic.total} size={48} stroke={4} color={accent}>
-              <span className="font-mono text-[10px] font-semibold">{pct}%</span>
-            </ProgressRing>
           </div>
 
           {topic.children.length > 0 && (
             <div className="mt-4 flex flex-wrap gap-1.5">
-              {topic.children.slice(0, 5).map((c) => (
-                <span key={c.slug} className="rounded-full bg-foreground/[0.05] px-2 py-0.5 text-[11px] text-muted-foreground">
+              {topic.children.slice(0, 4).map((c) => (
+                <span key={c.slug} className="rounded-md border border-[var(--glass-border)] px-2 py-0.5 text-xs text-muted-foreground">
                   {c.name}
                 </span>
               ))}
-              {topic.children.length > 5 && <span className="px-1 text-[11px] text-muted-foreground">+{topic.children.length - 5}</span>}
+              {topic.children.length > 4 && <span className="figures px-1 text-xs text-muted-foreground">+{topic.children.length - 4}</span>}
             </div>
           )}
 
-          <div className="mt-4 flex items-center justify-between font-mono text-xs text-muted-foreground">
-            <span>
-              <span className="text-foreground">{fmt.format(topic.solved)}</span> / {fmt.format(topic.total)} solved
-            </span>
+          <div className="mt-auto pt-5">
+            <MetroLine line={line} solved={topic.solved} total={topic.total} stations={7} />
+            <p className="figures mt-2 text-sm text-muted-foreground">
+              <span className="font-semibold text-foreground">{fmt.format(topic.solved)}</span> of {fmt.format(topic.total)} solved
+            </p>
+          </div>
           </div>
         </SpotlightCard>
       </Link>
@@ -77,7 +76,7 @@ function ListCard({ list, index }: { list: SeedList; index: number }) {
           </div>
           <div className="mt-2 flex items-end justify-between gap-3">
             <h3 className="text-lg font-semibold tracking-tight">{list.name}</h3>
-            <span className="shrink-0 font-mono text-xs text-muted-foreground">
+            <span className="shrink-0 figures text-xs text-muted-foreground">
               {fmt.format(list.solved)}/{fmt.format(list.problem_count)}
             </span>
           </div>
@@ -108,11 +107,10 @@ export default function TopicsPage() {
     <div className="space-y-5 pt-2">
       <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="font-mono text-xs text-comment">{"// question bank"}</p>
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">
+          <h1 className="font-display text-3xl font-extrabold sm:text-4xl">
             Pick a topic. <span className="text-gradient">Climb the ladder.</span>
           </h1>
-          <p className="mt-2 font-mono text-sm text-muted-foreground">
+          <p className="mt-2 figures text-sm text-muted-foreground">
             <span className="text-function">topics</span>: <AnimatedNumber value={topics?.length ?? 0} /> ·{" "}
             <span className="text-function">platforms</span>: LeetCode, Codeforces, CSES + your own links
           </p>
@@ -163,8 +161,8 @@ export default function TopicsPage() {
           </motion.div>
         )}
         {topics && shown.length === 0 && (
-          <p className="py-10 text-center font-mono text-sm text-muted-foreground">
-            <span className="text-function">&gt;</span> no topic matches &quot;{q}&quot;
+          <p className="py-10 text-center figures text-sm text-muted-foreground">
+            No topic matches &quot;{q}&quot;
           </p>
         )}
       </section>

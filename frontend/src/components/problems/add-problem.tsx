@@ -25,7 +25,7 @@ function TerminalSteps({ steps }: { steps: Step[] }) {
     <div className="rounded-2xl bg-foreground/[0.04] p-4 font-mono text-xs">
       {steps.map((s, i) => (
         <motion.p key={s.label} initial={{ opacity: 0, x: -4 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.05 }} className="leading-6">
-          <span className="text-function">&gt;</span> {s.label}{" "}
+          {s.label}{" "}
           {s.state === "run" && <span className="inline-block h-3 w-1.5 translate-y-0.5 animate-blink bg-foreground/70" />}
           {s.state === "ok" && <span className="text-string">ok</span>}
           {s.state === "warn" && <span className="text-number">{s.note}</span>}
@@ -174,7 +174,7 @@ function AddProblemDialog({ open, onClose, initialUrl }: { open: boolean; onClos
                   resolve(v);
                 }}
                 placeholder="https://leetcode.com/problems/two-sum/"
-                className="h-full w-full bg-transparent font-mono text-sm outline-none placeholder:text-muted-foreground/50"
+                className="h-full w-full bg-transparent figures text-sm outline-none placeholder:text-muted-foreground/50"
               />
             </label>
             {steps.length > 0 && <TerminalSteps steps={steps} />}
@@ -191,7 +191,7 @@ function AddProblemDialog({ open, onClose, initialUrl }: { open: boolean; onClos
         ) : (
           <motion.form key="form" onSubmit={save} className="space-y-4" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 12 }}>
             {resolved && (
-              <div className="flex items-center gap-2 font-mono text-xs text-muted-foreground">
+              <div className="flex items-center gap-2 figures text-xs text-muted-foreground">
                 <span className="size-2 rounded-full" style={{ background: PLATFORMS[resolved.platform].color }} />
                 <span className="truncate">{resolved.url}</span>
               </div>
@@ -262,7 +262,7 @@ function AddProblemDialog({ open, onClose, initialUrl }: { open: boolean; onClos
                 value={answer}
                 onChange={(e) => setAnswer(e.target.value)}
                 rows={4}
-                placeholder="// approach, code, or anything you want to remember"
+                placeholder="Approach, code, or anything you want to remember"
                 className="w-full resize-y rounded-xl border border-input bg-[var(--glass-fill)] px-4 py-3 font-mono text-sm outline-none placeholder:text-muted-foreground/60 focus-visible:border-primary/60 focus-visible:ring-4 focus-visible:ring-primary/15"
               />
             </Field>

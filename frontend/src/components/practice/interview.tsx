@@ -76,7 +76,7 @@ function Lobby({ initial }: { initial: Picked }) {
               <li key={h.id}>
                 <Link href={`/practice?tool=interview&id=${h.id}`} className="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm hover:bg-foreground/[0.05]">
                   <span className="truncate">{h.title}</span>
-                  <span className={cn("shrink-0 font-mono text-xs", h.verdict ? VERDICTS[h.verdict]?.className : "text-muted-foreground")}>
+                  <span className={cn("shrink-0 figures text-xs", h.verdict ? VERDICTS[h.verdict]?.className : "text-muted-foreground")}>
                     {h.verdict ? VERDICTS[h.verdict]?.label : "in progress"}
                   </span>
                 </Link>
@@ -91,7 +91,7 @@ function Lobby({ initial }: { initial: Picked }) {
 
 function Scorecard({ session }: { session: Interview }) {
   const card = session.scorecard;
-  if (!card) return <p className="text-center font-mono text-sm text-muted-foreground">{"> interview ended without answers."}</p>;
+  if (!card) return <p className="text-center figures text-sm text-muted-foreground">{"Interview ended without answers."}</p>;
   const v = VERDICTS[card.verdict];
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
@@ -103,7 +103,7 @@ function Scorecard({ session }: { session: Interview }) {
       <div className="grid gap-3 sm:grid-cols-2">
         {SCORES.map(([key, label]) => (
           <div key={key}>
-            <div className="mb-1 flex justify-between font-mono text-xs">
+            <div className="mb-1 flex justify-between figures text-xs">
               <span>{label}</span>
               <span className="text-muted-foreground">{card[key]}/5</span>
             </div>
@@ -138,11 +138,11 @@ function Scorecard({ session }: { session: Interview }) {
 function Bubbles({ session, textSize }: { session: Interview; textSize?: number }) {
   return session.transcript.map((t, i) => (
     <motion.div key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={cn("max-w-[92%] rounded-2xl px-4 py-2.5", t.role === "candidate" ? "ml-auto bg-primary/15" : "bg-foreground/[0.06]")}>
-      <p className="mb-0.5 font-mono text-[10px] text-muted-foreground">{t.role === "candidate" ? "you" : "interviewer"}</p>
+      <p className="mb-0.5 text-xs font-medium text-muted-foreground">{t.role === "candidate" ? "you" : "interviewer"}</p>
       <p className="whitespace-pre-wrap leading-relaxed" style={{ fontSize: textSize }}>
         {t.text}
       </p>
-      {t.code && <pre className="mt-2 max-h-48 overflow-auto rounded-xl bg-[#0b1020] p-3 font-mono text-[11px] text-[#e6e9f2]">{t.code}</pre>}
+      {t.code && <pre className="mt-2 max-h-48 overflow-auto rounded-xl bg-[#0b1020] p-3 figures text-xs text-[#e6e9f2]">{t.code}</pre>}
     </motion.div>
   ));
 }
@@ -276,7 +276,7 @@ function Live({ session, onChange }: { session: Interview; onChange: (s: Intervi
               {speech.listening ? <MicOff /> : <Mic />} {speech.listening ? "Stop" : "Speak"}
             </Button>
           )}
-          {newCode && <span className="font-mono text-[11px] text-comment">{"// code goes with your next message"}</span>}
+          {newCode && <span className="text-xs font-medium text-muted-foreground">{"Code goes with your next message"}</span>}
           <Button type="button" size="sm" className="ml-auto" onClick={send} loading={busy === "reply"} disabled={(!text.trim() && !newCode) || busy !== null}>
             <Send /> Send
           </Button>
@@ -288,7 +288,7 @@ function Live({ session, onChange }: { session: Interview; onChange: (s: Intervi
   const editor = (
     <section className="glass flex min-h-0 flex-col overflow-hidden rounded-3xl">
       <div className="flex items-center gap-2 border-b px-4 py-2">
-        <span className="font-mono text-[11px] text-comment">{"// your code"}</span>
+        <span className="text-xs font-medium text-muted-foreground">{"Your code"}</span>
         <select value={lang} onChange={(e) => setLang(e.target.value as EditorLang)} className={cn(selectClass, "ml-auto")} aria-label="Code language">
           <option value="cpp">C++</option>
           <option value="java">Java</option>
@@ -358,7 +358,7 @@ function Live({ session, onChange }: { session: Interview; onChange: (s: Intervi
             </label>
             <label className="block">
               <span className="mb-1 flex justify-between text-xs text-muted-foreground">
-                Speed <span className="font-mono">{rate.toFixed(2)}×</span>
+                Speed <span className="figures">{rate.toFixed(2)}×</span>
               </span>
               <input type="range" min={0.7} max={1.3} step={0.05} value={rate} onChange={(e) => void updateSettings({ speech_rate: Number(e.target.value) }).catch(() => {})} className="w-full accent-[var(--primary)]" />
             </label>
@@ -376,7 +376,7 @@ function Live({ session, onChange }: { session: Interview; onChange: (s: Intervi
 
 function Room({ id }: { id: string }) {
   const { data: session, error, mutate } = useApi<Interview>(`/practice/interviews/${id}`, { revalidateOnMount: true, keepPreviousData: false });
-  if (error) return <GlassCard className="mx-auto max-w-3xl p-8 text-center font-mono text-sm">{"> interview not found."}</GlassCard>;
+  if (error) return <GlassCard className="mx-auto max-w-3xl p-8 text-center figures text-sm">{"Interview not found."}</GlassCard>;
   if (!session) return <Skeleton className="mx-auto h-96 max-w-3xl rounded-3xl" />;
   if (session.status === "active") return <Live session={session} onChange={(s) => mutate(s, { revalidate: false })} />;
   return (

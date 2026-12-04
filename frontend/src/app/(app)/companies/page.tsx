@@ -31,7 +31,7 @@ const ringColor = (n: number) => (n >= 70 ? "var(--syntax-string)" : n >= 35 ? "
 function Readiness({ value, size }: { value: number; size: number }) {
   return (
     <ProgressRing value={value} total={100} size={size} stroke={Math.round(size / 13)} color={ringColor(value)}>
-      <span className="font-mono font-semibold" style={{ fontSize: size / 4.2 }}>
+      <span className="figures font-semibold" style={{ fontSize: size / 4.2 }}>
         {value}%
       </span>
     </ProgressRing>
@@ -49,8 +49,7 @@ function Hub() {
     <div className="space-y-5 pt-2">
       <section className="flex flex-wrap items-end gap-3">
         <div className="mr-auto">
-          <p className="font-mono text-xs text-comment">{"// know what they ask"}</p>
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">
+          <h1 className="font-display text-3xl font-extrabold sm:text-4xl">
             Companies. <span className="text-gradient">Pick your target.</span>
           </h1>
         </div>
@@ -82,7 +81,7 @@ function Hub() {
           ))}
         </div>
       ) : shown.length === 0 ? (
-        <p className="py-10 text-center font-mono text-sm text-muted-foreground">{"> no company matches."}</p>
+        <p className="py-10 text-center figures text-sm text-muted-foreground">{"No company matches."}</p>
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6">
           {shown.map((c, i) => (
@@ -93,8 +92,8 @@ function Hub() {
                     <Readiness value={c.readiness} size={64} />
                     <div className="min-w-0">
                       <h2 className="truncate font-semibold tracking-tight">{c.name}</h2>
-                      <p className="font-mono text-[11px] text-muted-foreground">
-                        {c.source === "reported" ? `${fmt.format(c.questions)} reported` : "practice set"} · {c.solved} solved
+                      <p className="text-xs font-medium text-muted-foreground">
+                        {c.source === "reported" ? `${fmt.format(c.questions)} reported` : "practice set"}, {c.solved} solved
                       </p>
                     </div>
                   </div>
@@ -185,8 +184,8 @@ function Company({ slug }: { slug: string }) {
   const { data: c, error } = useApi<CompanyDetail>(`/company-prep/${slug}`, { revalidateOnMount: true, keepPreviousData: false });
   if (error)
     return (
-      <GlassCard className="mt-8 p-8 text-center font-mono text-sm">
-        {"> company not found. "}
+      <GlassCard className="mt-8 p-8 text-center figures text-sm">
+        {"Company not found. "}
         <Link href="/companies" className="text-primary hover:underline">all companies</Link>
       </GlassCard>
     );
@@ -195,7 +194,7 @@ function Company({ slug }: { slug: string }) {
 
   return (
     <div className="space-y-5 pt-2">
-      <Link href="/companies" className="inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground hover:text-foreground">
+      <Link href="/companies" className="inline-flex items-center gap-1.5 figures text-xs text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-3.5" /> companies
       </Link>
 
@@ -204,12 +203,12 @@ function Company({ slug }: { slug: string }) {
       <GlassCard className="flex flex-col gap-5 p-6 sm:flex-row sm:items-center">
         <Readiness value={c.readiness} size={128} />
         <div className="min-w-0 flex-1">
-          <h1 className="text-3xl font-semibold tracking-tight">{c.name}</h1>
+          <h1 className="font-display text-3xl font-extrabold">{c.name}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Readiness estimate: 60% practice in their topics, 40% their top questions. A shaky solve counts half.
           </p>
-          <p className="mt-2 font-mono text-xs text-muted-foreground">
-            {c.solved}/{fmt.format(c.questions)} solved · easy {c.difficulty.easy} · medium {c.difficulty.medium} · hard {c.difficulty.hard}
+          <p className="mt-2 figures text-xs text-muted-foreground">
+            {c.solved}/{fmt.format(c.questions)} solved, easy {c.difficulty.easy}, medium {c.difficulty.medium}, hard {c.difficulty.hard}
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <Button asChild size="sm">
@@ -243,9 +242,9 @@ function Company({ slug }: { slug: string }) {
                 <Link href={`/topics/${t.slug}`} className="block rounded-xl hover:text-primary">
                   <div className="mb-1 flex justify-between gap-2 text-sm">
                     <span>
-                      {t.name} <span className="font-mono text-[11px] text-muted-foreground">{t.share}%</span>
+                      {t.name} <span className="text-xs font-medium text-muted-foreground">{t.share}%</span>
                     </span>
-                    <span className="font-mono text-[11px] text-muted-foreground">
+                    <span className="text-xs font-medium text-muted-foreground">
                       {t.solved}/{t.target} solved
                     </span>
                   </div>
@@ -259,7 +258,7 @@ function Company({ slug }: { slug: string }) {
           <GlassCard className="p-5">
             <h2 className="mb-2 font-semibold tracking-tight">Weak topics</h2>
             {c.weak.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No weak spots in their main topics. 🔥</p>
+              <p className="text-sm text-muted-foreground">No weak spots in their main topics.</p>
             ) : (
               <ul className="space-y-1.5 text-sm">
                 {c.weak.map((t) => (
@@ -296,7 +295,7 @@ function CompaniesView() {
   if (params.get("view") === "plan")
     return (
       <div className="space-y-4 pt-2">
-        <Link href={slug ? `/companies?c=${slug}` : "/companies"} className="inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground hover:text-foreground">
+        <Link href={slug ? `/companies?c=${slug}` : "/companies"} className="inline-flex items-center gap-1.5 figures text-xs text-muted-foreground hover:text-foreground">
           <ArrowLeft className="size-3.5" /> {slug ?? "companies"}
         </Link>
         <PlanView initialCompany={slug} />
