@@ -4,10 +4,13 @@
 
 Most practice sites count how many problems you have solved. Grindset cares about whether you still remember them three weeks later. It gathers problems from LeetCode, Codeforces, CSES, GeeksforGeeks and more, tracks your progress across all of them, and brings solved problems back for revision on a 1, 3, 7 and 21 day schedule, leaning towards the ones you found hard.
 
+![Grindset landing page: "300 solved. 30 recalled?"](docs/screenshots/landing.webp)
+
 ---
 
 ## Contents
 
+- [A quick look](#a-quick-look)
 - [What you can do with it](#what-you-can-do-with-it)
 - [How it works](#how-it-works)
 - [Tech stack](#tech-stack)
@@ -18,6 +21,79 @@ Most practice sites count how many problems you have solved. Grindset cares abou
 - [Design](#design)
 - [Data and licences](#data-and-licences)
 - [Roadmap](#roadmap)
+
+---
+
+## A quick look
+
+Screenshots are from a demo account with sample progress.
+
+### Dashboard
+Your streak, today's goal, daily quests and how far you have ridden each topic line. Revise 2 is one click away.
+
+![Dashboard](docs/screenshots/dashboard.webp)
+
+<table>
+  <tr>
+    <td width="50%">
+      <h3>Topics</h3>
+      Every topic is a metro line with its own colour, split into sub-patterns, plus the curated interview lists.
+      <br><br>
+      <img src="docs/screenshots/topics.webp" alt="Topics page with line-coloured topic cards">
+    </td>
+    <td width="50%">
+      <h3>Problem bank</h3>
+      About 12,000 problems with filters for difficulty, platform, company, list and status. Duplicates across sites are merged.
+      <br><br>
+      <img src="docs/screenshots/problems.webp" alt="Problem bank with filters and problem list">
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <h3>Revision</h3>
+      Revise 2, spaced repetition, fill in the blanks, Bug Hunt and Pattern Flash, with what is due today.
+      <br><br>
+      <img src="docs/screenshots/revise.webp" alt="Revision page with Revise 2 and practice modes">
+    </td>
+    <td width="50%">
+      <h3>Analytics</h3>
+      Topic strength, solves per week and a breakdown by difficulty and platform, so weak spots are easy to see.
+      <br><br>
+      <img src="docs/screenshots/analytics.webp" alt="Analytics page with topic strength radar and weekly solves">
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <h3>Company prep</h3>
+      A readiness score for 30+ companies and a day-by-day plan up to your interview.
+      <br><br>
+      <img src="docs/screenshots/companies.webp" alt="Companies page with readiness rings">
+    </td>
+    <td width="50%">
+      <h3>Sign in</h3>
+      Sign-up with an email code, and an optional authenticator app.
+      <br><br>
+      <img src="docs/screenshots/login.webp" alt="Login screen with the metro map welcome panel">
+    </td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td width="68%">
+      <h3>The landing page</h3>
+      Each section of the page is a stop on a line you ride as you scroll.
+      <br><br>
+      <img src="docs/screenshots/landing-revision.webp" alt="Landing page section about revision">
+    </td>
+    <td width="32%">
+      <h3>On your phone</h3>
+      Every screen works on mobile.
+      <br><br>
+      <img src="docs/screenshots/mobile-dashboard.webp" alt="Dashboard on a phone">
+    </td>
+  </tr>
+</table>
 
 ---
 
