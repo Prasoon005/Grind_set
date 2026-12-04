@@ -1,7 +1,7 @@
 "use client";
 
 /** Small live demos on the landing page. Illustrations only: no account or server needed. */
-import { BookOpen, Brain, Check, Lightbulb, Lock, Shuffle, TriangleAlert, Wand2, Zap } from "lucide-react";
+import { BookOpen, Brain, Check, Lightbulb, Lock, Medal, Shuffle, TriangleAlert, Wand2, Zap } from "lucide-react";
 import { AnimatePresence, motion, useInView, useMotionValue, useSpring, useTransform } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -64,8 +64,8 @@ export function HeroEditor() {
           <Check className="size-4" />
         </span>
         <span className="text-left">
-          <span className="block font-mono text-sm font-semibold text-string">Accepted</span>
-          <span className="block text-[11px] text-muted-foreground">+15 XP · back for revision tomorrow</span>
+          <span className="block figures text-sm font-semibold text-string">Accepted</span>
+          <span className="block text-xs text-muted-foreground">+15 XP, back for revision tomorrow</span>
         </span>
       </motion.div>
     </div>
@@ -152,9 +152,9 @@ export function ReviseDemo() {
               transition={{ type: "spring", stiffness: 220, damping: 20, delay: i * 0.12 }}
               className="glass-strong absolute flex h-48 w-36 flex-col justify-between rounded-3xl p-4"
             >
-              <span className="font-mono text-[10px] text-comment">solved {12 + ((round + i) % 3) * 9} days ago</span>
+              <span className="figures text-xs text-comment">solved {12 + ((round + i) % 3) * 9} days ago</span>
               <span className="text-balance text-lg font-semibold leading-tight">{title}</span>
-              <span className="font-mono text-xs text-function">recall the idea →</span>
+              <span className="figures text-xs text-function">recall the idea →</span>
             </motion.div>
           ))}
         </AnimatePresence>
@@ -210,20 +210,20 @@ export function GameDemo() {
   const seen = useInView(ref, { once: true, margin: "-100px" });
   return (
     <div ref={ref} className="glass rounded-3xl p-6 sm:p-8">
-      <div className="flex items-center justify-between font-mono text-sm">
+      <div className="flex items-center justify-between figures text-sm">
         <span className="flex items-center gap-2">
-          <Zap className="size-4 text-number" /> Level 7 · Strategist
+          <Zap className="size-4 text-number" /> Level 7, Strategist
         </span>
         <span className="text-muted-foreground">next: level 8</span>
       </div>
       <div className="mt-3 h-3 overflow-hidden rounded-full bg-foreground/10">
-        <motion.div className="h-full rounded-full bg-gradient-to-r from-function via-keyword to-number" initial={{ width: "8%" }} animate={{ width: seen ? "82%" : "8%" }} transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1] }} />
+        <motion.div className="h-full rounded-full bg-line-blue" initial={{ width: "8%" }} animate={{ width: seen ? "82%" : "8%" }} transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1] }} />
       </div>
       <div className="mt-6 grid grid-cols-4 gap-2">
         {["Arrays", "Graphs", "DP", "Trees"].map((t, i) => (
           <motion.div key={t} initial={{ scale: 0.7, opacity: 0.35 }} animate={seen && i < 3 ? { scale: [0.7, 1.12, 1], opacity: 1 } : {}} transition={{ delay: 0.6 + i * 0.35 }} className="rounded-2xl border border-[var(--glass-border)] bg-foreground/[0.04] py-4 text-center text-xs">
             <span className="mb-1 block text-2xl" aria-hidden>
-              {i < 3 ? "🏅" : <Lock className="mx-auto size-6 text-muted-foreground" />}
+              {i < 3 ? <Medal className="mx-auto size-6 text-line-yellow" /> : <Lock className="mx-auto size-6 text-muted-foreground" />}
             </span>
             {t}
           </motion.div>

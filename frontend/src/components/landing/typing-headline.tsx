@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useMotionEnabled } from "@/lib/hooks";
 
-const TEXT = "solve. revise. repeat.";
+const TEXT = "Solve. Revise. Repeat.";
 
 /** Hero headline that types itself with a blinking cursor. */
 export function TypingHeadline() {
@@ -19,10 +19,9 @@ export function TypingHeadline() {
   const shown = motion ? n : TEXT.length;
 
   return (
-    <h1 className="font-mono text-4xl font-semibold tracking-tight sm:text-6xl md:text-7xl" aria-label={TEXT}>
-      <span className="text-function">&gt; </span>
-      <span className="text-gradient">{TEXT.slice(0, shown)}</span>
+    <h2 className="font-display text-5xl font-extrabold sm:text-6xl md:text-7xl" aria-label={TEXT}>
+      <span>{TEXT.slice(0, shown)}</span>
       <span aria-hidden className="ml-1 inline-block h-[0.9em] w-[0.08em] min-w-1 translate-y-[0.1em] animate-blink bg-foreground/80" />
-    </h1>
+    </h2>
   );
 }

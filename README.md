@@ -74,5 +74,5 @@ cd frontend && npx tsc --noEmit && npx eslint src
 - Full database schema for all 11 modules (45 tables), with an initial Alembic migration.
 - Auth: signup with email OTP verification, login, optional TOTP authenticator, refresh-token rotation with reuse detection, logout and logout-all, password reset, rate limits on auth endpoints.
 - Every API route is scoped to the current user.
-- UI foundation: aurora background, glass design tokens, dark/light themes, collapsible glass sidebar, top bar, a terminal-style command palette (Ctrl/Cmd + K), terminal boot loader, spotlight/tilt cards, magnetic CTA, and a Motion on/off setting that respects reduced motion.
+- UI foundation: aurora background, glass design tokens, dark/light themes, collapsible glass sidebar, top bar, a terminal-style command palette (Ctrl/Cmd + K), glass robot boot loader, spotlight/tilt cards, magnetic CTA, and a Motion on/off setting that respects reduced motion.
 - Pages: landing (minimal), signup, verify, login (+ TOTP step), forgot password, dashboard (widget shells), settings (profile, theme, motion, sound, daily goal, authenticator, password).
