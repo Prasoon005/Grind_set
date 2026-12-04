@@ -7,7 +7,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { useSWRConfig } from "swr";
-import { API_URL, getAccessToken, refreshSession } from "./api";
+import { WS_URL, getAccessToken, refreshSession } from "./api";
 import { useAuth } from "./auth";
 
 const SOCIAL_KEYS = /\/(social|friends|chat|shares|duels|leagues|rooms|notifications)/;
@@ -28,7 +28,8 @@ export function useRealtime() {
   }, [pathname]);
 
   useEffect(() => {
-    if (status !== "authenticated") return;
+    const url = WS_URL;
+    if (status !== "authenticated" || !url) return; // without a socket, polling keeps things fresh
     let socket: WebSocket | null = null;
     let retry: ReturnType<typeof setTimeout>;
     let ping: ReturnType<typeof setInterval>;
@@ -36,7 +37,7 @@ export function useRealtime() {
     let closed = false;
 
     const connect = () => {
-      socket = new WebSocket(`${API_URL.replace(/^http/, "ws")}/ws`);
+      socket = new WebSocket(url);
       live.current = socket;
       socket.onopen = () => {
         socket?.send(getAccessToken() ?? "");

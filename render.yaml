@@ -1,0 +1,41 @@
+# Render Blueprint for the Grindset API (free plan).
+# Render > New > Blueprint > pick this repo. Values marked sync: false are asked for on setup.
+services:
+  - type: web
+    name: grindset-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    # Migrations run on every start, so a deploy brings the schema up to date.
+    startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13"
+      - key: ENVIRONMENT
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      # Neon connection string (the direct one, not "-pooler"), e.g. postgresql://user:pass@host/db?sslmode=require
+      - key: DATABASE_URL
+        sync: false
+      # Your Vercel address, e.g. https://grindset.vercel.app
+      - key: FRONTEND_ORIGIN
+        sync: false
+      # The site reaches the API through Vercel (same site), so the cookie can stay SameSite=Lax.
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: COOKIE_SAMESITE
+        value: lax
+      # Email for sign-up codes (Gmail app password). Leave empty and codes only appear in Render's logs.
+      - key: SMTP_HOST
+        value: smtp.gmail.com
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      # Optional: free key from https://aistudio.google.com/apikey
+      - key: GEMINI_API_KEY
+        sync: false

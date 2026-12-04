@@ -6,7 +6,13 @@
  */
 import type { User } from "./types";
 
+// In production this is "/api": Vercel forwards it to the backend (see next.config.ts), so the
+// refresh cookie is first-party.
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api";
+
+/** Live nudges. Vercel can't forward WebSockets, so production points straight at the backend. */
+export const WS_URL: string | null =
+  process.env.NEXT_PUBLIC_WS_URL ?? (/^https?:/.test(API_URL) ? `${API_URL.replace(/^http/, "ws")}/ws` : null);
 
 export class ApiError extends Error {
   constructor(

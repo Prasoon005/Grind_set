@@ -17,6 +17,7 @@ Most practice sites count how many problems you have solved. Grindset cares abou
 - [Run it on your computer](#run-it-on-your-computer)
 - [Environment variables](#environment-variables)
 - [Project structure](#project-structure)
+- [Deploy it for free](#deploy-it-for-free)
 - [Tests and checks](#tests-and-checks)
 - [Design](#design)
 - [Data and licences](#data-and-licences)
@@ -276,6 +277,36 @@ Copy the example files and fill in what you need. **Never commit `.env` or `.env
 
 ---
 
+## Deploy it for free
+
+| Part | Host | Free plan notes |
+|---|---|---|
+| Database | [Neon](https://neon.tech) | 0.5 GB, plenty for the question bank |
+| API | [Render](https://render.com) | Sleeps after 15 minutes idle; the first request after that takes about a minute |
+| Frontend | [Vercel](https://vercel.com) | Forwards `/api` to Render, so the login cookie belongs to your own site |
+
+1. **Database.** Create a Neon project and copy its connection string (the direct one, without `-pooler`). From `backend/`, fill it in once:
+   ```bash
+   DATABASE_URL="postgresql://...neon.tech/neondb?sslmode=require" .venv/Scripts/alembic upgrade head
+   DATABASE_URL="postgresql://...neon.tech/neondb?sslmode=require" .venv/Scripts/python -m app.seed
+   ```
+2. **API.** In Render choose New, then Blueprint, and pick this repository. `render.yaml` sets everything up; it asks for `DATABASE_URL`, `FRONTEND_ORIGIN` (your Vercel address, which you can fill in after step 3), and optionally email and Gemini settings. `SECRET_KEY` is generated for you.
+3. **Frontend.** In Vercel import the repository, set the root directory to `frontend`, and add:
+
+   | Variable | Value |
+   |---|---|
+   | `NEXT_PUBLIC_API_URL` | `/api` |
+   | `API_ORIGIN` | `https://<your-render-service>.onrender.com` |
+   | `NEXT_PUBLIC_WS_URL` | `wss://<your-render-service>.onrender.com/api/ws` |
+
+4. Put the Vercel address in Render's `FRONTEND_ORIGIN` and redeploy the API.
+
+For sign-up codes to reach people, set `SMTP_USER` and `SMTP_PASSWORD` in Render (a Gmail address and an [app password](https://myaccount.google.com/apppasswords)). Without them, codes only appear in Render's logs.
+
+Focus Rooms, live nudges and background jobs live in the API process, so they pause while the free Render service sleeps.
+
+---
+
 ## Project structure
 
 ```
@@ -351,4 +382,4 @@ All motion respects the Motion setting and the device's reduced-motion preferenc
 - [x] Social features, gamification, analytics, Focus Rooms
 - [x] Metro Map redesign with living backgrounds
 - [ ] Browser extension that logs accepted submissions automatically
-- [ ] Deployment (Vercel for the frontend, a free host for the API and database)
+- [ ] Deployment (Vercel, Render and Neon; config is ready in `render.yaml`)
